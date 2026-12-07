@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b35"><title>PaceOS — Demo interattiva</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="boot" id="boot"><div class="boot-logo">P</div><b>PaceOS</b><span>Semplice. Veloce. Tuo.</span></div>
+<div class="shell" id="shell" hidden>
+<header class="topbar"><div class="brand"><span class="brand-mark">P</span><b>PaceOS</b></div><div class="edition"><button class="mode active" data-mode="desktop">Desktop</button><button class="mode" data-mode="nas">NAS</button></div><div class="top-right"><span class="status-dot"></span><span id="editionLabel">Demo locale</span><button class="icon-btn" id="openSettings" title="Impostazioni">⚙</button></div></header>
+<main id="workspace" class="workspace desktop-bg">
+<div class="desktop-icons" id="desktopIcons">
+<button class="desk-icon" data-app="explorer"><span>📁</span>Questo PC</button><button class="desk-icon" data-app="files"><span>📂</span>File</button><button class="desk-icon" data-app="store"><span>🛍️</span>App Center</button><button class="desk-icon" data-app="settings"><span>⚙️</span>Impostazioni</button><button class="desk-icon" data-app="nas"><span>🗄️</span>Pace NAS</button>
+</div>
+<section class="nas-dashboard" id="nasDashboard" hidden>
+<div class="welcome"><div><small>PACEOS NAS / PANORAMICA</small><h1>Il tuo spazio, sotto controllo.</h1><p>Gestione centralizzata di archiviazione, rete e applicazioni.</p></div><span class="nas-chip">● Sistema demo</span></div>
+<div class="stats"><article><small>CPU</small><strong>12%</strong><span>Carico simulato</span><div class="meter"><i style="width:12%"></i></div></article><article><small>MEMORIA</small><strong>5.2 <em>/ 16 GB</em></strong><span>Utilizzo simulato</span><div class="meter"><i style="width:33%"></i></div></article><article><small>ARCHIVIAZIONE</small><strong>2.4 <em>/ 8 TB</em></strong><span>Spazio demo</span><div class="meter"><i style="width:30%"></i></div></article><article><small>RETE</small><strong>1 Gbps</strong><span>Interfaccia dimostrativa</span><div class="meter"><i style="width:65%"></i></div></article></div>
+<div class="nas-grid"><article class="panel"><div class="panel-head"><h2>Archiviazione</h2><button class="text-btn" data-open="storage">Gestisci →</button></div><div class="disk"><span class="disk-icon">▤</span><div><b>Volume principale</b><small>EXT4 · 8 TB · Stato demo</small></div><span class="good">Pronto (demo)</span></div><div class="disk"><span class="disk-icon">▤</span><div><b>Backup locale</b><small>Disco di destinazione non collegato</small></div><span class="muted">Non configurato</span></div></article><article class="panel"><div class="panel-head"><h2>Servizi</h2><button class="text-btn" data-open="apps">App Center →</button></div><div class="service"><span>▣</span><div><b>Condivisioni SMB</b><small>Stato dimostrativo</small></div><span class="pill">Demo</span></div><div class="service"><span>⬡</span><div><b>Container</b><small>Motore non collegato</small></div><span class="pill">Demo</span></div><div class="service"><span>↻</span><div><b>Backup</b><small>Nessun job configurato</small></div><span class="pill">Demo</span></div></article></div>
+<div class="panel quick-panel"><h2>Accesso rapido</h2><div class="quick-actions"><button data-open="storage">▤<span>Dischi e volumi</span></button><button data-open="shares">⇄<span>Cartelle condivise</span></button><button data-open="users">♙<span>Utenti e permessi</span></button><button data-open="apps">▦<span>Applicazioni</span></button><button data-open="backup">↻<span>Backup</span></button><button data-open="network">⌁<span>Rete</span></button></div></div>
+</section>
+<div class="window-layer" id="windowLayer"></div>
+<div class="start-menu" id="startMenu" hidden><div class="start-user"><span class="avatar">V</span><div><b>Utente PaceOS</b><small>Sessione demo</small></div></div><input id="appSearch" placeholder="Cerca app e impostazioni…"><div class="start-title">Applicazioni</div><div class="app-grid"><button data-app="explorer">📁<span>Esplora file</span></button><button data-app="settings">⚙️<span>Impostazioni</span></button><button data-app="store">🛍️<span>App Center</span></button><button data-app="terminal">⌨️<span>Terminale</span></button><button data-app="nas">🗄️<span>Pace NAS</span></button><button data-app="about">ⓘ<span>Informazioni</span></button></div><div class="start-footer"><span>Alimentazione</span><div><button data-power="sleep">☾ Riposo</button><button data-power="restart">↻ Riavvia</button><button data-power="shutdown">⏻ Spegni</button></div></div></div>
+<div class="context-menu" id="contextMenu" hidden><button data-action="new-folder">📁 Nuova cartella</button><button data-action="new-file">📄 Nuovo file</button><hr><button data-action="refresh">↻ Aggiorna <kbd>F5</kbd></button><button data-action="select-all">☑ Seleziona tutto</button><button data-action="properties">ⓘ Proprietà</button></div>
+<div class="toast" id="toast" role="status"></div>
+</main>
+<footer class="taskbar"><button class="start-button" id="startButton"><span class="brand-mark">P</span><span>Start</span></button><div class="task-apps" id="taskApps"></div><div class="tray"><button id="trayNetwork">⌁</button><button id="trayVolume">◖))</button><button id="trayClock"><b id="clock">--:--</b><small id="date">--/--/----</small></button><button id="powerButton" title="Alimentazione">⏻</button></div></footer>
+</div>
+<div class="modal-backdrop" id="modal" hidden><section class="modal"><button class="close" id="closeModal">×</button><div id="modalContent"></div></section></div>
+<script src="app.js"></script>
+</body></html>
