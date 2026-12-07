@@ -54,7 +54,7 @@
     padding:16px 24px;max-width:1120px;margin:0 auto;
   }
   .brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;}
-  .brand-mark{width:36px;height:36px;flex:none;filter:drop-shadow(0 4px 12px rgba(57,139,255,.22));}
+  .brand-mark{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#172b43,#101a27);border:1px solid rgba(87,184,255,.7);color:#73d0ff;font-family:Manrope,system-ui,sans-serif;font-size:25px;font-weight:800;line-height:1;text-shadow:0 0 14px rgba(87,184,255,.45);box-shadow:0 4px 14px rgba(57,139,255,.2);}
   .nav-links{display:flex;gap:28px;font-size:14.5px;color:var(--muted);}
   .nav-links a:hover{color:var(--text);}
   .nav-cta{
@@ -226,7 +226,7 @@
 <header class="nav">
   <div class="nav-inner">
     <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 40 40" role="img" aria-label="Logo PaceOS"><defs><linearGradient id="paceMark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#73D0FF"/><stop offset="1" stop-color="#398BFF"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="#101A27" stroke="#57B8FF" stroke-opacity=".55"/><path d="M12 31V9h11c6.2 0 10 3.7 10 9s-3.8 9-10 9h-5v4H12zm6-9h5c2.8 0 4.4-1.1 4.4-4s-1.6-4-4.4-4h-5v8z" fill="url(#paceMark)"/><path d="M29 7l3 3" stroke="#C9F0FF" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="brand-mark" role="img" aria-label="Logo PaceOS">P</span>
       PaceOS
     </div>
     <nav class="nav-links nav-mobile-hide">
@@ -365,7 +365,7 @@
 
 <footer>
   <div class="wrap footer-inner">
-    <div class="brand"><svg class="brand-mark" viewBox="0 0 40 40" role="img" aria-label="PaceOS"><defs><linearGradient id="footerP" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#73D0FF"/><stop offset="1" stop-color="#398BFF"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="#101A27" stroke="#57B8FF" stroke-opacity=".5"/><path d="M12 31V9h11c6.2 0 10 3.7 10 9s-3.8 9-10 9h-5v4H12zm6-9h5c2.8 0 4.4-1.1 4.4-4s-1.6-4-4.4-4h-5v8z" fill="url(#footerP)"/><path d="M29 7l3 3" stroke="#C9F0FF" stroke-width="2" stroke-linecap="round"/></svg>PaceOS</div>
+    <div class="brand"><span class="brand-mark" role="img" aria-label="Logo PaceOS">P</span>PaceOS</div>
     <div class="footer-links">
       <a href="https://github.com/Vittoriodel93/Pace_OS" target="_blank" rel="noopener">GitHub</a>
       <a href="#funzioni">Funzioni</a>
