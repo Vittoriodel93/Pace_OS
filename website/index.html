@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PaceOS — Il tuo sistema, a modo tuo</title>
+<meta name="description" content="PaceOS è una distribuzione Linux personalizzata: desktop su misura, funzione NAS integrata, AI a bordo e supporto al gaming. Scarica l'ultima build.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2357B8FF%22/><path d=%22M8 16 L16 8 L24 16 L16 24 Z%22 fill=%22%230E131A%22/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e131a;
+    --bg-alt:#141b24;
+    --glass:rgba(255,255,255,0.05);
+    --glass-border:rgba(255,255,255,0.09);
+    --accent:#57b8ff;
+    --accent-dim:#2c6f96;
+    --accent-warm:#ffb454;
+    --text:#f2f5f8;
+    --muted:#8fa0b3;
+    --divider:rgba(255,255,255,0.08);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Sans',system-ui,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.brand{
+    font-family:'Manrope',system-ui,sans-serif;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  a{color:inherit;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px;}
+  img,svg{max-width:100%;display:block;}
+
+  /* ---------- Nav ---------- */
+  header.nav{
+    position:sticky;top:0;z-index:20;
+    background:rgba(14,19,26,0.85);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--divider);
+  }
+  .nav-inner{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 24px;max-width:1120px;margin:0 auto;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;}
+  .brand-mark{width:26px;height:26px;flex:none;}
+  .nav-links{display:flex;gap:28px;font-size:14.5px;color:var(--muted);}
+  .nav-links a:hover{color:var(--text);}
+  .nav-cta{
+    padding:9px 18px;border-radius:7px;
+    background:var(--accent);color:#0b1620;
+    font-weight:600;font-size:14.5px;
+    text-decoration:none;
+  }
+  .nav-mobile-hide{display:flex;}
+  @media (max-width:720px){ .nav-mobile-hide{display:none;} }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:88px 0 96px;
+    display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;
+  }
+  @media (max-width:900px){ .hero{grid-template-columns:1fr;padding:56px 0 64px;gap:44px;} }
+  .eyebrow{color:var(--accent);font-size:14.5px;font-weight:600;margin-bottom:14px;}
+  .hero h1{font-size:clamp(36px,5vw,54px);font-weight:800;line-height:1.08;}
+  .hero p.lead{
+    color:var(--muted);font-size:18px;max-width:46ch;margin-top:20px;
+  }
+  .hero-actions{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap;}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:13px 24px;border-radius:8px;
+    font-weight:600;font-size:15px;text-decoration:none;
+    border:1px solid transparent;cursor:pointer;
+  }
+  .btn-primary{background:var(--accent);color:#0b1620;}
+  .btn-primary:hover{background:#78c6ff;}
+  .btn-secondary{background:transparent;color:var(--text);border-color:var(--glass-border);}
+  .btn-secondary:hover{border-color:var(--accent);}
+  .hero-note{color:var(--muted);font-size:13.5px;margin-top:14px;}
+
+  /* ---------- Desktop mockup ---------- */
+  .mock{
+    background:var(--bg-alt);
+    border:1px solid var(--glass-border);
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,0.6);
+  }
+  .mock-screen{
+    position:relative;
+    aspect-ratio:16/10.5;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(87,184,255,0.16), transparent 55%),
+      linear-gradient(160deg,#182330,#0f151d 65%);
+  }
+  .mock-window{
+    position:absolute;top:12%;left:9%;right:18%;bottom:24%;
+    background:rgba(20,27,36,0.92);
+    border:1px solid var(--glass-border);
+    border-radius:8px;
+    backdrop-filter:blur(6px);
+    display:flex;flex-direction:column;
+  }
+  .mock-titlebar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 12px;border-bottom:1px solid var(--divider);
+    font-size:11px;color:var(--muted);
+  }
+  .mock-dots{display:flex;gap:6px;}
+  .mock-dots span{width:8px;height:8px;border-radius:50%;background:#3a4756;display:block;}
+  .mock-body{padding:16px;font-size:12px;color:var(--muted);}
+  .mock-body h4{color:var(--text);font-family:'Manrope',sans-serif;font-size:14px;margin:0 0 8px;}
+  .mock-bar{height:6px;border-radius:3px;background:rgba(255,255,255,0.08);margin:8px 0;}
+  .mock-bar.short{width:60%;}
+  .mock-icon-row{
+    position:absolute;top:12%;left:1.5%;
+    display:flex;flex-direction:column;gap:16px;
+  }
+  .mock-icon{
+    width:34px;height:34px;border-radius:7px;
+    background:rgba(255,255,255,0.06);
+    border:1px solid var(--glass-border);
+  }
+  .mock-taskbar{
+    position:absolute;left:0;right:0;bottom:0;height:15%;
+    background:rgba(12,17,23,0.92);
+    border-top:1px solid var(--divider);
+    display:flex;align-items:center;padding:0 14px;gap:14px;
+  }
+  .mock-start{
+    width:26px;height:26px;border-radius:6px;background:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .mock-taskbar-icons{display:flex;gap:10px;flex:1;justify-content:center;}
+  .mock-taskbar-icons span{width:18px;height:18px;border-radius:4px;background:rgba(255,255,255,0.14);display:block;}
+  .mock-clock{font-size:10.5px;color:var(--muted);}
+
+  /* ---------- Section shared ---------- */
+  section{padding:88px 0;}
+  .section-head{max-width:56ch;margin-bottom:48px;}
+  .section-head .eyebrow{margin-bottom:12px;}
+  .section-head h2{font-size:clamp(26px,3.4vw,34px);font-weight:800;}
+  .section-head p{color:var(--muted);font-size:16px;margin-top:14px;}
+  #funzioni{border-top:1px solid var(--divider);}
+
+  /* ---------- Features ---------- */
+  .feature-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);
+    column-gap:48px;row-gap:36px;
+  }
+  @media (max-width:720px){ .feature-grid{grid-template-columns:1fr;} }
+  .feature{
+    border-left:2px solid var(--accent-dim);
+    padding-left:18px;
+  }
+  .feature h3{font-size:17.5px;font-weight:700;margin-bottom:8px;}
+  .feature p{color:var(--muted);font-size:15px;margin:0;}
+
+  /* ---------- Download ---------- */
+  #download{
+    border-top:1px solid var(--divider);
+    background:var(--bg-alt);
+  }
+  .download-card{
+    border:1px solid var(--glass-border);
+    border-radius:12px;
+    padding:36px;
+    display:flex;justify-content:space-between;align-items:center;gap:32px;
+    flex-wrap:wrap;
+    background:var(--glass);
+  }
+  .download-info h3{font-size:20px;font-weight:800;margin-bottom:6px;}
+  .download-info p{color:var(--muted);font-size:14.5px;margin:0;max-width:44ch;}
+  .req-list{
+    margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;
+  }
+  @media (max-width:720px){ .req-list{grid-template-columns:1fr;} }
+  .req-list div{border-top:1px solid var(--divider);padding-top:14px;}
+  .req-list .k{color:var(--muted);font-size:13px;margin-bottom:4px;}
+  .req-list .v{font-size:15px;font-weight:600;}
+
+  /* ---------- Roadmap ---------- */
+  #roadmap{border-top:1px solid var(--divider);}
+  .timeline{border-left:1px solid var(--divider);padding-left:28px;display:flex;flex-direction:column;gap:34px;}
+  .tl-item{position:relative;}
+  .tl-item::before{
+    content:"";position:absolute;left:-33px;top:4px;
+    width:9px;height:9px;border-radius:50%;
+    background:var(--bg);border:2px solid var(--accent-dim);
+  }
+  .tl-item.active::before{background:var(--accent);border-color:var(--accent);}
+  .tl-item .stage{font-size:13px;color:var(--accent);font-weight:600;margin-bottom:4px;}
+  .tl-item h3{font-size:17px;font-weight:700;margin-bottom:6px;}
+  .tl-item p{color:var(--muted);font-size:14.5px;margin:0;max-width:56ch;}
+
+  /* ---------- Footer ---------- */
+  footer{border-top:1px solid var(--divider);padding:40px 0;}
+  .footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+  .footer-inner .brand{font-size:15.5px;}
+  .footer-links{display:flex;gap:22px;color:var(--muted);font-size:14px;}
+  .footer-links a:hover{color:var(--text);}
+
+  @media (prefers-reduced-motion: no-preference){
+    .hero h1, .hero p.lead, .hero-actions{ animation: rise .6s ease both; }
+    .hero p.lead{ animation-delay:.08s; }
+    .hero-actions{ animation-delay:.16s; }
+    @keyframes rise{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;} }
+  }
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#57B8FF"/><path d="M8 16 L16 8 L24 16 L16 24 Z" fill="#0E131A"/></svg>
+      PaceOS
+    </div>
+    <nav class="nav-links nav-mobile-hide">
+      <a href="./demo/">Demo live</a><a href="#funzioni">Funzioni</a>
+      <a href="#download">Download</a>
+      <a href="#roadmap">Sviluppo</a>
+    </nav>
+    <a class="nav-cta" href="./demo/">Prova la demo</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Sistema operativo indipendente · In sviluppo</div>
+      <h1>Il tuo sistema,<br>a modo tuo.</h1>
+      <p class="lead">PaceOS è un progetto Linux in sviluppo: punta a un desktop familiare e a un’edizione NAS amministrabile dal browser, con un’esperienza semplice, modulare e sotto il tuo controllo.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="./demo/" id="hero-demo">Prova PaceOS</a><a class="btn btn-secondary" href="#download" id="hero-download">Scopri il progetto</a>
+        <a class="btn btn-secondary" href="https://github.com/" target="_blank" rel="noopener" id="hero-github">Segui su GitHub</a>
+      </div>
+      <div class="hero-note">Demo interattiva simulata · non è ancora una versione installabile.</div>
+    </div>
+    <div class="mock">
+      <div class="mock-screen">
+        <div class="mock-icon-row">
+          <span class="mock-icon"></span>
+          <span class="mock-icon"></span>
+          <span class="mock-icon"></span>
+        </div>
+        <div class="mock-window">
+          <div class="mock-titlebar">
+            <span>Benvenuto in PaceOS</span>
+            <div class="mock-dots"><span></span><span></span><span></span></div>
+          </div>
+          <div class="mock-body">
+            <h4>Assistente di sistema</h4>
+            <div class="mock-bar"></div>
+            <div class="mock-bar short"></div>
+            <div class="mock-bar"></div>
+          </div>
+        </div>
+        <div class="mock-taskbar">
+          <div class="mock-start"></div>
+          <div class="mock-taskbar-icons"><span></span><span></span><span></span><span></span></div>
+          <div class="mock-clock">14:32</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section id="funzioni">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">La visione PaceOS</div>
+      <h2>Un sistema, non un tema</h2>
+      <p>Queste sono le aree previste dal progetto. Le funzioni reali saranno dichiarate disponibili solo dopo implementazione e test.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature">
+        <h3>Desktop su misura</h3>
+        <p>Un ambiente grafico PaceOS con menu Start, barra delle applicazioni, finestre, gestione file e impostazioni. Il prototipo è in sviluppo.</p>
+      </div>
+      <div class="feature">
+        <h3>NAS integrato</h3>
+        <p>Un pannello web per dischi, utenti, condivisioni, backup, rete e applicazioni. I servizi NAS reali devono ancora essere integrati e verificati.</p>
+      </div>
+      <div class="feature">
+        <h3>AI di sistema</h3>
+        <p>Un assistente di sistema è nell’orizzonte del progetto; non è ancora disponibile nella build attuale.</p>
+      </div>
+      <div class="feature">
+        <h3>Pensato per il gaming</h3>
+        <p>Compatibilità gaming e applicazioni Windows da valutare e testare per singolo software e hardware.</p>
+      </div>
+      <div class="feature">
+        <h3>Accesso remoto</h3>
+        <p>Accesso remoto previsto con connessioni sicure, autenticazione e configurazione esplicita.</p>
+      </div>
+      <div class="feature">
+        <h3>Aperto e modificabile</h3>
+        <p>La base di lavoro scelta è AnduinOS 1.4. Il codice e la documentazione sono raccolti nel repository Pace_OS.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Versioni</div>
+      <h2>Segui le versioni di PaceOS</h2>
+      <p>La ISO installabile non è ancora pronta. Le versioni saranno pubblicate dopo i test su macchina virtuale e hardware reale.</p>
+    </div>
+    <div class="download-card">
+      <div class="download-info">
+        <h3>PaceOS — sviluppo in corso</h3>
+        <p>Consulta il repository per codice, documentazione e stato dei lavori. Non scaricare immagini ISO non ancora verificate.</p>
+      </div>
+      <a class="btn btn-primary" href="https://github.com/Vittoriodel93/Pace_OS" target="_blank" rel="noopener" id="main-download">Apri il repository</a>
+    </div>
+    <div class="req-list">
+      <div><div class="k">Base</div><div class="v">AnduinOS 1.4</div></div>
+      <div><div class="k">Architettura</div><div class="v">x86_64</div></div>
+      <div><div class="k">Stato</div><div class="v">Prototipo · non installabile</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Sviluppo</div>
+      <h2>A che punto siamo</h2>
+    </div>
+    <div class="timeline">
+      <div class="tl-item active">
+        <div class="stage">In corso</div>
+        <h3>Desktop PaceOS</h3>
+        <p>Prototipo Qt/QML e demo web esplorativa; integrazione come sessione desktop completa ancora da realizzare.</p>
+      </div>
+      <div class="tl-item">
+        <div class="stage">Prossimo</div>
+        <h3>Servizi NAS</h3>
+        <p>Progettazione e implementazione dei servizi reali per dischi, condivisioni, utenti e backup.</p>
+      </div>
+      <div class="tl-item">
+        <div class="stage">In programma</div>
+        <h3>Live e installer</h3>
+        <p>Preparazione solo dopo completamento delle funzioni essenziali, test e verifica del processo di ripristino.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div class="brand">PaceOS</div>
+    <div class="footer-links">
+      <a href="https://github.com/Vittoriodel93/Pace_OS" target="_blank" rel="noopener">GitHub</a>
+      <a href="#funzioni">Funzioni</a>
+      <a href="#download">Download</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -3,8 +3,16 @@ name: Validate repository
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "website/**"
+      - "netlify.toml"
+      - ".github/workflows/website.yml"
   pull_request:
     branches: [main]
+    paths-ignore:
+      - "website/**"
+      - "netlify.toml"
+      - ".github/workflows/website.yml"
   workflow_dispatch:
 
 permissions:

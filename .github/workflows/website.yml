@@ -1,0 +1,38 @@
+name: Validate PaceOS website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - "netlify.toml"
+      - ".github/workflows/website.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "website/**"
+      - "netlify.toml"
+      - ".github/workflows/website.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  website-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check website and demo files
+        run: |
+          set -euo pipefail
+          test -s website/index.html
+          test -s website/README.md
+          test -s website/demo/index.html
+          test -s website/demo/styles.css
+          test -s website/demo/app.js
+          grep -q 'href="./demo/"' website/index.html
+          grep -q 'PaceOS' website/index.html
+          echo "Website and browser demo files are present."
+      - name: Check whitespace
+        run: git diff --check

@@ -1,95 +1,37 @@
 # PaceOS
 
-**Semplice. Veloce. Tuo.**  
-Sistema operativo Linux con desktop familiare in stile Windows 10 e una seconda modalità NAS.
+**Semplice. Veloce. Tuo.**
 
-![Versione](https://img.shields.io/badge/versione-0.1.0-blue) ![Base](https://img.shields.io/badge/base-AnduinOS%201.4-orange) ![Stato](https://img.shields.io/badge/stato-demo%20in%20sviluppo-yellow)
+PaceOS è un unico progetto organizzato in due aree distinte: il sistema operativo e il sito ufficiale con demo web. Il repository principale è [Vittoriodel93/Pace_OS](https://github.com/Vittoriodel93/Pace_OS).
 
-> La 0.1.0 è la fondazione tecnica e il primo scaffold. Non è ancora una demo completa, una ISO installabile o un prodotto pronto per dati importanti.
+## Aree del progetto
 
-## Due edizioni, una piattaforma
-
-- **PaceOS Desktop** — ambiente quotidiano con desktop, menu Start, barra applicazioni, finestre, file manager, impostazioni complete, notifiche, selezione multipla, menu contestuale e controlli alimentazione.
-- **PaceOS NAS** — pannello web e servizi per dischi, volumi, utenti, permessi, condivisioni, backup, snapshot, Docker, macchine virtuali, monitoraggio e applicazioni.
-
-Le due edizioni condividono base Linux, servizi, gestione pacchetti, aggiornamenti, sicurezza e identità PaceOS. Le funzioni NAS devono poter essere amministrate dal browser anche da un altro dispositivo.
-
-## Esperienza desktop
-
-Obiettivo: familiarità e semplicità di Windows 10, con implementazione Linux originale:
-- menu Start, ricerca, app fissate e lista applicazioni;
-- taskbar, area notifiche, calendario e impostazioni rapide;
-- finestre trascinabili, ridimensionabili su 8 lati, snap, minimizza, massimizza e chiudi;
-- menu destro contestuale coerente con il contesto: Nuova cartella, Nuovo file, Aggiorna/F5, Ordina, Visualizza, Proprietà;
-- modalità selezione con checkbox, selezione multipla, Ctrl/Shift, copia, sposta, rinomina e cestino;
-- Impostazioni organizzate per Sistema, Schermo, Audio, Rete, Personalizzazione, App, Account, Privacy e sicurezza, Aggiornamenti, Archiviazione, Accessibilità, Data/ora e Alimentazione;
-- sospensione/riposo, blocco, disconnessione, riavvio e spegnimento, con conferma e gestione delle operazioni in corso.
-
-## Funzioni NAS
-
-- inizializzazione guidata, dischi e SMART, volumi e filesystem;
-- ext4 come opzione semplice; Btrfs per snapshot e controlli d'integrità; ZFS solo quando pacchetti e licenze della distribuzione lo consentono;
-- RAID software e avvisi chiari: RAID non sostituisce un backup;
-- utenti, gruppi, quote e permessi; condivisioni SMB/CIFS, NFS e WebDAV;
-- backup, snapshot, ripristino, sincronizzazione e cestino;
-- Docker/OCI, catalogo applicazioni, macchine virtuali dove supportate le estensioni hardware;
-- monitoraggio CPU, RAM, dischi, temperature e rete;
-- accesso remoto solo tramite configurazione esplicita, TLS e autenticazione forte.
-
-## App Center e compatibilità
-
-Il catalogo PaceOS dovrà privilegiare Flatpak per le app desktop, pacchetti nativi firmati per i componenti di sistema e container OCI per i servizi NAS. Le app web potranno essere installate come collegamenti/app isolate.
-
-L'integrazione con FygoOS sarà sviluppata solo attraverso protocolli, formati o API pubbliche e autorizzate. SMB, NFS e WebDAV permettono di accedere ai file condivisi; non equivalgono alla compatibilità con il suo App Center proprietario. Ogni app Fygo dovrà essere verificata individualmente. Non si copieranno binari, store o servizi proprietari.
-
-Per software Windows: Wine, Proton e Bottles sono opzioni da testare per singola applicazione. Driver Windows, anti-cheat e software che dipende da componenti proprietari non sono garantiti.
-
-## Base e architettura
-
-La base corrente resta **AnduinOS 1.4**, come deciso per la fase iniziale. La proposta Arch contenuta nel piano tecnico è una possibile alternativa futura, non un cambio automatico. Prima di importare o sostituire file upstream serviranno inventario, backup e controllo delle modifiche locali.
-
-Pace Shell usa Qt 6/QML. La sessione desktop completa richiederà un compositor Wayland e servizi di sistema integrati; il prototipo attuale è una normale applicazione Qt e non sostituisce ancora il desktop di sistema.
-
-## Repository
-
-| Percorso | Contenuto |
+| Percorso | Responsabilità |
 |---|---|
-| `shell/` | Prototipo Pace Shell Qt/QML |
-| `services/` | Servizi di sistema e NAS |
-| `applications/` | App e integrazioni |
-| `docs/` | Architettura, specifiche e roadmap |
-| `packaging/` | Futuri pacchetti, Live e installer ISO |
-| `branding/` | Identità visiva |
-| `src/mods/` | Moduli di personalizzazione |
-| `tests/` | Test |
+| `website/` | Sito ufficiale e demo browser, pubblicati da Netlify |
+| `desktop/`, `shell/`, `kernel/`, `services/` | Componenti e prototipi del sistema operativo |
+| `applications/`, `packages/` | App e pacchetti previsti |
+| `docs/` | Architettura, compatibilità, specifiche e roadmap |
+| `packaging/` | Futuri pacchetti, Live e installer |
+| `branding/` | Identità visiva PaceOS |
+| `tests/`, `scripts/` | Verifiche e strumenti |
 
-## Stato 0.1.0
+## Regole di lavoro
 
-- [x] Repository e struttura iniziale.
-- [x] Piano tecnico e scaffold Qt/QML.
-- [x] Requisiti Desktop + NAS documentati.
-- [x] Strategia di compatibilità e integrazione Fygo documentata.
-- [ ] Demo desktop completa e testata.
-- [ ] Pannello web NAS e servizi reali.
-- [ ] App Center con installazione, aggiornamento e rimozione verificati.
-- [ ] Test su hardware reale e VM.
-- [ ] ISO Live e installer dopo il superamento dei test demo.
+- **Sito:** modificare solo `website/` e la configurazione Netlify quando necessario.
+- **Sistema operativo:** modificare le cartelle OS e la documentazione tecnica; non toccare il sito se non richiesto.
+- La demo pubblicata è in `website/demo/`; la copia sorgente OS resta in `demo/`. Quando si modifica la demo, mantenere entrambe sincronizzate.
+- Le verifiche OS e sito sono separate tramite workflow GitHub Actions con filtri sui percorsi.
+- Netlify pubblica `website/` e ignora i commit che cambiano soltanto file esterni a quella cartella.
 
-## Build del prototipo shell
+## Stato reale
 
-Requisiti: CMake >= 3.20, Ninja, compilatore C++17 e Qt 6 Quick/Quick Controls 2.
+La base scelta per la fase iniziale resta **AnduinOS 1.4**. Il prototipo Qt/QML e la demo browser non equivalgono a un sistema operativo completo. La demo è simulata e non modifica il computer, i dischi o i servizi reali. La ISO installabile sarà preparata soltanto dopo implementazione e test.
 
-```bash
-cd shell
-cmake -B build -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo
-cmake --build build
-./build/paceshell
-```
+## Sito e demo
 
-Eseguire prima in una sessione grafica esistente o VM. Non impostare il prototipo come shell predefinita.
+- Sito: [paceossite.netlify.app](https://paceossite.netlify.app/)
+- Demo: [website/demo](website/demo/)
+- Repository: [Pace_OS](https://github.com/Vittoriodel93/Pace_OS)
 
-## Sicurezza
-
-Non usare la demo NAS con dati importanti. Prima di abilitare gestione dischi o RAID servono controlli di dispositivo, conferme distruttive, backup e test di ripristino. Non committare password, token o chiavi private. Verificare le licenze di ogni componente e pacchetto.
-
-Consulta [specifica Desktop e NAS](docs/product/DESKTOP_NAS_SPEC.md), [compatibilità Fygo](docs/compatibility/FYGO_COMPATIBILITY.md), [architettura](docs/architecture/ARCHITECTURE.md) e [roadmap](docs/roadmap/ROADMAP.md).
+Consulta `docs/roadmap/ROADMAP.md` per lo stato e le prossime fasi.
