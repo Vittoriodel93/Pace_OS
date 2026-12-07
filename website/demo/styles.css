@@ -19,3 +19,9 @@
 .start-menu{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .window-controls button,.close{touch-action:manipulation;min-width:44px;min-height:44px}
 .modal-backdrop[hidden],.modal[hidden],.app-window[hidden],.start-menu[hidden]{display:none!important}
+
+/* Fix pannello centrale della Prova Live: chiuso di default e cliccabile solo quando aperto */
+#modal[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#modal:not([hidden]){display:grid!important;visibility:visible;pointer-events:auto}
+#modal .modal{position:relative;isolation:isolate}
+#modal .close{z-index:5;position:absolute;top:8px;right:8px;display:grid;place-items:center;width:44px;height:44px;padding:0;line-height:1;cursor:pointer;pointer-events:auto}
