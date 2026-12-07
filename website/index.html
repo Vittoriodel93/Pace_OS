@@ -54,7 +54,7 @@
     padding:16px 24px;max-width:1120px;margin:0 auto;
   }
   .brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;}
-  .brand-mark{width:26px;height:26px;flex:none;}
+  .brand-mark{width:36px;height:36px;flex:none;filter:drop-shadow(0 4px 12px rgba(57,139,255,.22));}
   .nav-links{display:flex;gap:28px;font-size:14.5px;color:var(--muted);}
   .nav-links a:hover{color:var(--text);}
   .nav-cta{
@@ -226,11 +226,11 @@
 <header class="nav">
   <div class="nav-inner">
     <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 40 40" role="img" aria-label="PaceOS"><defs><linearGradient id="paceMark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#73D0FF"/><stop offset="1" stop-color="#398BFF"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="#101A27" stroke="#57B8FF" stroke-opacity=".42"/><path d="M13 30V10h9a7 7 0 0 1 0 14h-9" fill="none" stroke="url(#paceMark)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M26.5 9.5l2 2" stroke="#B8EAFF" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <svg class="brand-mark" viewBox="0 0 40 40" role="img" aria-label="Logo PaceOS"><defs><linearGradient id="paceMark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#73D0FF"/><stop offset="1" stop-color="#398BFF"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="#101A27" stroke="#57B8FF" stroke-opacity=".55"/><path d="M12 31V9h11c6.2 0 10 3.7 10 9s-3.8 9-10 9h-5v4H12zm6-9h5c2.8 0 4.4-1.1 4.4-4s-1.6-4-4.4-4h-5v8z" fill="url(#paceMark)"/><path d="M29 7l3 3" stroke="#C9F0FF" stroke-width="2" stroke-linecap="round"/></svg>
       PaceOS
     </div>
     <nav class="nav-links nav-mobile-hide">
-      <a href="./demo/">Demo live</a><a href="#funzioni">Funzioni</a>
+      <a href="./demo/">Prova Live</a><a href="#funzioni">Funzioni</a>
       <a href="#download">Download</a>
       <a href="#roadmap">Sviluppo</a>
     </nav>
@@ -245,10 +245,10 @@
       <h1>Il tuo sistema,<br>a modo tuo.</h1>
       <p class="lead">PaceOS è un progetto Linux in sviluppo: punta a un desktop familiare e a un’edizione NAS amministrabile dal browser, con un’esperienza semplice, modulare e sotto il tuo controllo.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="./demo/" id="hero-demo">Prova PaceOS</a><a class="btn btn-secondary" href="#download" id="hero-download">Scopri il progetto</a>
+        <a class="btn btn-primary" href="./demo/" id="hero-demo">Prova Live</a><a class="btn btn-secondary" href="#download" id="hero-download">Scopri il progetto</a>
         <a class="btn btn-secondary" href="https://github.com/Vittoriodel93/Pace_OS" target="_blank" rel="noopener" id="hero-github">Segui su GitHub</a>
       </div>
-      <div class="hero-note">Demo interattiva simulata · non è ancora una versione installabile.</div>
+      <div class="hero-note">Ambiente interattivo di prova · il sistema non è ancora installabile.</div>
     </div>
     <div class="mock">
       <div class="mock-screen">
@@ -365,7 +365,7 @@
 
 <footer>
   <div class="wrap footer-inner">
-    <div class="brand">PaceOS</div>
+    <div class="brand"><svg class="brand-mark" viewBox="0 0 40 40" role="img" aria-label="PaceOS"><defs><linearGradient id="footerP" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#73D0FF"/><stop offset="1" stop-color="#398BFF"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="#101A27" stroke="#57B8FF" stroke-opacity=".5"/><path d="M12 31V9h11c6.2 0 10 3.7 10 9s-3.8 9-10 9h-5v4H12zm6-9h5c2.8 0 4.4-1.1 4.4-4s-1.6-4-4.4-4h-5v8z" fill="url(#footerP)"/><path d="M29 7l3 3" stroke="#C9F0FF" stroke-width="2" stroke-linecap="round"/></svg>PaceOS</div>
     <div class="footer-links">
       <a href="https://github.com/Vittoriodel93/Pace_OS" target="_blank" rel="noopener">GitHub</a>
       <a href="#funzioni">Funzioni</a>

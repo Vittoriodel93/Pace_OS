@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#73D0FF"/><stop offset="1" stop-color="#398BFF"/></linearGradient><filter id="s"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
-<rect width="64" height="64" rx="17" fill="#0E131A"/>
-<rect x="1" y="1" width="62" height="62" rx="16" fill="none" stroke="#57B8FF" stroke-opacity=".28" stroke-width="1.5"/>
-<path d="M22 48V16h14a11 11 0 0 1 0 22H22" fill="none" stroke="#398BFF" stroke-opacity=".35" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#s)"/>
-<path d="M22 48V16h14a11 11 0 0 1 0 22H22" fill="none" stroke="url(#g)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M43.5 14.5l3 3" stroke="#C9F0FF" stroke-width="2.5" stroke-linecap="round"/>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8BE0FF"/><stop offset="1" stop-color="#398BFF"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="3" /></filter></defs>
+<rect width="64" height="64" rx="18" fill="#0E131A"/>
+<rect x="1.5" y="1.5" width="61" height="61" rx="16.5" fill="none" stroke="#57B8FF" stroke-opacity=".48" stroke-width="1.5"/>
+<path d="M20 49V15h17c10 0 16 6 16 15s-6 15-16 15h-9v4H20zm8-12h9c5 0 8-2.5 8-7s-3-7-8-7h-9v14z" fill="#398BFF" opacity=".7" filter="url(#glow)"/>
+<path d="M20 49V15h17c10 0 16 6 16 15s-6 15-16 15h-9v4H20zm8-12h9c5 0 8-2.5 8-7s-3-7-8-7h-9v14z" fill="url(#g)"/>
+<path d="M46 10l5 5" stroke="#D8F5FF" stroke-width="2.5" stroke-linecap="round"/>
 </svg>
