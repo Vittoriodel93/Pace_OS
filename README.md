@@ -1,42 +1,81 @@
 # PaceOS
 
 **Semplice. Veloce. Tuo.**  
-Sistema operativo Linux personalizzato con desktop dedicato Pace Shell (Qt 6/QML).
+Sistema operativo Linux con desktop familiare in stile Windows 10 e una seconda modalità NAS.
 
-![Status](https://img.shields.io/badge/versione-0.1.0-blue) ![Base](https://img.shields.io/badge/base-AnduinOS%201.4-orange) ![Repository](https://img.shields.io/badge/repository-private-purple)
+![Versione](https://img.shields.io/badge/versione-0.1.0-blue) ![Base](https://img.shields.io/badge/base-AnduinOS%201.4-orange) ![Stato](https://img.shields.io/badge/stato-demo%20in%20sviluppo-yellow)
 
-> PaceOS 0.1.0 è una prima fondazione di progetto: documentazione tecnica, struttura repository e scaffold Qt/QML. Non è una ISO installabile e la shell non è ancora dichiarata compilata o pronta per l'uso quotidiano.
+> La 0.1.0 è la fondazione tecnica e il primo scaffold. Non è ancora una demo completa, una ISO installabile o un prodotto pronto per dati importanti.
 
-## Visione
+## Due edizioni, una piattaforma
 
-PaceOS mira a offrire un desktop moderno, familiare e accessibile, con approccio local-first:
-- Pace Shell in Qt 6/QML.
-- Interfaccia desktop, taskbar, Start e gestione finestre.
-- PaceAI, PaceCloud, PaceConnect e Game Mode come servizi pianificati.
-- Localizzazione italiana e multilingua.
-- Compatibilità Windows tramite Wine/Proton da verificare app per app.
+- **PaceOS Desktop** — ambiente quotidiano con desktop, menu Start, barra applicazioni, finestre, file manager, impostazioni complete, notifiche, selezione multipla, menu contestuale e controlli alimentazione.
+- **PaceOS NAS** — pannello web e servizi per dischi, volumi, utenti, permessi, condivisioni, backup, snapshot, Docker, macchine virtuali, monitoraggio e applicazioni.
 
-## Base tecnica
+Le due edizioni condividono base Linux, servizi, gestione pacchetti, aggiornamenti, sicurezza e identità PaceOS. Le funzioni NAS devono poter essere amministrate dal browser anche da un altro dispositivo.
 
-La base di lavoro attuale resta **AnduinOS 1.4**. Il piano tecnico esplora Arch come possibile base finale, ma qualsiasi cambio richiede una decisione e una migrazione documentata. Il codice upstream AnduinOS non è ancora importato in questa repository: l'integrazione avverrà dopo inventario e backup della copia locale.
+## Esperienza desktop
+
+Obiettivo: familiarità e semplicità di Windows 10, con implementazione Linux originale:
+- menu Start, ricerca, app fissate e lista applicazioni;
+- taskbar, area notifiche, calendario e impostazioni rapide;
+- finestre trascinabili, ridimensionabili su 8 lati, snap, minimizza, massimizza e chiudi;
+- menu destro contestuale coerente con il contesto: Nuova cartella, Nuovo file, Aggiorna/F5, Ordina, Visualizza, Proprietà;
+- modalità selezione con checkbox, selezione multipla, Ctrl/Shift, copia, sposta, rinomina e cestino;
+- Impostazioni organizzate per Sistema, Schermo, Audio, Rete, Personalizzazione, App, Account, Privacy e sicurezza, Aggiornamenti, Archiviazione, Accessibilità, Data/ora e Alimentazione;
+- sospensione/riposo, blocco, disconnessione, riavvio e spegnimento, con conferma e gestione delle operazioni in corso.
+
+## Funzioni NAS
+
+- inizializzazione guidata, dischi e SMART, volumi e filesystem;
+- ext4 come opzione semplice; Btrfs per snapshot e controlli d'integrità; ZFS solo quando pacchetti e licenze della distribuzione lo consentono;
+- RAID software e avvisi chiari: RAID non sostituisce un backup;
+- utenti, gruppi, quote e permessi; condivisioni SMB/CIFS, NFS e WebDAV;
+- backup, snapshot, ripristino, sincronizzazione e cestino;
+- Docker/OCI, catalogo applicazioni, macchine virtuali dove supportate le estensioni hardware;
+- monitoraggio CPU, RAM, dischi, temperature e rete;
+- accesso remoto solo tramite configurazione esplicita, TLS e autenticazione forte.
+
+## App Center e compatibilità
+
+Il catalogo PaceOS dovrà privilegiare Flatpak per le app desktop, pacchetti nativi firmati per i componenti di sistema e container OCI per i servizi NAS. Le app web potranno essere installate come collegamenti/app isolate.
+
+L'integrazione con FygoOS sarà sviluppata solo attraverso protocolli, formati o API pubbliche e autorizzate. SMB, NFS e WebDAV permettono di accedere ai file condivisi; non equivalgono alla compatibilità con il suo App Center proprietario. Ogni app Fygo dovrà essere verificata individualmente. Non si copieranno binari, store o servizi proprietari.
+
+Per software Windows: Wine, Proton e Bottles sono opzioni da testare per singola applicazione. Driver Windows, anti-cheat e software che dipende da componenti proprietari non sono garantiti.
+
+## Base e architettura
+
+La base corrente resta **AnduinOS 1.4**, come deciso per la fase iniziale. La proposta Arch contenuta nel piano tecnico è una possibile alternativa futura, non un cambio automatico. Prima di importare o sostituire file upstream serviranno inventario, backup e controllo delle modifiche locali.
+
+Pace Shell usa Qt 6/QML. La sessione desktop completa richiederà un compositor Wayland e servizi di sistema integrati; il prototipo attuale è una normale applicazione Qt e non sostituisce ancora il desktop di sistema.
 
 ## Repository
 
 | Percorso | Contenuto |
 |---|---|
-| `shell/` | Scaffold desktop Pace Shell Qt 6/QML |
-| `docs/PaceOS_Piano_Tecnico.md` | Piano tecnico completo |
-| `docs/architecture/` | Architettura |
-| `docs/roadmap/` | Roadmap |
-| `docs/development/` | Note sviluppo |
-| `branding/` | Logo, wallpaper e boot splash |
-| `src/mods/` | Moduli personalizzazione sistema |
-| `services/` | Servizi Pace pianificati |
-| `packaging/` | Packaging e ISO pianificati |
-| `kernel/` | Note kernel |
-| `.github/workflows/` | Controlli automatici repository |
+| `shell/` | Prototipo Pace Shell Qt/QML |
+| `services/` | Servizi di sistema e NAS |
+| `applications/` | App e integrazioni |
+| `docs/` | Architettura, specifiche e roadmap |
+| `packaging/` | Futuri pacchetti, Live e installer ISO |
+| `branding/` | Identità visiva |
+| `src/mods/` | Moduli di personalizzazione |
+| `tests/` | Test |
 
-## Build prototipo shell
+## Stato 0.1.0
+
+- [x] Repository e struttura iniziale.
+- [x] Piano tecnico e scaffold Qt/QML.
+- [x] Requisiti Desktop + NAS documentati.
+- [x] Strategia di compatibilità e integrazione Fygo documentata.
+- [ ] Demo desktop completa e testata.
+- [ ] Pannello web NAS e servizi reali.
+- [ ] App Center con installazione, aggiornamento e rimozione verificati.
+- [ ] Test su hardware reale e VM.
+- [ ] ISO Live e installer dopo il superamento dei test demo.
+
+## Build del prototipo shell
 
 Requisiti: CMake >= 3.20, Ninja, compilatore C++17 e Qt 6 Quick/Quick Controls 2.
 
@@ -47,19 +86,10 @@ cmake --build build
 ./build/paceshell
 ```
 
-La build deve essere verificata sulla macchina di sviluppo. Eseguire prima in una sessione grafica esistente o VM; non sostituire la shell di sistema.
+Eseguire prima in una sessione grafica esistente o VM. Non impostare il prototipo come shell predefinita.
 
-## Stato 0.1.0
-- [x] Repository privata e struttura iniziale.
-- [x] Piano tecnico inserito.
-- [x] Scaffold Qt/QML inserito.
-- [ ] Compilazione e test Qt verificati.
-- [ ] Importazione controllata AnduinOS 1.4.
-- [ ] Wallpaper e asset originali importati.
-- [ ] Shell completa, servizi e ISO.
+## Sicurezza
 
-## Sicurezza e licenze
+Non usare la demo NAS con dati importanti. Prima di abilitare gestione dischi o RAID servono controlli di dispositivo, conferme distruttive, backup e test di ripristino. Non committare password, token o chiavi private. Verificare le licenze di ogni componente e pacchetto.
 
-Non committare password, token, chiavi API, certificati privati o dati personali. Verificare le licenze di AnduinOS e di ogni componente prima della redistribuzione. Non è stata ancora dichiarata una licenza globale PaceOS.
-
-Consulta [CHANGELOG](CHANGELOG.md), [ROADMAP](docs/roadmap/ROADMAP.md), [ARCHITECTURE](docs/architecture/ARCHITECTURE.md) e [UPSTREAM](docs/upstream/UPSTREAM.md).
+Consulta [specifica Desktop e NAS](docs/product/DESKTOP_NAS_SPEC.md), [compatibilità Fygo](docs/compatibility/FYGO_COMPATIBILITY.md), [architettura](docs/architecture/ARCHITECTURE.md) e [roadmap](docs/roadmap/ROADMAP.md).

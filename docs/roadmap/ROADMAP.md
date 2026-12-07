@@ -1,33 +1,53 @@
 # Roadmap PaceOS
 
-## Versione 0.1.0 — Fondazione e prototipi
-- [x] Repository privata e struttura iniziale.
-- [x] Piano tecnico.
-- [x] Scaffold Qt/QML consegnato e inserito in shell.
-- [ ] Build Qt verificata sulla macchina di sviluppo.
-- [ ] Importazione controllata della base AnduinOS 1.4.
+## 0.1.0 — Fondazione
+- [x] Repository, struttura, piano tecnico e scaffold Qt/QML.
+- [x] Requisiti Desktop + NAS documentati.
+- [x] Strategia d'interoperabilità Fygo e catalogo app documentata.
+- [ ] Compilazione e test della shell.
 
-## Fase 1 — Shell minimale
-- [ ] CMake + Qt 6 compilabile e avviabile in sessione Wayland.
-- [ ] Desktop con wallpaper, icone, taskbar e orologio.
-- [ ] Finestre con drag, resize 8 direzioni, minimizza/massimizza/chiudi e snap.
-- [ ] Tema chiaro/scuro, accent color e trasparenza.
+## 0.2 — Demo Desktop utilizzabile
+- [ ] Correggere e compilare lo scaffold Qt.
+- [ ] Desktop, Start, taskbar e gestione finestre completa.
+- [ ] Menu contestuale, selezione multipla e operazioni file.
+- [ ] Impostazioni reali, notifiche, rete/audio e alimentazione.
+- [ ] File manager integrato e scorciatoie tastiera.
+- [ ] Test su VM e hardware AnduinOS 1.4.
 
-## Fase 2 — App di sistema
-- [ ] File manager, Impostazioni e Terminale.
-- [ ] Centro notifiche e impostazioni rapide.
-- [ ] Blocco note e visualizzatore immagini.
-- [ ] Italiano e inglese.
+## 0.3 — Demo NAS
+- [ ] API backend autenticata e pannello web responsive.
+- [ ] Dashboard monitoraggio e inventario dischi in sola lettura.
+- [ ] Utenti/gruppi e condivisioni SMB/NFS/WebDAV.
+- [ ] Docker/OCI: installa, avvia, ferma, log e aggiornamenti.
+- [ ] Backup e ripristino verificati su dati campione.
+- [ ] App Center con fonti, licenze, permessi e rollback.
 
-## Fase 3 — Servizi
-- [ ] paced e impostazioni persistenti via DBus.
-- [ ] PaceAI con azioni locali controllate.
-- [ ] Game Mode e overlay FPS.
-- [ ] PaceCloud e PaceConnect.
+## 0.4 — Integrazione e stabilizzazione
+- [ ] Sessione Wayland dedicata e login manager.
+- [ ] DBus e servizi di sistema; power management.
+- [ ] Btrfs snapshot e storage avanzato dopo test.
+- [ ] VM/KVM dove supportato.
+- [ ] Interoperabilità Fygo su protocolli standard.
+- [ ] Sicurezza, aggiornamenti e test regressione.
 
-## Fase 4 — Compatibilità e release
-- [ ] PaceWin con Wine/Proton e Bottles.
-- [ ] Installer e ISO avviabile.
-- [ ] Store Flatpak e beta.
+## 0.5 — Demo candidata
+- [ ] Test desktop e NAS end-to-end.
+- [ ] Test installazione/aggiornamento/ripristino.
+- [ ] Test hardware, rete, audio, grafica e sleep.
+- [ ] Documentazione utente e recovery.
+- [ ] Nessun blocco critico aperto.
 
-Arch è raccomandato dal piano tecnico come possibile base finale; AnduinOS 1.4 resta la base corrente finché non viene approvata una migrazione.
+## 1.0 — ISO Live e installabile
+Solo dopo il superamento dei criteri della demo:
+- [ ] ISO Live avviabile da USB senza installazione.
+- [ ] Installer con scelta disco, partizioni e conferma distruttiva.
+- [ ] Modalità Desktop e NAS selezionabile.
+- [ ] UEFI, Secure Boot da valutare, driver e recovery.
+- [ ] Verifica checksum, firma e aggiornamenti.
+- [ ] Test in VM e su hardware di prova.
+
+## Regole
+- Non generare una ISO presentata come stabile prima dei test.
+- Non formattare dischi reali nei test automatici.
+- Non cambiare la base AnduinOS 1.4 senza approvazione e piano di migrazione.
+- Ogni feature deve essere reale, documentata e testata; evitare controlli grafici finti.
