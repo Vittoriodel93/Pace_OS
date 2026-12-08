@@ -1,0 +1,136 @@
+import React, { createContext, useContext, useMemo, useReducer } from 'react';
+import type { AppId, Notification, OsSettings, Win, FsNode } from '@/types';
+import { dict } from '@/i18n';
+
+let winSeq = 1;
+let notifSeq = 1;
+
+export const APPS: Record<AppId, { titleKey: keyof typeof dict['it']; icon: string; w: number; h: number }> = {
+  explorer: { titleKey: 'quickAccess', icon: 'folder', w: 860, h: 540 },
+  settings: { titleKey: 'system', icon: 'settings', w: 900, h: 560 },
+  terminal: { titleKey: 'apps', icon: 'terminal', w: 680, h: 420 },
+  paceai: { titleKey: 'updates', icon: 'sparkles', w: 720, h: 560 },
+  notepad: { titleKey: 'apps', icon: 'notepad', w: 640, h: 480 },
+  viewer: { titleKey: 'pictures', icon: 'image', w: 720, h: 520 },
+};
+
+const APP_TITLES: Record<AppId, string> = {
+  explorer: 'Esplora File', settings: 'Impostazioni', terminal: 'Terminale',
+  paceai: 'PaceAI', notepad: 'Blocco note', viewer: 'Foto',
+};
+
+export const FS: FsNode = {
+  name: 'Questo PC', type: 'pc',
+  children: [
+    { name: 'Desktop', type: 'folder', children: [] },
+    { name: 'Documenti', type: 'folder', modified: '22/05/2025 09:41', children: [
+      { name: 'Lavoro', type: 'folder', modified: '20/05/2025 14:02', children: [
+        { name: 'Riunione.txt', type: 'txt', size: '2 KB', modified: '21/05/2025 18:30', content: 'Riunione di progetto — venerdì alle 15:00\n\nOrdine del giorno:\n1. Stato del prototipo PaceOS\n2. Roadmap del desktop environment\n3. Compatibilità applicazioni Windows (Wine/Proton)\n\nPortare il portatile con l\'ultima build.' },
+        { name: 'Budget.xlsx', type: 'sheet', size: '18 KB', modified: '19/05/2025 11:12' },
+      ]},
+      { name: 'Scuola', type: 'folder', modified: '12/05/2025 08:15', children: [
+        { name: 'Appunti.txt', type: 'txt', size: '5 KB', modified: '12/05/2025 08:20', content: 'Appunti di sistemi operativi\n\n- Kernel: cuore del sistema, gestisce CPU, memoria e dispositivi\n- Syscall: interfaccia tra programmi utente e kernel\n- Scheduling: round-robin, priorità, completely fair scheduler\n- Memoria virtuale: paging, page fault, TLB' },
+      ]},
+      { name: 'Progetti', type: 'folder', modified: '02/05/2025 16:44', children: [
+        { name: 'PaceOS-idea.md', type: 'txt', size: '3 KB', modified: '02/05/2025 16:45', content: '# PaceOS — Idee\n\nSemplice. Veloce. Tuo.\n\n- Avvio in pochi secondi\n- Desktop elegante\n- PaceAI integrata ovunque\n- Game Mode\n- PaceCloud\n- Compatibilità Windows tramite Wine/Proton' },
+      ]},
+      { name: 'Note.txt', type: 'txt', size: '1 KB', modified: '22/05/2025 09:40', content: 'Benvenuto in PaceOS!\nQuesto è il file system virtuale del prototipo.\nProva ad aprire le cartelle e i file.' },
+      { name: 'Presentazione.pptx', type: 'slide', size: '2.4 MB', modified: '15/05/2025 10:05' },
+    ]},
+    { name: 'Immagini', type: 'folder', modified: '18/05/2025 20:11', children: [
+      { name: 'Lago al tramonto.jpg', type: 'image', size: '3.1 MB', modified: '18/05/2025 20:12', tint: 'linear-gradient(160deg,#f7b733,#7f4a8c,#1a2a6c)' },
+      { name: 'Montagne.jpg', type: 'image', size: '2.8 MB', modified: '17/05/2025 09:03', tint: 'linear-gradient(160deg,#a8c0ff,#3f2b96)' },
+      { name: 'Bosco.jpg', type: 'image', size: '2.2 MB', modified: '10/05/2025 16:47', tint: 'linear-gradient(160deg,#56ab2f,#a8e063)' },
+    ]},
+    { name: 'Musica', type: 'folder', modified: '11/05/2025 13:29', children: [
+      { name: 'Playlist estiva.mp3', type: 'doc', size: '8.4 MB', modified: '11/05/2025 13:30' },
+    ]},
+    { name: 'Video', type: 'folder', modified: '08/05/2025 19:54', children: [] },
+    { name: 'Download', type: 'folder', modified: '22/05/2025 08:12', children: [
+      { name: 'paceos-wallpaper.zip', type: 'doc', size: '12 MB', modified: '22/05/2025 08:12' },
+    ]},
+    { name: 'Disco locale (C:)', type: 'drive', children: [] },
+    { name: 'Dati (D:)', type: 'drive', children: [] },
+    { name: 'Cestino', type: 'trash', children: [] },
+  ],
+};
+
+export function findNode(path: string[]): FsNode | null {
+  if (path.length === 0) return null;
+  let node: FsNode | undefined = FS;
+  for (const seg of path.slice(1)) {
+    node = node.children?.find((c) => c.name === seg);
+    if (!node) return null;
+  }
+  return node ?? null;
+}
+
+interface OsState {
+  locked: boolean; windows: Win[]; activeId: number | null;
+  startOpen: boolean; notifOpen: boolean; notifs: Notification[];
+  settings: OsSettings; zTop: number;
+}
+type Action =
+  | { type: 'UNLOCK' } | { type: 'LOCK' }
+  | { type: 'OPEN'; app: AppId; payload?: Record<string, string> }
+  | { type: 'CLOSE'; id: number } | { type: 'FOCUS'; id: number }
+  | { type: 'MIN'; id: number } | { type: 'TOGGLE_MAX'; id: number }
+  | { type: 'MOVE'; id: number; x: number; y: number }
+  | { type: 'RESIZE'; id: number; x: number; y: number; w: number; h: number }
+  | { type: 'SNAP'; id: number; snap: 'left' | 'right' | null }
+  | { type: 'TOGGLE_START' } | { type: 'TOGGLE_NOTIF' } | { type: 'CLOSE_PANELS' }
+  | { type: 'SET'; patch: Partial<OsSettings> }
+  | { type: 'PUSH_NOTIF'; n: Omit<Notification, 'id' | 'time'> }
+  | { type: 'CLEAR_NOTIFS' };
+
+const now = () => new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+function reducer(s: OsState, a: Action): OsState {
+  switch (a.type) {
+    case 'UNLOCK': return { ...s, locked: false };
+    case 'LOCK': return { ...s, locked: true, startOpen: false, notifOpen: false };
+    case 'OPEN': {
+      const existing = s.windows.find((w) => w.app === a.app && !a.payload);
+      if (existing) return { ...s, windows: s.windows.map((w) => w.id === existing.id ? { ...w, min: false, z: s.zTop + 1 } : w), activeId: existing.id, zTop: s.zTop + 1, startOpen: false };
+      const app = APPS[a.app], id = winSeq++;
+      const w = Math.min(app.w, window.innerWidth - 40), h = Math.min(app.h, window.innerHeight - 120);
+      const win: Win = { id, app: a.app, title: APP_TITLES[a.app], x: Math.max(20, (window.innerWidth - w) / 2 + (s.windows.length % 5) * 28 - 56), y: Math.max(16, (window.innerHeight - h) / 2 - 40 + (s.windows.length % 5) * 24), w, h, z: s.zTop + 1, min: false, max: false, snap: null, payload: a.payload };
+      return { ...s, windows: [...s.windows, win], activeId: id, zTop: s.zTop + 1, startOpen: false };
+    }
+    case 'CLOSE': return { ...s, windows: s.windows.filter((w) => w.id !== a.id), activeId: s.activeId === a.id ? null : s.activeId };
+    case 'FOCUS': return { ...s, windows: s.windows.map((w) => w.id === a.id ? { ...w, z: s.zTop + 1 } : w), activeId: a.id, zTop: s.zTop + 1 };
+    case 'MIN': return { ...s, windows: s.windows.map((w) => w.id === a.id ? { ...w, min: true } : w), activeId: s.activeId === a.id ? null : s.activeId };
+    case 'TOGGLE_MAX': return { ...s, windows: s.windows.map((w) => w.id === a.id ? { ...w, max: !w.max, snap: null } : w) };
+    case 'MOVE': return { ...s, windows: s.windows.map((w) => w.id === a.id ? { ...w, x: a.x, y: a.y } : w) };
+    case 'RESIZE': return { ...s, windows: s.windows.map((w) => w.id === a.id ? { ...w, x: a.x, y: a.y, w: a.w, h: a.h } : w) };
+    case 'SNAP': return { ...s, windows: s.windows.map((w) => w.id === a.id ? { ...w, snap: a.snap, max: false } : w) };
+    case 'TOGGLE_START': return { ...s, startOpen: !s.startOpen, notifOpen: false };
+    case 'TOGGLE_NOTIF': return { ...s, notifOpen: !s.notifOpen, startOpen: false };
+    case 'CLOSE_PANELS': return { ...s, startOpen: false, notifOpen: false };
+    case 'SET': return { ...s, settings: { ...s.settings, ...a.patch } };
+    case 'PUSH_NOTIF': { const n: Notification = { ...a.n, id: notifSeq++, time: now() }; return { ...s, notifs: [n, ...s.notifs].slice(0, 30) }; }
+    case 'CLEAR_NOTIFS': return { ...s, notifs: [] };
+    default: return s;
+  }
+}
+
+const initial: OsState = {
+  locked: true, windows: [], activeId: null, startOpen: false, notifOpen: false,
+  notifs: [{ id: notifSeq++, app: 'PaceAI', title: 'Benvenuto in PaceOS', body: 'Il prototipo del desktop è pronto. Esplora le app!', time: now(), icon: 'sparkles' }],
+  settings: { mode: 'dark', accent: '#2b6ef2', transparency: 0.78, gameMode: false, wifi: true, bluetooth: false, volume: 60, brightness: 80, lang: 'it' },
+  zTop: 10,
+};
+
+const OsCtx = createContext<{
+  s: OsState; d: React.Dispatch<Action>;
+  t: (k: keyof typeof dict['it']) => string;
+  notify: (app: string, title: string, body: string, icon?: string) => void;
+}>(null as never);
+
+export function OsProvider({ children }: { children: React.ReactNode }) {
+  const [s, d] = useReducer(reducer, initial);
+  const t = (k: keyof typeof dict['it']) => dict[s.settings.lang][k] ?? dict.it[k];
+  const notify = (app: string, title: string, body: string, icon = 'bell') => d({ type: 'PUSH_NOTIF', n: { app, title, body, icon } });
+  const v = useMemo(() => ({ s, d, t, notify }), [s, t, notify]);
+  return <OsCtx.Provider value={v}>{children}</OsCtx.Provider>;
+}
+export const useOs = () => useContext(OsCtx);
