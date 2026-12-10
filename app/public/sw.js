@@ -1,7 +1,7 @@
 const CACHE = 'paceos-v1';
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/wallpaper.jpg', '/icon-192.png', '/icon-512.png'])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./wallpaper.jpg', './icon-192.png', './icon-512.png'])));
   self.skipWaiting();
 });
 
@@ -14,7 +14,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.mode === 'navigate') {
     e.respondWith(
-      fetch(e.request).catch(() => caches.match(e.request).then((r) => r || caches.match('/')))
+      fetch(e.request).catch(() => caches.match(e.request).then((r) => r || caches.match('./')))
     );
     return;
   }
