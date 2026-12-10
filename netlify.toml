@@ -4,4 +4,4 @@
 
 # Build the React/Vite desktop and publish it alongside the existing website.
 # Deploy when website entry points change; app source is included in the same commit.
-ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- website"
+ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- website App"

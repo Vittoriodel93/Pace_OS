@@ -31,7 +31,7 @@ jobs:
           test -s website/demo/index.html
           test -s website/demo/styles.css
           test -s website/demo/app.js
-          grep -q 'href="./demo/"' website/index.html
+          grep -q 'href="./kimi/"' website/index.html
           grep -q 'PaceOS' website/index.html
           echo "Website and browser demo files are present."
       - name: Check whitespace
