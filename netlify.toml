@@ -1,6 +1,6 @@
 [build]
   publish = "website"
-  command = "cd app && npm ci && npm run build && mkdir -p ../website/kimi && cp -R dist/. ../website/kimi/"
+  command = "cd App && npm ci && npm run build && mkdir -p ../website/kimi && cp -R dist/. ../website/kimi/"
 
 # Build the React/Vite desktop and publish it alongside the existing website.
 # Deploy when website entry points change; app source is included in the same commit.
