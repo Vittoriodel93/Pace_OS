@@ -22,8 +22,8 @@ export function LockScreen() {
         <div className="lock-clock">{time}</div>
         <div className="lock-date">{date}</div>
         <div className="lock-user">
-          <div className="lock-avatar">V</div>
-          <div className="lock-name">Vittorio</div>
+          <div className="lock-avatar">P</div>
+          <div className="lock-name">PaceOS</div>
           <div className="lock-hint">Clicca ovunque per accedere</div>
         </div>
       </div>
