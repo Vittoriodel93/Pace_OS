@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Power, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Image as ImageIcon, Moon } from 'lucide-react';
+import { Search, Power, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Image as ImageIcon, Moon, RotateCw, LockKeyhole } from 'lucide-react';
 import type { AppId } from '@/types';
 import { useOs } from '@/store/os';
 
@@ -12,17 +12,25 @@ const ALL: { app: AppId; label: string; icon: React.ReactNode }[] = [
   { app: 'viewer', label: 'Foto', icon: <ImageIcon size={22} /> },
 ];
 
-const SUGGESTED = new Set<AppId>(['explorer', 'settings', 'paceai']);
+
 
 export function StartMenu() {
   const { d, t, notify } = useOs();
   const [q, setQ] = useState('');
-  const filtered = ALL.filter((a) => a.label.toLowerCase().includes(q.toLowerCase()));
+  const [pinned, setPinned] = useState<AppId[]>(['explorer', 'settings', 'paceai']);
+  const [powerMenuOpen, setPowerMenuOpen] = useState(false);
+  const filtered = ALL.filter((a) => pinned.includes(a.app) && a.label.toLowerCase().includes(q.toLowerCase()));
 
-  const power = (kind: string) => {
+  const power = (kind: 'sleep' | 'restart' | 'off' | 'lock') => {
     d({ type: 'CLOSE_PANELS' });
+    setPowerMenuOpen(false);
     if (kind === 'lock') { d({ type: 'LOCK' }); return; }
-    notify('Sistema', 'PaceOS', kind === 'off' ? 'Spegnimento simulato — il prototipo resta attivo.' : 'Riavvio simulato — il prototipo resta attivo.', 'power');
+    const labels = {
+      sleep: 'Sospensione',
+      restart: 'Riavvio',
+      off: 'Spegnimento',
+    };
+    notify('Sistema', labels[kind], 'Questa è una demo web: il browser non può sospendere, riavviare o spegnere il computer. Il comando reale sarà disponibile nella shell desktop nativa.', 'power');
   };
 
   return (
@@ -39,7 +47,7 @@ export function StartMenu() {
               key={a.app}
               className="start-app"
               onClick={() => { d({ type: 'OPEN', app: a.app }); setQ(''); }}
-              onContextMenu={(e) => { e.preventDefault(); SUGGESTED.has(a.app) ? SUGGESTED.delete(a.app) : SUGGESTED.add(a.app); }}
+              onContextMenu={(e) => { e.preventDefault(); setPinned((current) => current.includes(a.app) ? current.filter((app) => app !== a.app) : [...current, a.app]); }}
             >
               <span className="start-app-ico">{a.icon}</span>
               {a.label}
@@ -49,7 +57,7 @@ export function StartMenu() {
         </div>
         <h4 className="start-h">{t('allApps')}</h4>
         <div className="start-list">
-          {ALL.map((a) => (
+          {ALL.filter((a) => a.label.toLowerCase().includes(q.toLowerCase())).map((a) => (
             <button key={a.app} className="start-list-item" onClick={() => { d({ type: 'OPEN', app: a.app }); setQ(''); }}>
               {a.icon}{a.label}
             </button>
@@ -62,8 +70,15 @@ export function StartMenu() {
           <span>Vittorio</span>
         </div>
         <div className="start-power">
-          <button onClick={() => power('off')} title={t('powerOff')} aria-label={t('powerOff')}><Power size={16} /></button>
-          <button onClick={() => power('lock')} title={t('suspend')} aria-label="Blocca"><Moon size={16} /></button>
+          <button onClick={() => setPowerMenuOpen((open) => !open)} title="Alimentazione" aria-label="Alimentazione"><Power size={16} /></button>
+          {powerMenuOpen && (
+            <div className="start-power-menu">
+              <button onClick={() => power('sleep')}><Moon size={15} /> Sospendi</button>
+              <button onClick={() => power('restart')}><RotateCw size={15} /> Riavvia</button>
+              <button onClick={() => power('off')}><Power size={15} /> Arresta il sistema</button>
+              <button onClick={() => power('lock')}><LockKeyhole size={15} /> Blocca</button>
+            </div>
+          )}
         </div>
       </footer>
     </div>
