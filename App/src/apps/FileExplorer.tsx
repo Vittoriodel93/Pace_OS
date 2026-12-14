@@ -32,14 +32,17 @@ export function FileExplorer({ win }: { win: Win }) {
   const [fwd, setFwd] = useState<string[][]>([]);
   const [query, setQuery] = useState('');
   const [view, setView] = useState<'grid' | 'list'>('grid');
-  const [selectedPath, setSelectedPath] = useState<string[] | null>(null);
+  const [selectedPaths, setSelectedPaths] = useState<string[][]>([]);
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [anchorPath, setAnchorPath] = useState<string[] | null>(null);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; targetPath: string[] | null } | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const showContextMenu = (event: React.MouseEvent, targetPath: string[] | null = null) => {
     event.preventDefault();
     event.stopPropagation();
-    setSelectedPath(targetPath);
+    if (targetPath && !selectedPaths.some((p) => p.join('/') === targetPath.join('/'))) setSelectedPaths([targetPath]);
+    if (!targetPath) setSelectedPaths([]);
     setContextMenu({ x: event.clientX, y: event.clientY, targetPath });
   };
 
@@ -68,14 +71,44 @@ export function FileExplorer({ win }: { win: Win }) {
   };
 
   const deleteEntry = () => {
-    const target = contextMenu?.targetPath ?? selectedPath;
-    const name = target?.[target.length - 1];
-    if (!target || !name) return;
-    if (window.confirm('Vuoi eliminare «' + name + '»?')) {
-      d({ type: 'FS_DELETE', path: target });
-      setSelectedPath(null);
+    const targets = contextMenu?.targetPath && !selectedPaths.some((p) => p.join('/') === contextMenu.targetPath?.join('/'))
+      ? [contextMenu.targetPath] : selectedPaths;
+    if (!targets.length) return;
+    const inTrash = path.slice(0, 2).join('/') === 'Questo PC/Cestino';
+    if (window.confirm(inTrash ? 'Eliminare definitivamente ' + targets.length + ' elemento/i?' : 'Spostare nel Cestino ' + targets.length + ' elemento/i?')) {
+      targets.forEach((target) => d({ type: inTrash ? 'FS_DELETE' : 'FS_TRASH', path: target }));
+      setSelectedPaths([]);
     }
     setContextMenu(null);
+  };
+
+  const restoreSelected = () => {
+    const targets = contextMenu?.targetPath ? [contextMenu.targetPath] : selectedPaths;
+    targets.forEach((target) => d({ type: 'FS_RESTORE', path: target }));
+    setSelectedPaths([]);
+    setContextMenu(null);
+  };
+
+  const selectItem = (event: React.MouseEvent, targetPath: string[]) => {
+    const key = targetPath.join('/');
+    const has = selectedPaths.some((p) => p.join('/') === key);
+    if (event.ctrlKey || event.metaKey || selectionMode) {
+      setSelectedPaths((current) => has ? current.filter((p) => p.join('/') !== key) : [...current, targetPath]);
+      setAnchorPath(targetPath);
+      return;
+    }
+    if (event.shiftKey && anchorPath && anchorPath.slice(0, -1).join('/') === path.join('/')) {
+      const start = items.findIndex((item) => item.name === anchorPath[anchorPath.length - 1]);
+      const end = items.findIndex((item) => item.name === targetPath[targetPath.length - 1]);
+      if (start >= 0 && end >= 0) {
+        const from = Math.min(start, end);
+        const to = Math.max(start, end);
+        setSelectedPaths(items.slice(from, to + 1).map((item) => [...path, item.name]));
+        return;
+      }
+    }
+    setSelectedPaths([targetPath]);
+    setAnchorPath(targetPath);
   };
 
   const openTarget = () => {
@@ -98,7 +131,7 @@ export function FileExplorer({ win }: { win: Win }) {
     setFwd([]);
     setPath(p);
     setQuery('');
-    setSelectedPath(null);
+    setSelectedPaths([]);
     setContextMenu(null);
   };
   const goBack = () => { const prev = back[back.length - 1]; if (prev) { setFwd((f) => [...f, path]); setPath(prev); setBack((b) => b.slice(0, -1)); } };
@@ -124,17 +157,21 @@ export function FileExplorer({ win }: { win: Win }) {
         event.preventDefault();
         createEntry('folder');
       }
-      if (event.key === 'Delete' && selectedPath) {
-        const name = selectedPath[selectedPath.length - 1];
-        if (name && window.confirm('Vuoi eliminare «' + name + '»?')) {
-          d({ type: 'FS_DELETE', path: selectedPath });
-          setSelectedPath(null);
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
+        event.preventDefault();
+        setSelectedPaths(items.map((item) => [...path, item.name]));
+      }
+      if (event.key === 'Delete' && selectedPaths.length) {
+        const inTrash = path.slice(0, 2).join('/') === 'Questo PC/Cestino';
+        if (window.confirm(inTrash ? 'Eliminare definitivamente gli elementi selezionati?' : 'Spostare gli elementi selezionati nel Cestino?')) {
+          selectedPaths.forEach((target) => d({ type: inTrash ? 'FS_DELETE' : 'FS_TRASH', path: target }));
+          setSelectedPaths([]);
         }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [createEntry, selectedPath, d]);
+  }, [createEntry, selectedPaths, items, path, d]);
 
   const crumbs = path.map((seg, i) => ({ seg, p: path.slice(0, i + 1) }));
 
@@ -176,7 +213,7 @@ export function FileExplorer({ win }: { win: Win }) {
           {view === 'grid' ? (
             <div className="fx-grid">
               {items.map((c) => (
-                <button key={c.name} className={`fx-item ${selectedPath?.join('/') === [...path, c.name].join('/') ? 'selected' : ''}`} onDoubleClick={() => openNode(c)} onClick={() => setSelectedPath([...path, c.name])} onContextMenu={(event) => showContextMenu(event, [...path, c.name])} title={c.name}>
+                <button key={c.name} className={`fx-item ${selectedPaths.some((p) => p.join('/') === [...path, c.name].join('/')) ? 'selected' : ''}`} onDoubleClick={() => !selectionMode && openNode(c)} onClick={(event) => selectItem(event, [...path, c.name])} onContextMenu={(event) => showContextMenu(event, [...path, c.name])} title={c.name}>
                   {c.type === 'image'
                     ? <span className="fx-thumb" style={{ background: c.tint }} />
                     : ICONS[c.type]}
@@ -190,7 +227,7 @@ export function FileExplorer({ win }: { win: Win }) {
               <thead><tr><th>Nome</th><th>Data di modifica</th><th>Dimensione</th></tr></thead>
               <tbody>
                 {items.map((c) => (
-                  <tr key={c.name} className={selectedPath?.join('/') === [...path, c.name].join('/') ? 'selected' : '' } onClick={() => setSelectedPath([...path, c.name])} onContextMenu={(event) => showContextMenu(event, [...path, c.name])} onDoubleClick={() => openNode(c)}>
+                  <tr key={c.name} className={selectedPaths.some((p) => p.join('/') === [...path, c.name].join('/')) ? 'selected' : '' } onClick={(event) => selectItem(event, [...path, c.name])} onContextMenu={(event) => showContextMenu(event, [...path, c.name])} onDoubleClick={() => !selectionMode && openNode(c)}>
                     <td><span className="fx-row-name">{ICONS[c.type]}{c.name}</span></td>
                     <td>{c.modified ?? '—'}</td>
                     <td>{c.type === 'folder' ? '—' : (c.size ?? '—')}</td>
@@ -202,8 +239,10 @@ export function FileExplorer({ win }: { win: Win }) {
         </div>
       </div>
       <footer className="fx-status">
-        <span>{items.length} elementi</span>
+        <span>{items.length} elementi · {selectedPaths.length} selezionati</span>
         <span className="fx-status-right">
+          <button className="fx-tbtn" onClick={() => setSelectionMode((enabled) => !enabled)} title={selectionMode ? 'Disattiva selezione multipla' : 'Attiva selezione multipla'}>{selectionMode ? '✓' : '□'}</button>
+          {path.slice(0, 2).join('/') === 'Questo PC/Cestino' && <button className="fx-tbtn" onClick={() => { if (window.confirm('Svuotare definitivamente il Cestino?')) d({ type: 'FS_EMPTY_TRASH' }); }} title="Svuota Cestino"><Trash2 size={14} /></button>}
           <button className="fx-tbtn" onClick={() => setView('grid')} title="Visualizzazione griglia"><LayoutGrid size={14} /></button>
           <button className="fx-tbtn" onClick={() => setView('list')} title="Visualizzazione elenco"><List size={14} /></button>
         </span>
@@ -212,11 +251,11 @@ export function FileExplorer({ win }: { win: Win }) {
         <>
           <div className="fx-context-dismiss" onPointerDown={() => setContextMenu(null)} />
           <div className="fx-context-menu" role="menu" aria-label="Menu contestuale" style={{ left: Math.min(contextMenu.x, window.innerWidth - 210), top: Math.min(contextMenu.y, window.innerHeight - 250) }}>
-            {contextMenu.targetPath && <button className="fx-context-item" role="menuitem" onClick={openTarget}>Apri</button>}
+            {contextMenu.targetPath && <button className="fx-context-item" role="menuitem" onClick={path.slice(0, 2).join('/') === 'Questo PC/Cestino' ? restoreSelected : openTarget}>{path.slice(0, 2).join('/') === 'Questo PC/Cestino' ? 'Ripristina' : 'Apri'}</button>}
             <button className="fx-context-item" role="menuitem" onClick={() => createEntry('folder')}>Nuova cartella</button>
             <button className="fx-context-item" role="menuitem" onClick={() => createEntry('txt')}>Nuovo file</button>
-            {contextMenu.targetPath && <button className="fx-context-item" role="menuitem" onClick={renameEntry}>Rinomina</button>}
-            {contextMenu.targetPath && <button className="fx-context-item danger" role="menuitem" onClick={deleteEntry}>Elimina</button>}
+            {contextMenu.targetPath && path.slice(0, 2).join('/') !== 'Questo PC/Cestino' && selectedPaths.length === 1 && <button className="fx-context-item" role="menuitem" onClick={renameEntry}>Rinomina</button>}
+            {(contextMenu.targetPath || selectedPaths.length > 0) && <button className="fx-context-item danger" role="menuitem" onClick={deleteEntry}>{path.slice(0, 2).join('/') === 'Questo PC/Cestino' ? 'Elimina definitivamente' : 'Sposta nel Cestino'}</button>}
             <div className="fx-context-separator" />
             <button className="fx-context-item" role="menuitem" onClick={() => { setRefreshKey((key) => key + 1); setContextMenu(null); }}>Aggiorna <span>F5</span></button>
           </div>
