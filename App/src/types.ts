@@ -2,6 +2,7 @@ export type AppId = 'explorer' | 'settings' | 'terminal' | 'paceai' | 'notepad' 
 
 export interface Win {
   id: number;
+  desktopId: number;
   app: AppId;
   title: string;
   x: number;
