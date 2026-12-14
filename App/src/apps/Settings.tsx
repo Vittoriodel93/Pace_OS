@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Monitor, Bluetooth, Wifi, Palette, AppWindow, User, ShieldCheck, RefreshCw, Sun, Moon, Gamepad2, Globe } from 'lucide-react';
 import { useOs } from '@/store/os';
 
@@ -21,7 +21,14 @@ export function Settings() {
   const { s, d, t, notify } = useOs();
   const st = s.settings;
   const [page, setPage] = useState<PageId>('personalization');
-  const [deviceName, setDeviceName] = useState('paceos-pc');
+  const [online, setOnline] = useState(() => typeof navigator !== 'undefined' ? navigator.onLine : false);
+
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => { window.removeEventListener('online', update); window.removeEventListener('offline', update); };
+  }, []);
 
   const toggleGame = () => {
     const on = !st.gameMode;
@@ -87,7 +94,7 @@ export function Settings() {
                   onClick={toggleGame}
                 ><span className="st-knob" /></button>
               </div>
-              <p className="st-desc">{t('gameModeDesc')}</p>
+              <p className="st-desc">Modalità dimostrativa: non modifica le prestazioni, la CPU o la GPU del computer.</p>
               <div className="st-row">
                 <span><Globe size={16} /> {t('language')}</span>
                 <div className="st-langs">
@@ -97,7 +104,7 @@ export function Settings() {
               </div>
               <div className="st-row">
                 <span><Monitor size={16} /> {t('deviceName')}</span>
-                <input className="st-input" value={deviceName} onChange={(e) => setDeviceName(e.target.value)} />
+                <span className="st-dim">Richiede il servizio di sistema PaceOS</span>
               </div>
             </div>
             <h3 className="st-sub">{t('about')}</h3>
@@ -116,14 +123,10 @@ export function Settings() {
             <h2 className="st-h">Bluetooth</h2>
             <div className="st-card">
               <div className="st-row">
-                <span>Bluetooth</span>
-                <button
-                  role="switch" aria-checked={st.bluetooth} aria-label="Bluetooth"
-                  className={`st-switch ${st.bluetooth ? 'on' : ''}`}
-                  onClick={() => { d({ type: 'SET', patch: { bluetooth: !st.bluetooth } }); notify('Bluetooth', 'Bluetooth', st.bluetooth ? t('btOff') : t('btOn'), 'bluetooth'); }}
-                ><span className="st-knob" /></button>
+                <span>Radio Bluetooth</span>
+                <span className="st-pill">Non collegata</span>
               </div>
-              {st.bluetooth && <p className="st-desc">Il dispositivo è visibile come «{deviceName}».</p>}
+              <p className="st-desc">La demo web non può attivare o disattivare la radio Bluetooth del computer. Il controllo sarà collegato al servizio nativo PaceOS.</p>
             </div>
           </>
         )}
@@ -132,12 +135,10 @@ export function Settings() {
             <h2 className="st-h">Rete e Internet</h2>
             <div className="st-card">
               <div className="st-row">
-                <span><Wifi size={16} /> Wi-Fi (PaceNet 5G)</span>
-                <span className="st-pill">{st.wifi ? 'Connesso' : 'Disconnesso'}</span>
+                <span><Wifi size={16} /> Connessione del browser</span>
+                <span className="st-pill">{online ? 'Online' : 'Offline'}</span>
               </div>
-              <div className="st-row">
-                <span>Indirizzo IP</span><span className="st-dim">192.168.1.42</span>
-              </div>
+              <p className="st-desc">Questo stato indica solo la connettività rilevata dal browser. Nome Wi-Fi, indirizzo IP, DNS e gestione delle schede di rete richiedono il servizio nativo PaceOS.</p>
             </div>
           </>
         )}
@@ -146,7 +147,7 @@ export function Settings() {
             <h2 className="st-h">{PAGES.find((p) => p.id === page)?.label}</h2>
             <div className="st-card st-placeholder">
               {PAGES.find((p) => p.id === page)?.icon}
-              <p>Sezione in arrivo nel prossimo sprint del prototipo.</p>
+              <p>Questa funzione richiede il servizio nativo PaceOS e non è ancora collegata nella demo web.</p>
             </div>
           </>
         )}
