@@ -21,7 +21,7 @@ Sito: https://paceossite.netlify.app/
 **Semplice. Veloce. Tuo.**  
 Sistema operativo Linux con desktop familiare in stile Windows 10 e una seconda modalità NAS.
 
-![Versione](https://img.shields.io/badge/versione-0.1.0-blue) ![Base](https://img.shields.io/badge/base-AnduinOS%201.4-orange) ![Stato](https://img.shields.io/badge/stato-demo%20in%20sviluppo-yellow)
+![Versione](https://img.shields.io/badge/versione-0.1.x-blue) ![Base](https://img.shields.io/badge/base-Linux-informational) ![Stato](https://img.shields.io/badge/stato-demo%20in%20sviluppo-yellow)
 
 > La 0.1.0 è la fondazione tecnica e il primo scaffold. Non è ancora una demo completa, una ISO installabile o un prodotto pronto per dati importanti.
 
@@ -64,7 +64,7 @@ Per software Windows: Wine, Proton e Bottles sono opzioni da testare per singola
 
 ## Base e architettura
 
-La base corrente resta **AnduinOS 1.4**, come deciso per la fase iniziale. La proposta Arch contenuta nel piano tecnico è una possibile alternativa futura, non un cambio automatico. Prima di importare o sostituire file upstream serviranno inventario, backup e controllo delle modifiche locali.
+La base Linux della distribuzione finale verrà scelta e validata in base a supporto di sicurezza, hardware, driver, aggiornamenti e manutenzione. Non vincoliamo PaceOS a una distribuzione specifica in questa fase. Pace Shell e i servizi PaceOS restano componenti originali e separati dalla base.
 
 Pace Shell usa Qt 6/QML. La sessione desktop completa richiederà un compositor Wayland e servizi di sistema integrati; il prototipo attuale è una normale applicazione Qt e non sostituisce ancora il desktop di sistema.
 
@@ -72,14 +72,14 @@ Pace Shell usa Qt 6/QML. La sessione desktop completa richiederà un compositor 
 
 | Percorso | Contenuto |
 |---|---|
-| `shell/` | Prototipo Pace Shell Qt/QML |
-| `services/` | Servizi di sistema e NAS |
-| `applications/` | App e integrazioni |
-| `docs/` | Architettura, specifiche e roadmap |
-| `packaging/` | Futuri pacchetti, Live e installer ISO |
-| `branding/` | Identità visiva |
-| `src/mods/` | Moduli di personalizzazione |
-| `tests/` | Test |
+| `App/` | Prototipo desktop React/Vite derivato dal lavoro Kimi |
+| `website/` | Sito e demo browser legacy attualmente pubblicata |
+| `shell/` | Scaffold Pace Shell Qt/QML |
+| `native/paceos-shell/` | Scaffold Qt/QML parallelo da consolidare |
+| `services/` | Specifica dei futuri servizi di sistema e NAS |
+| `iso/` | Script preparatorio per ISO Live, non ancora release |
+| `docs/` | Architettura, compatibilità, specifiche e roadmap |
+| `scripts/` | Utility di sviluppo e pubblicazione |
 
 ## Stato 0.1.0
 
@@ -110,7 +110,7 @@ Eseguire prima in una sessione grafica esistente o VM. Non impostare il prototip
 
 Non usare la demo NAS con dati importanti. Prima di abilitare gestione dischi o RAID servono controlli di dispositivo, conferme distruttive, backup e test di ripristino. Non committare password, token o chiavi private. Verificare le licenze di ogni componente e pacchetto.
 
-Consulta [specifica Desktop e NAS](docs/product/DESKTOP_NAS_SPEC.md), [compatibilità Fygo](docs/compatibility/FYGO_COMPATIBILITY.md), [architettura](docs/architecture/ARCHITECTURE.md) e [roadmap](docs/roadmap/ROADMAP.md).
+Consulta [specifica Desktop e NAS](docs/product/DESKTOP_NAS_SPEC.md), [compatibilità Windows](docs/compatibility/WINDOWS_APPS.md), [interoperabilità Fygo](docs/compatibility/FYGO_COMPATIBILITY.md), [architettura](docs/architecture/ARCHITECTURE.md) e [roadmap](docs/roadmap/ROADMAP.md).
 
 
 ## Materiale Kimi integrato e stato
@@ -140,6 +140,6 @@ Prima di distribuire una ISO, provarla in una macchina virtuale e verificare ret
 
 ## Aggiornamento sviluppo desktop — 0.1.1
 
-Il progetto Kimi presente in `App/` è il prototipo desktop React attualmente in sviluppo e resta il riferimento per l'interfaccia. Sono state aggiunte operazioni contestuali di Esplora File e persistenza locale del suo filesystem dimostrativo e delle preferenze. La barra di sistema distingue la connettività del browser dai controlli hardware ancora da integrare.
+Il progetto Kimi presente in `App/` è il prototipo desktop React attualmente in sviluppo e resta il riferimento per l'interfaccia. Sono state aggiunte operazioni contestuali, selezione multipla, un Cestino recuperabile e persistenza locale del filesystem dimostrativo e delle preferenze. La barra di sistema distingue la connettività del browser dai controlli hardware ancora da integrare.
 
-**Limite attuale:** il file manager usa ancora un filesystem virtuale salvato nel browser; non legge o modifica i file reali di Linux. Rete, Bluetooth, batteria, audio, aggiornamenti e alimentazione richiedono servizi nativi PaceOS e non devono essere presentati come già funzionanti.
+**Limite attuale:** il file manager usa ancora un filesystem virtuale salvato nel browser; non legge o modifica i file reali di Linux. Le azioni di sospensione, riavvio e spegnimento nella demo sono informative: solo la shell nativa potrà invocare i servizi Linux autorizzati. Rete, Bluetooth, batteria, audio e aggiornamenti richiedono servizi nativi PaceOS.
