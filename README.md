@@ -110,7 +110,7 @@ Eseguire prima in una sessione grafica esistente o VM. Non impostare il prototip
 
 Non usare la demo NAS con dati importanti. Prima di abilitare gestione dischi o RAID servono controlli di dispositivo, conferme distruttive, backup e test di ripristino. Non committare password, token o chiavi private. Verificare le licenze di ogni componente e pacchetto.
 
-Consulta [specifica Desktop e NAS](docs/product/DESKTOP_NAS_SPEC.md), [compatibilità Windows](docs/compatibility/WINDOWS_APPS.md), [interoperabilità Fygo](docs/compatibility/FYGO_COMPATIBILITY.md), [architettura](docs/architecture/ARCHITECTURE.md) e [roadmap](docs/roadmap/ROADMAP.md).
+Consulta [specifica Desktop e NAS](docs/product/DESKTOP_NAS_SPEC.md), [piano Desktop nativo](docs/desktop/IMPLEMENTATION_PLAN.md), [piano NAS](docs/nas/IMPLEMENTATION_PLAN.md), [compatibilità Windows](docs/compatibility/WINDOWS_APPS.md), [interoperabilità Fygo](docs/compatibility/FYGO_COMPATIBILITY.md), [architettura](docs/architecture/ARCHITECTURE.md) e [roadmap](docs/roadmap/ROADMAP.md).
 
 
 ## Materiale Kimi integrato e stato
