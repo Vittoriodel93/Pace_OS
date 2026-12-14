@@ -22,7 +22,7 @@
 - [ ] Collegare il pannello PaceAI a un Gateway e a un provider AI reale.
 - [ ] Test su VM e hardware sulla base Linux scelta per la release.
 
-## 0.3 — NAS e assistente PaceOS
+## 0.3 — NAS, App Center e assistente PaceOS
 - [ ] API backend autenticata e pannello web responsive.
 - [ ] Interoperabilità Fygo: SMB/NFS/WebDAV e import controllato dei progetti Docker/OCI.
 - [ ] Adapter di lettura metadati .fpk e export app PaceOS con fygopack per test/pubblicazione Fygo App Center.
@@ -31,7 +31,12 @@
 - [ ] Utenti/gruppi e condivisioni SMB/NFS/WebDAV.
 - [ ] Docker/OCI: installa, avvia, ferma, log e aggiornamenti.
 - [ ] Backup e ripristino verificati su dati campione.
-- [ ] App Center con fonti, licenze, permessi e rollback.
+- [x] Specifica architetturale App Center unificato Desktop/Web/NAS documentata (catalogo, repository, verifica firme, permessi, broker e criteri di test; non implementata).
+- [ ] Implementare catalogo versionato e repository firmati.
+- [ ] Implementare API App Center autenticata per ricerca, dettagli e stato operazioni.
+- [ ] Implementare adapter package manager nativo e permission broker.
+- [ ] Implementare installazione, aggiornamento, rimozione, audit e rollback dove supportato.
+- [ ] Integrare l'interfaccia App Center nella shell Kimi senza sostituire il lavoro esistente.
 - [x] Architettura dell'assistente nativo PaceAI documentata e separata dal prodotto Pace AI.
 - [x] Contratto API v1 del Gateway definito come specifica OpenAPI (non implementato).
 - [ ] Provider AI locale e remoto opzionale realmente collegati.
