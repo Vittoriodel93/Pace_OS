@@ -62,6 +62,7 @@ function useResize(win: Win, onResize: (x: number, y: number, w: number, h: numb
 export function WindowFrame({ win, active, visible = true, children }: { win: Win; active: boolean; visible?: boolean; children: React.ReactNode }) {
   const { d } = useOs();
   const [snapHint, setSnapHint] = useState<'left' | 'right' | null>(null);
+  const [windowMenu, setWindowMenu] = useState<{ x: number; y: number } | null>(null);
   const drag = useDrag(win, (x, y) => d({ type: 'MOVE', id: win.id, x, y }), setSnapHint);
   const rsz = useResize(win, (x, y, w, h) => d({ type: 'RESIZE', id: win.id, x, y, w, h }));
 
@@ -109,6 +110,7 @@ export function WindowFrame({ win, active, visible = true, children }: { win: Wi
         onPointerMove={drag.onPointerMove}
         onPointerUp={drag.onPointerUp}
         onDoubleClick={maximize}
+        onContextMenu={(event) => { event.preventDefault(); setWindowMenu({ x: event.clientX, y: event.clientY }); }}
       >
         <div className="win-title">
           <span className="win-title-dot" />
@@ -127,6 +129,16 @@ export function WindowFrame({ win, active, visible = true, children }: { win: Wi
         </div>
       </header>
       <div className="win-body">{children}</div>
+      {windowMenu && <>
+        <button aria-label="Chiudi menu finestra" className="win-menu-dismiss" onClick={() => setWindowMenu(null)} />
+        <div className="win-context-menu" role="menu" style={{ left: Math.max(8, Math.min(windowMenu.x, window.innerWidth - 210)), top: Math.max(8, Math.min(windowMenu.y, window.innerHeight - 230)) }}>
+          <div className="win-context-heading">Sposta in un altro desktop</div>
+          {useOs().s.desktops.filter((desktop) => desktop.id !== win.desktopId).map((desktop) => (
+            <button key={desktop.id} role="menuitem" onClick={() => { d({ type: 'MOVE_WINDOW', id: win.id, desktopId: desktop.id }); setWindowMenu(null); }}>{desktop.name}</button>
+          ))}
+          {useOs().s.desktops.length <= 1 && <span className="win-context-empty">Crea prima un altro desktop</span>}
+        </div>
+      </>}
       {!win.max && dirs.map((dir) => (
         <div
           key={dir}
