@@ -45,4 +45,5 @@ export interface FsNode {
   size?: string;
   modified?: string;
   originalPath?: string[];
+  originalName?: string;
 }
