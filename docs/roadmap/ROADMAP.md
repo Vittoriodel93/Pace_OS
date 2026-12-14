@@ -17,9 +17,11 @@
 - [ ] Impostazioni reali, notifiche, rete/audio e alimentazione tramite servizi Linux.
 - [x] File manager del prototipo con creazione, modifica testo persistente, copia/sposta, rinomina, cestino e scorciatoie.
 - [ ] File manager nativo integrato con KIO/GIO e filesystem reale.
+- [x] Concept QML del pannello laterale PaceAI integrato nella shell e richiamabile dalla taskbar (solo interfaccia).
+- [ ] Collegare il pannello PaceAI a un Gateway e a un provider AI reale.
 - [ ] Test su VM e hardware sulla base Linux scelta per la release.
 
-## 0.3 — Demo NAS e AI condivisa
+## 0.3 — NAS e assistente PaceOS
 - [ ] API backend autenticata e pannello web responsive.
 - [ ] Interoperabilità Fygo: SMB/NFS/WebDAV e import controllato dei progetti Docker/OCI.
 - [ ] Adapter di lettura metadati .fpk e export app PaceOS con fygopack per test/pubblicazione Fygo App Center.
@@ -29,11 +31,11 @@
 - [ ] Docker/OCI: installa, avvia, ferma, log e aggiornamenti.
 - [ ] Backup e ripristino verificati su dati campione.
 - [ ] App Center con fonti, licenze, permessi e rollback.
-- [x] Specifica di architettura PaceAI: stato del prototipo, Gateway condiviso, provider e confini di sicurezza documentati.
-- [ ] Contratto API versionato del Gateway PaceAI.
+- [x] Architettura del nuovo assistente nativo PaceAI di PaceOS documentata, separata dal prodotto Pace AI.
+- [ ] Contratto API versionato del Gateway dell'assistente PaceOS.
 - [ ] Provider AI locale e provider remoto opzionale realmente collegati.
-- [ ] Tool broker PaceAI con allowlist, permessi, conferme e audit.
-- [ ] Stessa identità, cronologia e autorizzazioni AI da desktop nativo e pannello Web.
+- [ ] Tool broker dell'assistente con allowlist, permessi, conferme e audit.
+- [ ] Stessa identità, cronologia e autorizzazioni tra shell desktop e pannello Web/NAS.
 
 ## 0.4 — Integrazione e stabilizzazione
 - [ ] Sessione Wayland dedicata e login manager.
