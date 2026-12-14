@@ -621,3 +621,16 @@
   white-space: nowrap;
 }
 .start-power-menu button:hover { background: var(--hover); }
+
+
+.st-action {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 9px 14px;
+  background: var(--hover);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.st-action:hover { border-color: var(--accent); background: var(--accent-soft); }
