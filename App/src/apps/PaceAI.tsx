@@ -21,18 +21,18 @@ export function PaceAI() {
 
   const reply = (text: string): string => {
     const q = text.toLowerCase();
-    if (/(ciao|buongiorno|buonasera|hey)/.test(q)) return 'Ciao! Sono PaceAI, integrata in tutto il sistema. Posso aprire app, cambiare tema, attivare la Modalità Gaming e molto altro.';
+    if (/(ciao|buongiorno|buonasera|hey)/.test(q)) return 'Ciao! Sono PaceAI nella demo web di PaceOS. Posso aprire le app del prototipo e modificare le preferenze disponibili; le funzioni hardware richiedono l'integrazione desktop nativa.';
     if (/(apri|open).*(impostazioni|settings)/.test(q)) { d({ type: 'OPEN', app: 'settings' }); return 'Ho aperto le Impostazioni per te.'; }
     if (/(apri|open).*(file|esplora|explorer|documenti)/.test(q)) { d({ type: 'OPEN', app: 'explorer' }); return 'Ecco l\'Esplora File. Trovi i tuoi documenti nella cartella Documenti.'; }
     if (/(apri|open).*(terminale|terminal)/.test(q)) { d({ type: 'OPEN', app: 'terminal' }); return 'Terminale aperto. Prova il comando "neofetch".'; }
     if (/(apri|open).*(note|blocco)/.test(q)) { d({ type: 'OPEN', app: 'notepad' }); return 'Blocco note aperto. Buona scrittura!'; }
     if (/(tema|theme).*(scuro|dark)/.test(q)) { d({ type: 'SET', patch: { mode: 'dark' } }); return 'Fatto — ho impostato il tema scuro in tutto il sistema.'; }
     if (/(tema|theme).*(chiaro|light)/.test(q)) { d({ type: 'SET', patch: { mode: 'light' } }); return 'Fatto — tema chiaro attivo.'; }
-    if (/(gaming|gioco|game)/.test(q)) { const on = !s.settings.gameMode; d({ type: 'SET', patch: { gameMode: on } }); return on ? 'Modalità Gaming ATTIVATA. Prestazioni ottimizzate per i giochi.' : 'Modalità Gaming disattivata.'; }
-    if (/(wifi|rete|internet)/.test(q)) return `Il Wi-Fi è attualmente ${s.settings.wifi ? 'attivo' : 'disattivo'} e sei connesso a «PaceNet 5G». Puoi gestirlo dal Centro Notifiche o da Impostazioni → Rete.`;
+    if (/(gaming|gioco|game)/.test(q)) { const on = !s.settings.gameMode; d({ type: 'SET', patch: { gameMode: on } }); return on ? 'Modalità Gaming demo attivata. È solo un indicatore grafico: non modifica CPU, GPU o prestazioni.' : 'Modalità Gaming disattivata.'; }
+    if (/(wifi|rete|internet)/.test(q)) return `La demo rileva soltanto se il browser è online. Non può leggere il nome della rete Wi-Fi né modificare le schede di rete.`;
     if (/(ora|che ore|orario)/.test(q)) return `Sono le ${new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}.`;
     if (/(data|che giorno|oggi)/.test(q)) return `Oggi è ${new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.`;
-    if (/help|aiut|puoi fare|cosa sai/.test(q)) return 'Nel prototipo posso: aprire app (impostazioni, file, terminale...), cambiare tema, attivare la Modalità Gaming, controllare Wi-Fi e dirti ora e data. Tutto dal vivo, sul vero sistema.';
+    if (/help|aiut|puoi fare|cosa sai/.test(q)) return 'Nella demo posso aprire le app disponibili, cambiare tema e indicare ora e data. Non controllo ancora hardware, rete, alimentazione o servizi Linux.';
     if (/(grazie|perfetto|ottimo|bravo)/.test(q)) return 'Di niente! Sono qui per aiutarti, in ogni finestra del sistema.';
     return t('aiFallback');
   };
