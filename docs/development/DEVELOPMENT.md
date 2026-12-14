@@ -1,6 +1,6 @@
 # Ambiente di sviluppo
 
-Le istruzioni definitive saranno aggiunte dopo aver verificato revisione e requisiti effettivi di AnduinOS 1.4.
+Le istruzioni definitive della distribuzione verranno fissate dopo aver confrontato le basi Linux supportate e verificato driver, firmware, aggiornamenti, installer e manutenzione. Non assumere una distribuzione specifica prima della decisione tecnica.
 
 ## Regole
 - Lavorare su branch dedicato.
@@ -12,7 +12,7 @@ Le istruzioni definitive saranno aggiunte dopo aver verificato revisione e requi
 ## Prima integrazione
 1. Rilevare branch, commit e remote locali.
 2. Creare e verificare un backup.
-3. Identificare il tag/commit upstream corretto.
+3. Identificare la distribuzione Linux e la revisione upstream scelta.
 4. Inventariare le personalizzazioni PaceOS già presenti.
 5. Integrare senza perdere la cronologia o il lavoro locale.
 
