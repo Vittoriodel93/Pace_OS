@@ -218,6 +218,17 @@
     .hero-actions{ animation-delay:.16s; }
     @keyframes rise{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;} }
   }
+  .hero-preview{width:100%;height:100%;object-fit:cover;aspect-ratio:16/10.5;}
+  #schermate{border-top:1px solid var(--divider);background:linear-gradient(180deg,var(--bg),#111923);}
+  .showcase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;}
+  .showcase-card{overflow:hidden;border:1px solid var(--glass-border);border-radius:14px;background:var(--glass);box-shadow:0 18px 45px rgba(0,0,0,.22);}
+  .showcase-card img{width:100%;height:auto;display:block;background:#101722;}
+  .showcase-card:first-child{grid-column:1/-1;}
+  .showcase-copy{padding:18px 20px 20px;}
+  .showcase-copy h3{font-size:18px;margin-bottom:6px;}
+  .showcase-copy p{margin:0;color:var(--muted);font-size:14px;}
+  .showcase-note{margin-top:22px;color:var(--muted);font-size:13px;}
+  @media(max-width:720px){.showcase-grid{grid-template-columns:1fr}.showcase-card:first-child{grid-column:auto}}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 </style>
 </head>
@@ -230,7 +241,7 @@
       PaceOS
     </div>
     <nav class="nav-links nav-mobile-hide">
-      <a href="./kimi/">Prova Live</a><a href="#funzioni">Funzioni</a>
+      <a href="./kimi/">Prova Live</a><a href="#schermate">Schermate</a><a href="#funzioni">Funzioni</a>
       <a href="#download">Download</a>
       <a href="#roadmap">Sviluppo</a>
     </nav>
@@ -251,33 +262,35 @@
       <div class="hero-note">Ambiente interattivo di prova · il sistema non è ancora installabile.</div>
     </div>
     <div class="mock">
-      <div class="mock-screen">
-        <div class="mock-icon-row">
-          <span class="mock-icon"></span>
-          <span class="mock-icon"></span>
-          <span class="mock-icon"></span>
-        </div>
-        <div class="mock-window">
-          <div class="mock-titlebar">
-            <span>Benvenuto in PaceOS</span>
-            <div class="mock-dots"><span></span><span></span><span></span></div>
-          </div>
-          <div class="mock-body">
-            <h4>Assistente di sistema</h4>
-            <div class="mock-bar"></div>
-            <div class="mock-bar short"></div>
-            <div class="mock-bar"></div>
-          </div>
-        </div>
-        <div class="mock-taskbar">
-          <div class="mock-start"></div>
-          <div class="mock-taskbar-icons"><span></span><span></span><span></span><span></span></div>
-          <div class="mock-clock">14:32</div>
-        </div>
-      </div>
+      <img class="hero-preview" src="./assets/paceos-desktop-preview.svg" alt="Anteprima illustrativa del desktop PaceOS con Esplora File e barra delle applicazioni" />
     </div>
   </section>
 </div>
+
+<section id="schermate">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Dentro PaceOS</div>
+      <h2>Le schermate del sistema</h2>
+      <p>Un'anteprima visiva del desktop, del menu Start e di PaceAI, mantenendo il linguaggio grafico della demo.</p>
+    </div>
+    <div class="showcase-grid">
+      <article class="showcase-card">
+        <img src="./assets/paceos-desktop-preview.svg" alt="Desktop PaceOS con Esplora File aperto" loading="lazy" />
+        <div class="showcase-copy"><h3>Desktop PaceOS</h3><p>Un ambiente familiare con finestre, icone, Esplora File e barra delle applicazioni.</p></div>
+      </article>
+      <article class="showcase-card">
+        <img src="./assets/paceos-start-preview.svg" alt="Menu Start di PaceOS con app fissate e ricerca" loading="lazy" />
+        <div class="showcase-copy"><h3>Menu Start</h3><p>Ricerca, applicazioni fissate e accesso rapido agli strumenti del sistema.</p></div>
+      </article>
+      <article class="showcase-card">
+        <img src="./assets/paceos-paceai-preview.svg" alt="PaceAI integrata nel desktop PaceOS" loading="lazy" />
+        <div class="showcase-copy"><h3>PaceAI integrata</h3><p>L'assistente di sistema previsto all'interno del desktop PaceOS.</p></div>
+      </article>
+    </div>
+    <p class="showcase-note">Immagini illustrative del progetto: non sono screenshot di una versione installabile e non certificano funzioni già completate. Per provare le interazioni disponibili, apri la Prova Live.</p>
+  </div>
+</section>
 
 <section id="funzioni">
   <div class="wrap">
