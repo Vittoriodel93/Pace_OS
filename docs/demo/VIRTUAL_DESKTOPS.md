@@ -10,7 +10,7 @@
 - Rinomina desktop con doppio clic o menu contestuale del tasto destro.
 - Elimina desktop dal menu contestuale; le finestre vengono trasferite al desktop adiacente. Non è possibile eliminare l'ultimo desktop.
 - Sposta una finestra su un altro desktop dal menu contestuale del titolo.
-- `Alt+Tab` e `Alt+Maiusc+Tab` ciclano tra le finestre del desktop corrente; `Alt+F4` chiude la finestra attiva.
+- Il pulsante Visualizza finestre nella taskbar apre un selettore cliccabile; `Alt+Tab` e `Alt+Maiusc+Tab` ciclano tra le finestre se il browser riceve il tasto (alcuni sistemi host riservano la combinazione). `Alt+F4` è gestito quando il browser consegna l'evento; il pulsante Chiudi resta sempre disponibile.
 - `Ctrl+Alt+Freccia sinistra/destra` passa al desktop precedente/successivo; `Ctrl+Alt+N` crea un desktop.
 - Layout, desktop, finestre aperte e stato minimizzato/massimizzato vengono salvati in `localStorage` v2; la lettura migra le impostazioni e il filesystem salvati nella precedente chiave v1.
 
@@ -31,7 +31,7 @@
 7. Rinominare un desktop con doppio clic e dal menu contestuale.
 8. Chiudere un desktop e verificare che le finestre passino al desktop adiacente.
 9. Spostare una finestra da un desktop all'altro dal menu del titolo.
-10. Provare Alt+Tab, Alt+Maiusc+Tab, Alt+F4 e le scorciatoie Ctrl+Alt.
+10. Aprire il selettore con il pulsante taskbar; provare anche Alt+Tab, Alt+Maiusc+Tab, Alt+F4 e le scorciatoie Ctrl+Alt, tenendo conto delle combinazioni riservate dal sistema host.
 11. Ricaricare la pagina e verificare il ripristino di desktop, finestre e layout; verificare separatamente che lo stato interno non salvato delle app non sia dato per persistente.
 
 Questa modifica è implementata nel codice; i test runtime non sono stati eseguiti.
