@@ -1,0 +1,320 @@
+openapi: 3.1.0
+info:
+  title: PaceOS PaceAI Gateway API
+  version: 1.0.0
+  description: >-
+    Contratto proposto e versionato per il Gateway dell'assistente nativo
+    PaceAI di PaceOS. È una specifica, non un servizio attualmente disponibile.
+    Il Gateway opera con l'identità dell'utente autenticato e non espone shell
+    o esecuzione di codice arbitrario.
+servers:
+  - url: https://paceos.example.invalid
+    description: Placeholder; sostituire solo quando esisterà un deployment reale.
+security:
+  - bearerAuth: []
+tags:
+  - name: Conversations
+  - name: Providers
+  - name: Actions
+paths:
+  /api/v1/ai/conversations:
+    post:
+      tags: [Conversations]
+      operationId: createConversation
+      summary: Crea una conversazione per l'utente autenticato
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                context:
+                  type: object
+                  description: Contesto non sensibile e autorizzato fornito dal client.
+                  additionalProperties: false
+                  properties:
+                    surface:
+                      type: string
+                      enum: [desktop, nas-web]
+                    locale:
+                      type: string
+                      maxLength: 35
+      responses:
+        '201':
+          description: Conversazione creata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/ai/conversations/{conversationId}:
+    parameters:
+      - $ref: '#/components/parameters/ConversationId'
+    get:
+      tags: [Conversations]
+      operationId: getConversation
+      summary: Legge una conversazione accessibile all'utente
+      responses:
+        '200':
+          description: Conversazione
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/ai/conversations/{conversationId}/messages:
+    parameters:
+      - $ref: '#/components/parameters/ConversationId'
+    post:
+      tags: [Conversations]
+      operationId: sendMessage
+      summary: Invia un messaggio e riceve una risposta o una proposta di azione
+      description: >-
+        Prima versione sincrona del contratto. Un futuro trasporto streaming
+        dovrà mantenere gli stessi eventi tipizzati e controlli di autorizzazione.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [content]
+              properties:
+                content:
+                  type: string
+                  minLength: 1
+                  maxLength: 12000
+      responses:
+        '200':
+          description: Risposta informativa o proposta non ancora eseguita
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantMessage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/ai/providers:
+    get:
+      tags: [Providers]
+      operationId: listProviders
+      summary: Elenca provider configurati senza esporre segreti
+      responses:
+        '200':
+          description: Stato sintetico dei provider visibili all'utente
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProviderStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/ai/actions/{actionId}/approve:
+    parameters:
+      - name: actionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [Actions]
+      operationId: approveAction
+      summary: Conferma una proposta di azione in attesa
+      description: >-
+        L'approvazione non garantisce il successo: il servizio competente
+        rivalida identità, permessi, parametri e stato della risorsa prima
+        dell'esecuzione e restituisce l'esito effettivo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [confirmation]
+              properties:
+                confirmation:
+                  const: approve
+      responses:
+        '200':
+          description: Esito restituito dal servizio responsabile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Proposta scaduta, già gestita o non più valida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+  parameters:
+    ConversationId:
+      name: conversationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Conversation:
+      type: object
+      required: [id, createdAt, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [active, archived]
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssistantMessage'
+    AssistantMessage:
+      type: object
+      required: [id, role, content, outcome]
+      properties:
+        id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [assistant, user]
+        content:
+          type: string
+        outcome:
+          type: string
+          enum: [informational, action_proposed, confirmation_required, completed, failed]
+        action:
+          $ref: '#/components/schemas/ActionProposal'
+    ActionProposal:
+      type: object
+      required: [id, tool, summary, status, expiresAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        tool:
+          type: string
+          description: Identificatore di uno strumento tipizzato presente nell'allowlist.
+          pattern: '^[a-z][a-z0-9_.-]{1,63}$'
+        summary:
+          type: string
+          maxLength: 500
+        status:
+          type: string
+          enum: [pending_confirmation]
+        expiresAt:
+          type: string
+          format: date-time
+    ActionResult:
+      type: object
+      required: [actionId, status, message]
+      properties:
+        actionId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [completed, failed, rejected]
+        message:
+          type: string
+        completedAt:
+          type: string
+          format: date-time
+    ProviderStatus:
+      type: object
+      required: [id, kind, configured, available]
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum: [local, remote]
+        configured:
+          type: boolean
+        available:
+          type: boolean
+        offlineCapable:
+          type: boolean
+        displayName:
+          type: string
+    ApiError:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        requestId:
+          type: string
+    BadRequest:
+      $ref: '#/components/schemas/ApiError'
+  responses:
+    BadRequest:
+      description: Richiesta non valida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Unauthorized:
+      description: Autenticazione richiesta o non valida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Forbidden:
+      description: Utente non autorizzato
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Risorsa non trovata o non accessibile
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    RateLimited:
+      description: Limite di richieste raggiunto
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
