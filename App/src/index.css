@@ -732,7 +732,7 @@
   padding: 18px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--panel) 94%, #101827);
+  background: color-mix(in srgb, var(--panel-solid) 94%, #101827);
   box-shadow: 0 24px 80px rgba(0,0,0,.42);
   backdrop-filter: blur(24px);
 }
@@ -792,7 +792,7 @@
   padding: 6px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--panel);
+  background: var(--panel-solid);
   box-shadow: 0 14px 42px rgba(0,0,0,.35);
   backdrop-filter: blur(20px);
 }
