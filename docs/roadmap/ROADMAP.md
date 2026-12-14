@@ -11,9 +11,12 @@
 - [ ] Desktop, Start, taskbar e gestione finestre completa.
 - [x] Menu contestuale di Esplora File: nuova cartella, nuovo file, rinomina, elimina e aggiorna (filesystem dimostrativo persistente).
 - [x] Menu contestuale del desktop con Nuova cartella, Nuovo file, Apri, Rinomina, Elimina e Aggiorna sul filesystem dimostrativo.
-- [ ] Selezione multipla, cestino recuperabile e operazioni sul filesystem Linux reale.
-- [ ] Impostazioni reali, notifiche, rete/audio e alimentazione.
-- [ ] File manager integrato e scorciatoie tastiera.
+- [x] Selezione multipla Ctrl/Shift, Seleziona tutto, Taglia/Copia/Incolla e Cestino recuperabile nel filesystem dimostrativo.
+- [ ] Operazioni sul filesystem Linux reale, permessi, proprietà, anteprime e cestino nativo.
+- [x] Pagine demo per schermo, audio, lingua, data/ora, archiviazione, alimentazione e ripristino browser (con limiti dichiarati).
+- [ ] Impostazioni reali, notifiche, rete/audio e alimentazione tramite servizi Linux.
+- [x] File manager del prototipo con creazione, modifica testo persistente, copia/sposta, rinomina, cestino e scorciatoie.
+- [ ] File manager nativo integrato con KIO/GIO e filesystem reale.
 - [ ] Test su VM e hardware sulla base Linux scelta per la release.
 
 ## 0.3 — Demo NAS
