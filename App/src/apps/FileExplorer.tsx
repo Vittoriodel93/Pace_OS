@@ -129,7 +129,7 @@ export function FileExplorer({ win }: { win: Win }) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [path, selectedPath, s.fs]);
+  }, [createEntry, selectedPath, d]);
 
   const crumbs = path.map((seg, i) => ({ seg, p: path.slice(0, i + 1) }));
 
