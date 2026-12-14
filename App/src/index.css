@@ -714,3 +714,109 @@
   .tb-desktop { min-width: 28px; padding: 0 5px; }
   .tb-desktop svg { display: none; }
 }
+
+/* ====== Window switcher and desktop context menus ====== */
+.window-switcher {
+  position: absolute;
+  z-index: 12000;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  width: min(760px, calc(100vw - 32px));
+  max-height: min(420px, calc(100vh - 100px));
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--panel) 94%, #101827);
+  box-shadow: 0 24px 80px rgba(0,0,0,.42);
+  backdrop-filter: blur(24px);
+}
+.window-switcher-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 132px;
+  min-height: 112px;
+  max-width: 180px;
+  flex: 1 1 132px;
+  padding: 12px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+.window-switcher-item:hover,
+.window-switcher-item.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.window-switcher-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 23px;
+  font-weight: 700;
+}
+.window-switcher-item small { color: var(--dim); }
+.tb-desktops { position: relative; }
+.tb-desktop-menu-dismiss,
+.win-menu-dismiss {
+  position: fixed;
+  inset: 0;
+  z-index: 11990;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+.tb-desktop-menu,
+.win-context-menu {
+  position: fixed;
+  z-index: 12010;
+  display: flex;
+  flex-direction: column;
+  min-width: 178px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 14px 42px rgba(0,0,0,.35);
+  backdrop-filter: blur(20px);
+}
+.tb-desktop-menu button,
+.win-context-menu button {
+  min-height: 34px;
+  padding: 7px 10px;
+  text-align: left;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+.tb-desktop-menu button:hover,
+.win-context-menu button:hover { background: var(--hover); }
+.tb-desktop-menu button.danger { color: #ff7777; }
+.tb-desktop-menu button:disabled { opacity: .4; cursor: not-allowed; }
+.win-context-heading {
+  padding: 7px 10px 9px;
+  color: var(--dim);
+  font-size: 11px;
+  font-weight: 600;
+}
+.win-context-empty { padding: 8px 10px; color: var(--dim); font-size: 11px; }
