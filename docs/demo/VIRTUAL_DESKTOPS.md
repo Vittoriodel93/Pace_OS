@@ -2,18 +2,23 @@
 
 ## Funzionalità implementate nel codice
 - La sessione demo parte con un desktop virtuale.
-- È possibile creare fino a quattro desktop dalla barra delle applicazioni.
+- È possibile creare fino a quattro desktop dalla barra delle applicazioni; i nomi vengono generati senza duplicati.
 - Ogni finestra viene associata al desktop attivo al momento dell'apertura.
 - Il passaggio tra desktop nasconde le finestre degli altri desktop senza chiuderle.
 - Tornando a un desktop, le sue finestre mantengono posizione, dimensioni, stato minimizzato/massimizzato e contenuto React finché la sessione resta attiva.
 - Gli indicatori delle applicazioni nella taskbar considerano solo le finestre del desktop selezionato.
+- Rinomina desktop con doppio clic o menu contestuale del tasto destro.
+- Elimina desktop dal menu contestuale; le finestre vengono trasferite al desktop adiacente. Non è possibile eliminare l'ultimo desktop.
+- Sposta una finestra su un altro desktop dal menu contestuale del titolo.
+- `Alt+Tab` e `Alt+Maiusc+Tab` ciclano tra le finestre del desktop corrente; `Alt+F4` chiude la finestra attiva.
+- `Ctrl+Alt+Freccia sinistra/destra` passa al desktop precedente/successivo; `Ctrl+Alt+N` crea un desktop.
+- Layout, desktop, finestre aperte e stato minimizzato/massimizzato vengono salvati in `localStorage` v2; la lettura migra le impostazioni e il filesystem salvati nella precedente chiave v1.
 
 ## Limiti attuali
 - I desktop sono ambienti virtuali all'interno della stessa pagina web, non sessioni Linux separate.
 - File e icone del desktop restano condivisi tra i desktop perché usano lo stesso file system simulato della demo.
-- La lista dei desktop e le finestre non viene ancora salvata in localStorage: un ricaricamento della pagina riparte da un solo desktop.
+- Lo stato interno delle singole app (ad esempio il testo non salvato nell'editor) non viene serializzato automaticamente: vengono salvati layout e stato delle finestre, non i dati interni di ogni applicazione.
 - Le finestre inattive/minimizzate restano montate ma nascoste, così lo stato locale delle app non viene perso durante i cambi desktop.
-- Non è ancora disponibile la rinomina o l'eliminazione dei desktop.
 - Il limite corrente è quattro desktop.
 
 ## Verifiche da eseguire nel browser
@@ -23,5 +28,10 @@
 4. Passare più volte tra i desktop e verificare che le finestre non si mescolino.
 5. Minimizzare e ripristinare una finestra in ciascun desktop.
 6. Verificare che il pulsante per creare un quinto desktop sia disabilitato.
+7. Rinominare un desktop con doppio clic e dal menu contestuale.
+8. Chiudere un desktop e verificare che le finestre passino al desktop adiacente.
+9. Spostare una finestra da un desktop all'altro dal menu del titolo.
+10. Provare Alt+Tab, Alt+Maiusc+Tab, Alt+F4 e le scorciatoie Ctrl+Alt.
+11. Ricaricare la pagina e verificare il ripristino di desktop, finestre e layout; verificare separatamente che lo stato interno non salvato delle app non sia dato per persistente.
 
 Questa modifica è implementata nel codice; i test runtime non sono stati eseguiti.
