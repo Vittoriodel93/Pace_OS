@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { useOs, findNode, FS } from '@/store/os';
+import { useOs, findNode } from '@/store/os';
 
 interface Line { kind: 'in' | 'out'; text: string }
 
 export function Terminal() {
   const { d, s } = useOs();
   const [lines, setLines] = useState<Line[]>([
-    { kind: 'out', text: 'PaceOS Terminal — shell pace 1.0.0' },
+    { kind: 'out', text: 'PaceOS Terminal — demo 0.1.1' },
     { kind: 'out', text: 'Digita "help" per l\'elenco dei comandi.' },
   ]);
   const [input, setInput] = useState('');
@@ -41,7 +41,7 @@ export function Terminal() {
           '  whoami, date, clear');
         break;
       case 'ls': {
-        const node = findNode(cwd) ?? FS;
+        const node = findNode(cwd, s.fs) ?? s.fs;
         const kids = node.children ?? [];
         print(kids.length ? kids.map((k) => k.type === 'folder' ? k.name + '/' : k.name).join('   ') : '(vuoto)');
         break;
@@ -49,19 +49,19 @@ export function Terminal() {
       case 'cd': {
         if (!arg) { setCwd(['Questo PC']); break; }
         const p = resolve(arg);
-        const node = findNode(p);
+        const node = findNode(p, s.fs);
         if (node && (node.type === 'folder' || node.type === 'pc' || node.type === 'drive' || node.type === 'trash')) setCwd(p);
         else print(`cd: ${arg}: cartella inesistente`);
         break;
       }
       case 'cat': {
-        const node = findNode(resolve(arg));
+        const node = findNode(resolve(arg), s.fs);
         if (node?.type === 'txt') print(node.content ?? '(vuoto)');
         else print(`cat: ${arg}: file di testo non trovato`);
         break;
       }
       case 'echo': print(arg); break;
-      case 'whoami': print('vittorio'); break;
+      case 'whoami': print('paceos-demo'); break;
       case 'date': print(new Date().toLocaleString('it-IT')); break;
       case 'clear': setLines([]); break;
       case 'open': {
@@ -79,7 +79,7 @@ export function Terminal() {
       case 'game': {
         const on = !s.settings.gameMode;
         d({ type: 'SET', patch: { gameMode: on } });
-        print(on ? 'Modalità Gaming ATTIVA — prestazioni ottimizzate.' : 'Modalità Gaming disattivata.');
+        print(on ? 'Modalità Gaming demo attiva: indicatore visuale, nessuna modifica alle prestazioni hardware.' : 'Modalità Gaming demo disattivata.');
         break;
       }
       case 'neofetch':
@@ -90,12 +90,12 @@ export function Terminal() {
           '  |  __/ (_| | >  <  ___) |___) |',
           '  |_|   \\__,_|/_/\\_\\|____/|____/',
           '',
-          '  vittorio@paceos-pc',
+          '  paceos@paceos-demo',
           '  -------------------',
-          '  OS: PaceOS 1.0.0 (web prototype)',
+          '  OS: PaceOS Web Demo 0.1.1',
           `  Tema: ${s.settings.mode} · Accento: ${s.settings.accent}`,
           `  Modalità Gaming: ${s.settings.gameMode ? 'attiva' : 'inattiva'}`,
-          '  Shell: pace 1.0.0 · Kernel: Linux (target)',
+          '  Shell: terminale dimostrativo · Kernel host: non accessibile dal browser',
           '  Uptime: ' + Math.round(performance.now() / 1000) + 's',
         );
         break;
@@ -108,7 +108,7 @@ export function Terminal() {
     <div className="term-root" ref={boxRef} onClick={() => (boxRef.current?.querySelector('input') as HTMLInputElement)?.focus()}>
       {lines.map((l, i) => <pre key={i} className={`term-line ${l.kind}`}>{l.text}</pre>)}
       <div className="term-line in term-input-row">
-        <span className="term-ps1">vittorio@paceos:~/{cwd[cwd.length - 1]}$</span>
+        <span className="term-ps1">paceos@paceos-demo:~/{cwd[cwd.length - 1]}$</span>
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
