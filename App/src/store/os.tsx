@@ -85,6 +85,7 @@ function updateFolder(root: FsNode, path: string[], update: (children: FsNode[])
 
 interface OsState {
   locked: boolean;
+  powerState: 'running' | 'sleeping' | 'restarting' | 'off';
   windows: Win[];
   activeId: number | null;
   startOpen: boolean;
@@ -96,6 +97,9 @@ interface OsState {
 }
 
 type Action =
+  | { type: 'POWER'; mode: 'sleep' | 'restart' | 'shutdown' }
+  | { type: 'POWER_WAKE' }
+  | { type: 'POWER_COMPLETE' }
   | { type: 'UNLOCK' }
   | { type: 'LOCK' }
   | { type: 'OPEN'; app: AppId; payload?: Record<string, string> }
@@ -125,6 +129,27 @@ const now = () => new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minu
 
 function reducer(s: OsState, a: Action): OsState {
   switch (a.type) {
+    case 'POWER':
+      return {
+        ...s,
+        powerState: a.mode === 'sleep' ? 'sleeping' : a.mode === 'restart' ? 'restarting' : 'off',
+        windows: a.mode === 'sleep' ? s.windows : [],
+        activeId: null,
+        startOpen: false,
+        notifOpen: false,
+      };
+    case 'POWER_WAKE':
+      return {
+        ...s,
+        powerState: 'running',
+        locked: true,
+        windows: s.powerState === 'sleeping' ? s.windows : [],
+        activeId: null,
+        startOpen: false,
+        notifOpen: false,
+      };
+    case 'POWER_COMPLETE':
+      return { ...s, powerState: 'running', locked: true, windows: [], activeId: null, startOpen: false, notifOpen: false };
     case 'UNLOCK': return { ...s, locked: false };
     case 'LOCK': return { ...s, locked: true, startOpen: false, notifOpen: false };
     case 'OPEN': {
@@ -303,6 +328,7 @@ function reducer(s: OsState, a: Action): OsState {
 
 const initial: OsState = {
   locked: true,
+  powerState: 'running',
   windows: [],
   activeId: null,
   startOpen: false,
