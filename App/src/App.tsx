@@ -49,6 +49,7 @@ function PowerStateScreen({ mode }: { mode: 'sleeping' | 'restarting' | 'off' })
 function Screen() {
   const { s, d } = useOs();
   const { settings } = s;
+  const [altTabOpen, setAltTabOpen] = React.useState(false);
 
   React.useEffect(() => {
     if (s.powerState !== 'restarting') return;
@@ -57,12 +58,54 @@ function Screen() {
   }, [s.powerState, d]);
 
   React.useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') d({ type: 'CLOSE_PANELS' });
+    const isEditable = (target: EventTarget | null) => {
+      const element = target as HTMLElement | null;
+      return !!element && (element.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName));
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        d({ type: 'CLOSE_PANELS' });
+        setAltTabOpen(false);
+        return;
+      }
+      if (e.altKey && e.key === 'Tab') {
+        e.preventDefault();
+        const candidates = s.windows.filter((win) => win.desktopId === s.activeDesktopId).sort((a, b) => b.z - a.z);
+        if (!candidates.length) return;
+        const current = candidates.findIndex((win) => win.id === s.activeId);
+        const direction = e.shiftKey ? -1 : 1;
+        const nextIndex = current < 0 ? 0 : (current + direction + candidates.length) % candidates.length;
+        d({ type: 'FOCUS', id: candidates[nextIndex].id });
+        setAltTabOpen(true);
+        return;
+      }
+      if (e.altKey && e.key === 'F4' && s.activeId !== null) {
+        e.preventDefault();
+        d({ type: 'CLOSE', id: s.activeId });
+        return;
+      }
+      if (isEditable(e.target)) return;
+      if (e.ctrlKey && e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        const index = s.desktops.findIndex((desktop) => desktop.id === s.activeDesktopId);
+        const next = s.desktops[index + (e.key === 'ArrowRight' ? 1 : -1)];
+        if (next) d({ type: 'SWITCH_DESKTOP', id: next.id });
+      } else if (e.ctrlKey && e.altKey && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        d({ type: 'CREATE_DESKTOP' });
+      }
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === 'Alt' || !e.altKey) setAltTabOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', () => setAltTabOpen(false));
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, [s.windows, s.activeDesktopId, s.activeId, s.desktops, d]);
 
   if (s.powerState !== 'running') return <PowerStateScreen mode={s.powerState} />;
   if (s.locked) return <LockScreen />;
@@ -83,6 +126,17 @@ function Screen() {
       {s.notifOpen && <NotificationCenter />}
       <GameModeOverlay />
       <div className="brightness-overlay" style={{ opacity: (100 - settings.brightness) / 220 }} aria-hidden="true" />
+      {altTabOpen && (
+        <div className="window-switcher" role="dialog" aria-label="Selettore finestre">
+          {s.windows.filter((win) => win.desktopId === s.activeDesktopId).sort((a, b) => b.z - a.z).map((win) => (
+            <button key={win.id} className={`window-switcher-item ${s.activeId === win.id ? 'selected' : ''}`} onClick={() => { d({ type: 'FOCUS', id: win.id }); setAltTabOpen(false); }}>
+              <span className="window-switcher-icon">{win.app === 'paceai' ? '✦' : win.app === 'explorer' ? '▰' : win.app === 'terminal' ? '>_' : '▣'}</span>
+              <span>{win.title}</span>
+              {win.min && <small>Minimizzata</small>}
+            </button>
+          ))}
+        </div>
+      )}
       <Taskbar />
     </div>
   );
