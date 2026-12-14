@@ -138,8 +138,8 @@ Lo script `scripts/publish.sh` non reinizializza il repository, non cambia il re
 Prima di distribuire una ISO, provarla in una macchina virtuale e verificare rete, account, servizi e procedura di installazione.
 
 
-## Aggiornamento sviluppo desktop — 0.1.1
+## Aggiornamento sviluppo desktop — 0.1.2
 
-Il progetto Kimi presente in `App/` è il prototipo desktop React attualmente in sviluppo e resta il riferimento per l'interfaccia. Sono state aggiunte operazioni contestuali, selezione multipla, un Cestino recuperabile e persistenza locale del filesystem dimostrativo e delle preferenze. La barra di sistema distingue la connettività del browser dai controlli hardware ancora da integrare.
+Il progetto Kimi presente in `App/` è il prototipo desktop React attualmente in sviluppo e resta il riferimento per l'interfaccia. Sono state aggiunte operazioni contestuali, selezione multipla, Taglia/Copia/Incolla, un Cestino recuperabile, salvataggio dei file di testo e pagine Impostazioni estese. Tutte queste funzioni restano nel filesystem virtuale e nelle preferenze del browser. La barra di sistema distingue la connettività del browser dai controlli hardware ancora da integrare.
 
-**Limite attuale:** il file manager usa ancora un filesystem virtuale salvato nel browser; non legge o modifica i file reali di Linux. Le azioni di sospensione, riavvio e spegnimento nella demo sono informative: solo la shell nativa potrà invocare i servizi Linux autorizzati. Rete, Bluetooth, batteria, audio e aggiornamenti richiedono servizi nativi PaceOS.
+**Limite attuale:** il file manager usa ancora un filesystem virtuale salvato nel browser; non legge o modifica i file reali di Linux. Le azioni di sospensione, riavvio e spegnimento nella demo sono informative: solo la shell nativa potrà invocare i servizi Linux autorizzati. Rete, Bluetooth, batteria, audio di sistema, aggiornamenti, driver e alimentazione reale richiedono servizi nativi PaceOS. Le build automatiche Netlify sono sospese durante lo sviluppo; la pubblicazione verrà eseguita manualmente dopo l'approvazione della demo.
