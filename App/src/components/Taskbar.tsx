@@ -49,6 +49,13 @@ function Clock() {
 export function Taskbar() {
   const { s, d } = useOs();
   const st = s.settings;
+  const [online, setOnline] = useState(() => typeof navigator !== 'undefined' ? navigator.onLine : false);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => { window.removeEventListener('online', update); window.removeEventListener('offline', update); };
+  }, []);
 
   return (
     <footer className="taskbar acrylic">
@@ -84,10 +91,10 @@ export function Taskbar() {
         )}
       </div>
       <div className="tb-tray">
-        <span className="tray-ico" title="Wi-Fi">{st.wifi ? <Wifi size={15} /> : <WifiOff size={15} className="tray-off" />}</span>
-        <span className="tray-ico" title="Bluetooth">{st.bluetooth ? <Bluetooth size={15} /> : <Bluetooth size={15} className="tray-off" />}</span>
+        <span className="tray-ico" title={online ? "Browser online (rete di sistema non ancora integrata)" : "Browser offline"}>{online ? <Wifi size={15} /> : <WifiOff size={15} className="tray-off" />}</span>
+        <span className="tray-ico tray-off" title="Bluetooth: integrazione del servizio di sistema non disponibile"><Bluetooth size={15} /></span>
         <span className="tray-ico" title="Volume"><Volume2 size={15} /></span>
-        <span className="tray-ico" title="Batteria"><BatteryFull size={16} /></span>
+        <span className="tray-ico tray-off" title="Batteria: integrazione del servizio di sistema non disponibile"><BatteryFull size={16} /></span>
         <button className="tray-ico tray-bell" onClick={() => d({ type: 'TOGGLE_NOTIF' })} aria-label="Notifiche">
           <Bell size={15} />
           {s.notifs.length > 0 && <span className="tray-badge">{s.notifs.length}</span>}
