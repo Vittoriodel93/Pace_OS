@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101b35"><title>PaceOS — Prova Live</title>
-<link rel="stylesheet" href="styles.css?v=20261207-2">
+<link rel="stylesheet" href="styles.css?v=20261214-1">
 </head>
 <body>
 <div class="boot" id="boot"><div class="boot-logo">P</div><b>PaceOS</b><span>Semplice. Veloce. Tuo.</span></div>
@@ -11,7 +11,7 @@
 <header class="topbar"><div class="brand"><span class="brand-mark">P</span><b>PaceOS</b></div><div class="edition"><button class="mode active" data-mode="desktop">Desktop</button><button class="mode" data-mode="nas">NAS</button></div><div class="top-right"><span class="status-dot"></span><span id="editionLabel">Sessione live · anteprima</span><button class="icon-btn" id="openSettings" title="Impostazioni">⚙</button></div></header>
 <main id="workspace" class="workspace desktop-bg">
 <div class="desktop-icons" id="desktopIcons">
-<button class="desk-icon" data-app="explorer"><span>📁</span>Questo PC</button><button class="desk-icon" data-app="files"><span>📂</span>File</button><button class="desk-icon" data-app="store"><span>🛍️</span>App Center</button><button class="desk-icon" data-app="settings"><span>⚙️</span>Impostazioni</button><button class="desk-icon" data-app="nas"><span>🗄️</span>Pace NAS</button>
+<button class="desk-icon" data-app="explorer"><span>📁</span>Questo PC</button><button class="desk-icon" data-app="files"><span>📂</span>File</button><button class="desk-icon" data-app="store"><span>🛍️</span>App Center</button><button class="desk-icon" data-app="settings"><span>⚙️</span>Impostazioni</button><button class="desk-icon" data-app="paceai"><span>✦</span>PaceAI</button><button class="desk-icon" data-app="nas"><span>🗄️</span>Pace NAS</button>
 </div>
 <section class="nas-dashboard" id="nasDashboard" hidden>
 <div class="welcome"><div><small>PACEOS NAS / PANORAMICA</small><h1>Il tuo spazio, sotto controllo.</h1><p>Gestione centralizzata di archiviazione, rete e applicazioni.</p></div><span class="nas-chip">● Ambiente di prova</span></div>
@@ -20,12 +20,12 @@
 <div class="panel quick-panel"><h2>Accesso rapido</h2><div class="quick-actions"><button data-open="storage">▤<span>Dischi e volumi</span></button><button data-open="shares">⇄<span>Cartelle condivise</span></button><button data-open="users">♙<span>Utenti e permessi</span></button><button data-open="apps">▦<span>Applicazioni</span></button><button data-open="backup">↻<span>Backup</span></button><button data-open="network">⌁<span>Rete</span></button></div></div>
 </section>
 <div class="window-layer" id="windowLayer"></div>
-<div class="start-menu" id="startMenu" hidden><div class="start-user"><span class="avatar">P</span><div><b>Utente PaceOS</b><small>Sessione live</small></div></div><input id="appSearch" placeholder="Cerca app e impostazioni…"><div class="start-title">Applicazioni</div><div class="app-grid"><button data-app="explorer">📁<span>Esplora file</span></button><button data-app="settings">⚙️<span>Impostazioni</span></button><button data-app="store">🛍️<span>App Center</span></button><button data-app="terminal">⌨️<span>Terminale</span></button><button data-app="nas">🗄️<span>Pace NAS</span></button><button data-app="about">ⓘ<span>Informazioni</span></button></div><div class="start-footer"><span>Alimentazione</span><div><button data-power="sleep">☾ Riposo</button><button data-power="restart">↻ Riavvia</button><button data-power="shutdown">⏻ Spegni</button></div></div></div>
+<div class="start-menu" id="startMenu" hidden><div class="start-user"><span class="avatar">P</span><div><b>Utente PaceOS</b><small>Sessione live</small></div></div><input id="appSearch" placeholder="Cerca app e impostazioni…"><div class="start-title">Applicazioni</div><div class="app-grid"><button data-app="explorer">📁<span>Esplora file</span></button><button data-app="settings">⚙️<span>Impostazioni</span></button><button data-app="store">🛍️<span>App Center</span></button><button data-app="terminal">⌨️<span>Terminale</span></button><button data-app="paceai">✦<span>PaceAI</span></button><button data-app="nas">🗄️<span>Pace NAS</span></button><button data-app="about">ⓘ<span>Informazioni</span></button></div><div class="start-footer"><span>Alimentazione</span><div><button data-power="sleep">☾ Riposo</button><button data-power="restart">↻ Riavvia</button><button data-power="shutdown">⏻ Spegni</button></div></div></div>
 <div class="context-menu" id="contextMenu" hidden><button data-action="new-folder">📁 Nuova cartella</button><button data-action="new-file">📄 Nuovo file</button><hr><button data-action="rename">✎ Rinomina</button><button data-action="delete">🗑 Elimina</button><hr><button data-action="refresh">↻ Aggiorna <kbd>F5</kbd></button><button data-action="select-all">☑ Seleziona tutto</button><button data-action="properties">ⓘ Proprietà</button></div>
 <div class="toast" id="toast" role="status"></div>
 </main>
 <footer class="taskbar"><button class="start-button" id="startButton"><span class="brand-mark">P</span><span>Start</span></button><div class="task-apps" id="taskApps"></div><div class="tray"><button id="trayNetwork">⌁</button><button id="trayVolume">◖))</button><button id="trayClock"><b id="clock">--:--</b><small id="date">--/--/----</small></button><button id="powerButton" title="Alimentazione">⏻</button></div></footer>
 </div>
 <div class="modal-backdrop" id="modal" hidden><section class="modal"><button class="close" id="closeModal">×</button><div id="modalContent"></div></section></div>
-<script src="app.js?v=20261207-2"></script>
+<script src="app.js?v=20261214-1"></script>
 </body></html>
