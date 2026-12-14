@@ -62,7 +62,7 @@ export function FileExplorer({ win }: { win: Win }) {
   };
 
   const renameEntry = () => {
-    const target = contextMenu?.targetPath ?? selectedPath;
+    const target = contextMenu?.targetPath ?? selectedPaths[0];
     const oldName = target?.[target.length - 1];
     if (!target || !oldName) return;
     const name = window.prompt('Rinomina elemento:', oldName)?.trim();
