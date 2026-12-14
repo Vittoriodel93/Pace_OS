@@ -15,7 +15,7 @@ const ALL: { app: AppId; label: string; icon: React.ReactNode }[] = [
 
 
 export function StartMenu() {
-  const { d, t, notify } = useOs();
+  const { d, t } = useOs();
   const [q, setQ] = useState('');
   const [pinned, setPinned] = useState<AppId[]>(() => {
     try {
@@ -42,12 +42,8 @@ export function StartMenu() {
     d({ type: 'CLOSE_PANELS' });
     setPowerMenuOpen(false);
     if (kind === 'lock') { d({ type: 'LOCK' }); return; }
-    const labels = {
-      sleep: 'Sospensione',
-      restart: 'Riavvio',
-      off: 'Spegnimento',
-    };
-    notify('Sistema', labels[kind], 'Questa è una demo web: il browser non può sospendere, riavviare o spegnere il computer. Il comando reale sarà disponibile nella shell desktop nativa.', 'power');
+    if (kind !== 'sleep' && !window.confirm(kind === 'restart' ? 'Riavviare la sessione PaceOS della demo?' : 'Spegnere la sessione PaceOS della demo?')) return;
+    d({ type: 'POWER', mode: kind === 'off' ? 'shutdown' : kind });
   };
 
   return (
