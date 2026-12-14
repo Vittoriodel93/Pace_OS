@@ -112,7 +112,7 @@ export function FileExplorer({ win }: { win: Win }) {
   };
 
   const openTarget = () => {
-    const target = contextMenu?.targetPath ?? selectedPath;
+    const target = contextMenu?.targetPath ?? selectedPaths[0];
     const item = target ? findNode(target, s.fs) : null;
     if (item && target) openNode(item, target);
     setContextMenu(null);
