@@ -56,9 +56,9 @@ Obiettivo: familiarità e semplicità di Windows 10, con implementazione Linux o
 
 ## App Center e compatibilità
 
-Il catalogo PaceOS dovrà privilegiare Flatpak per le app desktop, pacchetti nativi firmati per i componenti di sistema e container OCI per i servizi NAS. Le app web potranno essere installate come collegamenti/app isolate.
+Il catalogo PaceOS dovrà privilegiare Flatpak per le app desktop, pacchetti nativi firmati per i componenti di sistema e container OCI per i servizi NAS. Le app web potranno essere installate come collegamenti/app isolate. Per le applicazioni Windows è previsto PaceWin con Wine/Bottles/Proton e una matrice di compatibilità verificata per singolo programma.
 
-L'integrazione con FygoOS sarà sviluppata solo attraverso protocolli, formati o API pubbliche e autorizzate. SMB, NFS e WebDAV permettono di accedere ai file condivisi; non equivalgono alla compatibilità con il suo App Center proprietario. Ogni app Fygo dovrà essere verificata individualmente. Non si copieranno binari, store o servizi proprietari.
+L'interoperabilità FygoOS userà SMB/NFS/WebDAV e le API pubbliche documentate. Il formato `.fpk` e gli strumenti `fygopack`/`appcenter-cli` sono specifici del runtime Fygo: PaceOS potrà preparare e pubblicare app originali compatibili su Fygo App Center tramite il processo ufficiale, e importare con cautela progetti Docker/OCI standard. Non può essere dichiarato compatibile con ogni app `.fpk` né installare direttamente il catalogo proprietario Fygo. Non si copieranno binari, store o servizi proprietari.
 
 Per software Windows: Wine, Proton e Bottles sono opzioni da testare per singola applicazione. Driver Windows, anti-cheat e software che dipende da componenti proprietari non sono garantiti.
 
