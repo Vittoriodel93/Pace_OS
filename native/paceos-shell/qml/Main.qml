@@ -78,8 +78,15 @@ Window {
     Taskbar {
         id: taskbar
         onStartClicked: startMenu.visible = !startMenu.visible
-        onAppLaunched: (name) => windowsModel.append({ appId: name, title: name,
-            x: 120 + windowsModel.count * 32, y: 80 + windowsModel.count * 24,
-            w: 860, h: 540, z: windowsModel.count + 1 })
+        onAppLaunched: (name) => {
+            if (name === "PaceAI") {
+                aiPanel.visible = !aiPanel.visible
+            } else {
+                windowsModel.append({ appId: name, title: name,
+                    x: 120 + windowsModel.count * 32, y: 80 + windowsModel.count * 24,
+                    w: 860, h: 540, z: windowsModel.count + 1 })
+            }
+        }
     }
+    PaceAIPanel { id: aiPanel }
 }
