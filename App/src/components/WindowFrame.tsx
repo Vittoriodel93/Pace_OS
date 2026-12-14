@@ -59,7 +59,7 @@ function useResize(win: Win, onResize: (x: number, y: number, w: number, h: numb
   return { onPointerDown, onPointerMove, onPointerUp };
 }
 
-export function WindowFrame({ win, active, children }: { win: Win; active: boolean; children: React.ReactNode }) {
+export function WindowFrame({ win, active, visible = true, children }: { win: Win; active: boolean; visible?: boolean; children: React.ReactNode }) {
   const { d } = useOs();
   const [snapHint, setSnapHint] = useState<'left' | 'right' | null>(null);
   const drag = useDrag(win, (x, y) => d({ type: 'MOVE', id: win.id, x, y }), setSnapHint);
@@ -100,7 +100,7 @@ export function WindowFrame({ win, active, children }: { win: Win; active: boole
     <section
       aria-label={win.title}
       className={`os-window ${active ? 'is-active' : 'is-inactive'} ${drag.dragging ? 'dragging' : ''}`}
-      style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex: win.z }}
+      style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex: win.z, display: visible && !win.min ? 'flex' : 'none' }}
       onPointerDown={() => d({ type: 'FOCUS', id: win.id })}
     >
       <header
