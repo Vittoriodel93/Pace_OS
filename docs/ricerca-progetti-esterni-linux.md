@@ -65,3 +65,23 @@ PaceOS è un sistema basato su Linux. Non assumiamo più AnduinOS 1.4 come base 
 - Il progetto Kimi completo (ZIP) è necessario prima di decidere quali componenti duplicati sostituire o integrare.
 - L'importazione resta su un ramo separato; non modificare il ramo principale o la demo pubblica finché il confronto e la verifica non sono conclusi.
 - Non avviare build, compilazioni o GitHub Actions senza autorizzazione esplicita.
+
+
+### openKylin — Gitee organization
+- URL: https://gitee.com/organizations/openkylin/projects
+- L'organizzazione pubblica mostra un ecosistema ampio di repository, con componenti Qt/QML, UKUI, pannelli desktop, strumenti di sistema, kernel e progetti di compatibilità.
+- Idee da studiare: struttura modulare dell'ambiente desktop, pannello UKUI, integrazione delle impostazioni, framework Qt e gestione dei pacchetti.
+- Non importare intere distribuzioni o componenti senza revisione di licenza, dipendenze, manutenzione e compatibilità con la base Linux scelta.
+
+### LiberNT
+- URL: https://github.com/LiberNT/LiberNT
+- Progetto pubblico che si descrive come sistema operativo compatibile con Windows; il repository contiene aree distinte per bootloader, kernel NT, HAL, driver, DLL, sottosistemi e SDK. La pagina del repository indica GPL-3.0 e ulteriori licenze.
+- Idee da studiare: separazione kernel/HAL/driver/sottosistemi e approccio alla compatibilità delle API Windows.
+- Non è una distribuzione Linux né un livello che si possa aggiungere direttamente a PaceOS. Non sostituisce Wine/Proton e non va fuso con il kernel Linux. Qualsiasi codice riutilizzato richiede analisi puntuale di licenza, dipendenze e architettura.
+
+## Direzione di utilizzo dei riferimenti aggiunti
+- Kimi resta la base dell'interfaccia demo React.
+- openKylin/UKUI è un riferimento per organizzazione e componenti desktop Linux.
+- LiberNT è un riferimento di studio per l'architettura NT e la compatibilità Windows, non una base tecnica da incorporare.
+- FygoOS è il riferimento per funzioni NAS e per lo sviluppo di app tramite il suo processo ufficiale; l'interoperabilità deve rispettare API, formato e licenze documentati.
+- Nessun repository esterno viene copiato integralmente o importato senza audit.
