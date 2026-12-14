@@ -110,6 +110,7 @@ type Action =
   | { type: 'SWITCH_DESKTOP'; id: number }
   | { type: 'RENAME_DESKTOP'; id: number; name: string }
   | { type: 'DELETE_DESKTOP'; id: number }
+  | { type: 'MOVE_WINDOW'; id: number; desktopId: number }
   | { type: 'CLOSE'; id: number }
   | { type: 'FOCUS'; id: number }
   | { type: 'MIN'; id: number }
@@ -162,7 +163,7 @@ function reducer(s: OsState, a: Action): OsState {
     case 'CREATE_DESKTOP': {
       if (s.desktops.length >= 4) return s;
       const id = s.nextDesktopId;
-      return { ...s, desktops: [...s.desktops, { id, name: 'Desktop ' + (s.desktops.length + 1) }], activeDesktopId: id, nextDesktopId: id + 1, activeId: null, startOpen: false, notifOpen: false };
+      return { ...s, desktops: [...s.desktops, { id, name: 'Desktop ' + id }], activeDesktopId: id, nextDesktopId: id + 1, activeId: null, startOpen: false, notifOpen: false };
     }
     case 'SWITCH_DESKTOP': {
       if (!s.desktops.some((desktop) => desktop.id === a.id) || a.id === s.activeDesktopId) return s;
@@ -177,12 +178,21 @@ function reducer(s: OsState, a: Action): OsState {
     }
     case 'DELETE_DESKTOP': {
       if (s.desktops.length <= 1 || !s.desktops.some((desktop) => desktop.id === a.id)) return s;
+      const oldIndex = s.desktops.findIndex((desktop) => desktop.id === a.id);
       const remaining = s.desktops.filter((desktop) => desktop.id !== a.id);
-      const destinationId = a.id === s.activeDesktopId ? remaining[0].id : s.activeDesktopId;
+      const destinationId = remaining[Math.min(oldIndex, remaining.length - 1)].id;
       const moved = s.windows.map((win) => win.desktopId === a.id ? { ...win, desktopId: destinationId } : win);
       const activeDesktopId = a.id === s.activeDesktopId ? destinationId : s.activeDesktopId;
       const activeWindow = moved.filter((win) => win.desktopId === activeDesktopId && !win.min).sort((x, y) => y.z - x.z)[0];
       return { ...s, desktops: remaining, windows: moved, activeDesktopId, activeId: activeWindow?.id ?? null, startOpen: false, notifOpen: false };
+    }
+    case 'MOVE_WINDOW': {
+      if (!s.desktops.some((desktop) => desktop.id === a.desktopId)) return s;
+      const target = s.windows.find((win) => win.id === a.id);
+      if (!target || target.desktopId === a.desktopId) return s;
+      const windows = s.windows.map((win) => win.id === a.id ? { ...win, desktopId: a.desktopId } : win);
+      const activeId = s.activeId === a.id ? (windows.filter((win) => win.desktopId === s.activeDesktopId && !win.min && win.id !== a.id).sort((x, y) => y.z - x.z)[0]?.id ?? null) : s.activeId;
+      return { ...s, windows, activeId };
     }
     case 'OPEN': {
       const existing = s.windows.find((w) => w.desktopId === s.activeDesktopId && w.app === a.app && !a.payload);
