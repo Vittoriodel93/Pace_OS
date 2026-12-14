@@ -108,6 +108,8 @@ type Action =
   | { type: 'OPEN'; app: AppId; payload?: Record<string, string> }
   | { type: 'CREATE_DESKTOP' }
   | { type: 'SWITCH_DESKTOP'; id: number }
+  | { type: 'RENAME_DESKTOP'; id: number; name: string }
+  | { type: 'DELETE_DESKTOP'; id: number }
   | { type: 'CLOSE'; id: number }
   | { type: 'FOCUS'; id: number }
   | { type: 'MIN'; id: number }
@@ -167,6 +169,21 @@ function reducer(s: OsState, a: Action): OsState {
       const nextActive = s.windows.filter((w) => w.desktopId === a.id && !w.min).sort((x, y) => y.z - x.z)[0];
       return { ...s, activeDesktopId: a.id, activeId: nextActive?.id ?? null, startOpen: false, notifOpen: false };
     }
+    case 'RENAME_DESKTOP': {
+      const name = a.name.trim().slice(0, 28);
+      if (!name || !s.desktops.some((desktop) => desktop.id === a.id)) return s;
+      if (s.desktops.some((desktop) => desktop.id !== a.id && desktop.name.toLocaleLowerCase() === name.toLocaleLowerCase())) return s;
+      return { ...s, desktops: s.desktops.map((desktop) => desktop.id === a.id ? { ...desktop, name } : desktop) };
+    }
+    case 'DELETE_DESKTOP': {
+      if (s.desktops.length <= 1 || !s.desktops.some((desktop) => desktop.id === a.id)) return s;
+      const remaining = s.desktops.filter((desktop) => desktop.id !== a.id);
+      const destinationId = a.id === s.activeDesktopId ? remaining[0].id : s.activeDesktopId;
+      const moved = s.windows.map((win) => win.desktopId === a.id ? { ...win, desktopId: destinationId } : win);
+      const activeDesktopId = a.id === s.activeDesktopId ? destinationId : s.activeDesktopId;
+      const activeWindow = moved.filter((win) => win.desktopId === activeDesktopId && !win.min).sort((x, y) => y.z - x.z)[0];
+      return { ...s, desktops: remaining, windows: moved, activeDesktopId, activeId: activeWindow?.id ?? null, startOpen: false, notifOpen: false };
+    }
     case 'OPEN': {
       const existing = s.windows.find((w) => w.desktopId === s.activeDesktopId && w.app === a.app && !a.payload);
       if (existing) {
@@ -185,7 +202,7 @@ function reducer(s: OsState, a: Action): OsState {
       return { ...s, windows: [...s.windows, win], activeId: id, zTop: s.zTop + 1, startOpen: false };
     }
     case 'CLOSE': return { ...s, windows: s.windows.filter((w) => w.id !== a.id), activeId: s.activeId === a.id ? null : s.activeId };
-    case 'FOCUS': return { ...s, windows: s.windows.map((w) => w.id === a.id ? { ...w, z: s.zTop + 1 } : w), activeId: a.id, zTop: s.zTop + 1 };
+    case 'FOCUS': return { ...s, windows: s.windows.map((w) => w.id === a.id ? { ...w, min: false, z: s.zTop + 1 } : w), activeId: a.id, zTop: s.zTop + 1 };
     case 'MIN': return { ...s, windows: s.windows.map((w) => w.id === a.id ? { ...w, min: true } : w), activeId: s.activeId === a.id ? null : s.activeId };
     case 'TOGGLE_MAX': return { ...s, windows: s.windows.map((w) => w.id === a.id ? { ...w, max: !w.max, snap: null } : w) };
     case 'MOVE': return { ...s, windows: s.windows.map((w) => w.id === a.id ? { ...w, x: a.x, y: a.y } : w) };
