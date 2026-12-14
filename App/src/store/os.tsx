@@ -387,14 +387,36 @@ function createInitialState(): OsState {
   const base: OsState = { ...initial, fs: JSON.parse(JSON.stringify(FS)) as FsNode };
   if (typeof window === 'undefined') return base;
   try {
-    const raw = window.localStorage.getItem('paceos-desktop-v1');
+    const raw = window.localStorage.getItem('paceos-desktop-v2') ?? window.localStorage.getItem('paceos-desktop-v1');
     if (!raw) return base;
-    const saved = JSON.parse(raw) as { settings?: Partial<OsSettings>; fs?: FsNode };
+    const saved = JSON.parse(raw) as {
+      settings?: Partial<OsSettings>;
+      fs?: FsNode;
+      windows?: Win[];
+      desktops?: { id: number; name: string }[];
+      activeDesktopId?: number;
+      nextDesktopId?: number;
+      activeId?: number | null;
+      zTop?: number;
+    };
     const validFs = saved.fs && saved.fs.name === FS.name && Array.isArray(saved.fs.children);
+    const validDesktops = Array.isArray(saved.desktops) && saved.desktops.length > 0 && saved.desktops.length <= 4 && saved.desktops.every((desktop) => Number.isInteger(desktop.id) && typeof desktop.name === 'string');
+    const desktops = validDesktops ? saved.desktops! : base.desktops;
+    const desktopIds = new Set(desktops.map((desktop) => desktop.id));
+    const windows = Array.isArray(saved.windows) ? saved.windows.filter((win) => Number.isInteger(win.id) && desktopIds.has(win.desktopId) && typeof win.app === 'string') : base.windows;
+    const activeDesktopId = desktopIds.has(saved.activeDesktopId ?? -1) ? saved.activeDesktopId! : desktops[0].id;
+    const activeWindow = windows.find((win) => win.id === saved.activeId && win.desktopId === activeDesktopId && !win.min);
+    winSeq = Math.max(winSeq, ...windows.map((win) => win.id + 1), 1);
     return {
       ...base,
       settings: { ...base.settings, ...(saved.settings ?? {}) },
       fs: validFs ? saved.fs as FsNode : base.fs,
+      windows,
+      desktops,
+      activeDesktopId,
+      nextDesktopId: Math.max(saved.nextDesktopId ?? 1, ...desktops.map((desktop) => desktop.id + 1)),
+      activeId: activeWindow?.id ?? null,
+      zTop: Math.max(saved.zTop ?? 10, ...windows.map((win) => win.z + 1), 10),
     };
   } catch {
     return base;
@@ -405,11 +427,20 @@ export function OsProvider({ children }: { children: React.ReactNode }) {
   const [s, d] = useReducer(reducer, undefined, createInitialState);
   useEffect(() => {
     try {
-      window.localStorage.setItem('paceos-desktop-v1', JSON.stringify({ settings: s.settings, fs: s.fs }));
+      window.localStorage.setItem('paceos-desktop-v2', JSON.stringify({
+        settings: s.settings,
+        fs: s.fs,
+        windows: s.windows,
+        desktops: s.desktops,
+        activeDesktopId: s.activeDesktopId,
+        nextDesktopId: s.nextDesktopId,
+        activeId: s.activeId,
+        zTop: s.zTop,
+      }));
     } catch {
       // Storage may be disabled or full; the desktop remains usable for this session.
     }
-  }, [s.settings, s.fs]);
+  }, [s.settings, s.fs, s.windows, s.desktops, s.activeDesktopId, s.nextDesktopId, s.activeId, s.zTop]);
   const t = (k: keyof typeof dict['it']) => dict[s.settings.lang][k] ?? dict.it[k];
   const notify = (app: string, title: string, body: string, icon = 'bell') =>
     d({ type: 'PUSH_NOTIF', n: { app, title, body, icon } });
