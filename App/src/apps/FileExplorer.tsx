@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, House, Search, LayoutGrid, List, Folder, FileText, Image as ImageIcon, File, FileSpreadsheet, Presentation, HardDrive, Trash2, Star, ChevronRight, Music, Film, Download, Monitor } from 'lucide-react';
 import type { FsNode, Win } from '@/types';
-import { findNode, FS } from '@/store/os';
+import { findNode } from '@/store/os';
 import { useOs } from '@/store/os';
 
 const ICONS: Record<FsNode['type'], React.ReactNode> = {
@@ -78,7 +78,7 @@ export function FileExplorer({ win }: { win: Win }) {
   const openTarget = () => {
     const target = contextMenu?.targetPath ?? selectedPath;
     const item = target ? findNode(target, s.fs) : null;
-    if (item) openNode(item, target);
+    if (item && target) openNode(item, target);
     setContextMenu(null);
   };
 
@@ -104,6 +104,32 @@ export function FileExplorer({ win }: { win: Win }) {
     else if (c.type === 'image') d({ type: 'OPEN', app: 'viewer', payload: { name: c.name, tint: c.tint ?? '' } });
     else nav(fullPath);
   };
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA'].includes(target.tagName)) return;
+      if (event.key === 'Escape') setContextMenu(null);
+      if (event.key === 'F5') {
+        event.preventDefault();
+        setRefreshKey((key) => key + 1);
+        setContextMenu(null);
+      }
+      if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 'n') {
+        event.preventDefault();
+        createEntry('folder');
+      }
+      if (event.key === 'Delete' && selectedPath) {
+        const name = selectedPath[selectedPath.length - 1];
+        if (name && window.confirm('Vuoi eliminare «' + name + '»?')) {
+          d({ type: 'FS_DELETE', path: selectedPath });
+          setSelectedPath(null);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [path, selectedPath, s.fs]);
 
   const crumbs = path.map((seg, i) => ({ seg, p: path.slice(0, i + 1) }));
 
