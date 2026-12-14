@@ -74,7 +74,7 @@ function Screen() {
         <div className="scrim scrim-full" onClick={() => d({ type: 'CLOSE_PANELS' })} aria-hidden="true" />
       )}
       <Desktop />
-      {s.windows.filter((w) => !w.min).map((w) => (
+      {s.windows.filter((w) => w.desktopId === s.activeDesktopId && !w.min).map((w) => (
         <WindowFrame key={w.id} win={w} active={s.activeId === w.id}>
           <AppFor win={w} />
         </WindowFrame>
