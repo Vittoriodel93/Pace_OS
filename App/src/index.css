@@ -643,3 +643,16 @@
   font-size: 10px;
   line-height: 1.4;
 }
+
+/* PaceAI — header and transparent demo status */
+.ai-root { flex-direction: column; }
+.ai-header { flex:none; display:flex; align-items:center; gap:11px; padding:13px 18px; border-bottom:1px solid var(--border); }
+.ai-header-mark { width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:11px; color:#fff; background:linear-gradient(140deg,var(--accent),#7959d8); box-shadow:0 5px 16px color-mix(in srgb,var(--accent) 25%,transparent); }
+.ai-header-copy { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.ai-header-copy strong { font-size:14px; font-weight:700; color:var(--text); }
+.ai-header-copy span { font-size:10.5px; color:var(--dim); }
+.ai-status { margin-left:auto; display:flex; align-items:center; gap:6px; white-space:nowrap; color:var(--dim); font-size:10.5px; }
+.ai-status i { width:7px; height:7px; border-radius:50%; background:#d6a64a; box-shadow:0 0 0 3px color-mix(in srgb,#d6a64a 15%,transparent); }
+.ai-disclaimer { flex:none; margin:10px 16px 0; padding:9px 11px; border:1px solid var(--border); border-radius:8px; background:var(--hover); color:var(--dim); font-size:10.5px; line-height:1.45; }
+.ai-main { min-height:0; }
+@media(max-width:560px){.ai-header{padding:10px 12px}.ai-disclaimer{margin:8px 10px 0}.ai-status{font-size:9px}.ai-header-copy span{font-size:9.5px}}
