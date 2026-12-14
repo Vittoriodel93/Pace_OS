@@ -7,6 +7,7 @@
 - [ ] Compilazione e test della shell.
 
 ## 0.2 — Demo Desktop utilizzabile
+- [x] Sito di presentazione con anteprime illustrative del desktop PaceOS, menu Start e PaceAI (non screenshot di una build installabile).
 - [ ] Correggere e compilare lo scaffold Qt.
 - [ ] Desktop, Start, taskbar e gestione finestre completa.
 - [x] Menu contestuale di Esplora File: nuova cartella, nuovo file, rinomina, elimina e aggiorna (filesystem dimostrativo persistente).
