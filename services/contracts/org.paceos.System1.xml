@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<node name="/org/paceos/System1">
+  <!--
+    PaceOS local system-control contract, version 1.
+    This interface is a specification only; no daemon is implemented yet.
+    The service MUST use typed operations and system authorization. It MUST NOT
+    execute caller-provided shell commands or accept arbitrary executable paths.
+  -->
+  <interface name="org.paceos.System1">
+    <property name="ApiVersion" type="u" access="read"/>
+    <property name="ServiceReady" type="b" access="read"/>
+
+    <method name="GetPowerCapabilities">
+      <arg name="can_suspend" type="b" direction="out"/>
+      <arg name="can_hibernate" type="b" direction="out"/>
+      <arg name="can_reboot" type="b" direction="out"/>
+      <arg name="can_power_off" type="b" direction="out"/>
+      <arg name="reason" type="s" direction="out"/>
+    </method>
+
+    <method name="GetSessionInfo">
+      <arg name="user_name" type="s" direction="out"/>
+      <arg name="user_id" type="u" direction="out"/>
+      <arg name="session_id" type="s" direction="out"/>
+      <arg name="is_active" type="b" direction="out"/>
+      <arg name="is_locked" type="b" direction="out"/>
+    </method>
+
+    <!-- action is one of: suspend, hibernate, reboot, power-off.
+         interactive MUST be true for interactive desktop requests.
+         The daemon must still enforce PolicyKit/logind authorization. -->
+    <method name="RequestPowerAction">
+      <arg name="action" type="s" direction="in"/>
+      <arg name="interactive" type="b" direction="in"/>
+      <arg name="request_id" type="s" direction="out"/>
+    </method>
+
+    <!-- Read-only inventory. Each item is a dictionary with stable keys:
+         id, subsystem, device_class, vendor, model, driver, state, devnode.
+         Sensitive device attributes must be omitted. -->
+    <method name="GetDeviceInventory">
+      <arg name="devices" type="aa{sv}" direction="out"/>
+    </method>
+
+    <method name="GetDeviceDetails">
+      <arg name="device_id" type="s" direction="in"/>
+      <arg name="details" type="a{sv}" direction="out"/>
+    </method>
+
+    <signal name="DeviceInventoryChanged">
+      <arg name="generation" type="t"/>
+    </signal>
+    <signal name="PowerCapabilitiesChanged"/>
+    <signal name="OperationFinished">
+      <arg name="request_id" type="s"/>
+      <arg name="success" type="b"/>
+      <arg name="message" type="s"/>
+    </signal>
+  </interface>
+</node>
