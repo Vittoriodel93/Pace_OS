@@ -13,7 +13,9 @@
 - [x] Menu contestuale di Esplora File: nuova cartella, nuovo file, rinomina, elimina e aggiorna (filesystem dimostrativo persistente).
 - [x] Menu contestuale del desktop con Nuova cartella, Nuovo file, Apri, Rinomina, Elimina e Aggiorna sul filesystem dimostrativo.
 - [x] Desktop demo: selezione delle icone, scorciatoie F5/F2/Del/Ctrl+C/Ctrl+X/Ctrl+V/Ctrl+Shift+N, trascinamento e rilascio verso cartelle e Cestino (test runtime ancora da eseguire).
-- [x] Desktop virtuali nella demo web: creazione fino a 4 ambienti e isolamento delle finestre per desktop (test browser ancora da eseguire).
+- [x] Desktop virtuali demo: creazione fino a 4 ambienti, rinomina/eliminazione, trasferimento finestre, scorciatoie Alt+Tab/Alt+F4 e navigazione desktop (test browser ancora da eseguire).
+- [x] Persistenza demo v2 di desktop, finestre e layout in localStorage con migrazione delle impostazioni/filesystem v1 (test ricaricamento da eseguire).
+- [ ] Persistenza dei dati interni delle singole applicazioni e sincronizzazione tra dispositivi.
 - [x] Selezione multipla Ctrl/Shift, Seleziona tutto, Taglia/Copia/Incolla e Cestino recuperabile nel filesystem dimostrativo.
 - [ ] Operazioni sul filesystem Linux reale, permessi, proprietà, anteprime e cestino nativo.
 - [x] Pagine demo per schermo, audio, lingua, data/ora, archiviazione e ripristino browser (con limiti dichiarati).
