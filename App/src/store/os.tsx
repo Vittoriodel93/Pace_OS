@@ -87,6 +87,9 @@ interface OsState {
   locked: boolean;
   powerState: 'running' | 'sleeping' | 'restarting' | 'off';
   windows: Win[];
+  desktops: { id: number; name: string }[];
+  activeDesktopId: number;
+  nextDesktopId: number;
   activeId: number | null;
   startOpen: boolean;
   notifOpen: boolean;
@@ -103,6 +106,8 @@ type Action =
   | { type: 'UNLOCK' }
   | { type: 'LOCK' }
   | { type: 'OPEN'; app: AppId; payload?: Record<string, string> }
+  | { type: 'CREATE_DESKTOP' }
+  | { type: 'SWITCH_DESKTOP'; id: number }
   | { type: 'CLOSE'; id: number }
   | { type: 'FOCUS'; id: number }
   | { type: 'MIN'; id: number }
@@ -152,8 +157,18 @@ function reducer(s: OsState, a: Action): OsState {
       return { ...s, powerState: 'running', locked: true, windows: [], activeId: null, startOpen: false, notifOpen: false };
     case 'UNLOCK': return { ...s, locked: false };
     case 'LOCK': return { ...s, locked: true, startOpen: false, notifOpen: false };
+    case 'CREATE_DESKTOP': {
+      if (s.desktops.length >= 4) return s;
+      const id = s.nextDesktopId;
+      return { ...s, desktops: [...s.desktops, { id, name: 'Desktop ' + (s.desktops.length + 1) }], activeDesktopId: id, nextDesktopId: id + 1, activeId: null, startOpen: false, notifOpen: false };
+    }
+    case 'SWITCH_DESKTOP': {
+      if (!s.desktops.some((desktop) => desktop.id === a.id) || a.id === s.activeDesktopId) return s;
+      const nextActive = s.windows.filter((w) => w.desktopId === a.id && !w.min).sort((x, y) => y.z - x.z)[0];
+      return { ...s, activeDesktopId: a.id, activeId: nextActive?.id ?? null, startOpen: false, notifOpen: false };
+    }
     case 'OPEN': {
-      const existing = s.windows.find((w) => w.app === a.app && !a.payload);
+      const existing = s.windows.find((w) => w.desktopId === s.activeDesktopId && w.app === a.app && !a.payload);
       if (existing) {
         return { ...s, windows: s.windows.map((w) => w.id === existing.id ? { ...w, min: false, z: s.zTop + 1 } : w), activeId: existing.id, zTop: s.zTop + 1, startOpen: false };
       }
@@ -162,7 +177,7 @@ function reducer(s: OsState, a: Action): OsState {
       const w = Math.min(app.w, window.innerWidth - 40);
       const h = Math.min(app.h, window.innerHeight - 120);
       const win: Win = {
-        id, app: a.app, title: APP_TITLES[a.app],
+        id, desktopId: s.activeDesktopId, app: a.app, title: APP_TITLES[a.app],
         x: Math.max(20, (window.innerWidth - w) / 2 + (s.windows.length % 5) * 28 - 56),
         y: Math.max(16, (window.innerHeight - h) / 2 - 40 + (s.windows.length % 5) * 24),
         w, h, z: s.zTop + 1, min: false, max: false, snap: null, payload: a.payload,
@@ -330,6 +345,9 @@ const initial: OsState = {
   locked: true,
   powerState: 'running',
   windows: [],
+  desktops: [{ id: 1, name: 'Desktop 1' }],
+  activeDesktopId: 1,
+  nextDesktopId: 2,
   activeId: null,
   startOpen: false,
   notifOpen: false,
