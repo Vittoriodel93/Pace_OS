@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent, type DragEvent, type KeyboardEvent } from 'react';
+import { useEffect, useState, type MouseEvent, type DragEvent } from 'react';
 import { Monitor, Trash2, Folder, FileText } from 'lucide-react';
 import type { FsNode } from '@/types';
 import { findNode, useOs } from '@/store/os';
