@@ -46,6 +46,15 @@ export function PaceAI() {
 
   return (
     <div className="ai-root">
+      <header className="ai-header">
+        <span className="ai-header-mark"><Sparkles size={17} /></span>
+        <div className="ai-header-copy">
+          <strong>PaceAI</strong>
+          <span>Assistente di sistema · anteprima interattiva</span>
+        </div>
+        <span className="ai-status"><i /> Demo locale</span>
+      </header>
+      <div className="ai-disclaimer">Questa demo usa risposte e azioni simulate nel browser. Il modello AI, il Gateway nativo e i servizi reali di PaceOS non sono ancora collegati.</div>
       <aside className="ai-rail">
         <button className="ai-rail-btn active" title="Chat"><Sparkles size={18} /></button>
         <button className="ai-rail-btn" title="Chat" onClick={() => setMsgs([{ from: 'ai', text: t('aiGreeting') }])}><span className="ai-rail-new">+</span></button>
