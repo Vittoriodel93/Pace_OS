@@ -1,7 +1,16 @@
 #!/bin/bash
-# PaceOS — prepara e compila una ISO Live Debian 12.
-# Eseguire da una macchina Debian/Ubuntu con live-build e debootstrap.
+# PaceOS — ISO sperimentale legacy (non è la release Desktop/NAS PaceOS).
+# La ISO attuale include XFCE e la vecchia demo browser; non integra ancora Pace Shell,
+# filesystem nativo PaceOS, servizi NAS, App Center o installer validato.
+# La compilazione è bloccata per evitare ISO premature. Sbloccare solo per test manuali.
 set -euo pipefail
+
+if [[ "${PACEOS_BUILD_EXPERIMENTAL_ISO:-}" != "1" ]]; then
+  echo "Build ISO disabilitata: PaceOS non ha ancora superato i test della demo Desktop/NAS." >&2
+  echo "Questo script produce solo un'immagine sperimentale XFCE, non la release PaceOS." >&2
+  echo "Per test isolati autorizzati: PACEOS_BUILD_EXPERIMENTAL_ISO=1 sudo -E ./build.sh" >&2
+  exit 2
+fi
 
 ISO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$ISO_DIR/.." && pwd)"
