@@ -186,24 +186,36 @@ function reducer(s: OsState, a: Action): OsState {
       if (!name || parentPath.length < 1 || a.path.slice(0, 2).join('/') === trashPath.join('/')) return s;
       const target = findNode(a.path, s.fs);
       const trash = findNode(trashPath, s.fs);
-      if (!target || !trash || (trash.children ?? []).some((item) => item.name === target.name)) return s;
+      if (!target || !trash) return s;
+      const trashNames = new Set((trash.children ?? []).map((item) => item.name));
+      const dot = target.name.lastIndexOf('.');
+      const base = dot > 0 ? target.name.slice(0, dot) : target.name;
+      const extension = dot > 0 ? target.name.slice(dot) : '';
+      let trashName = target.name;
+      let suffix = 2;
+      while (trashNames.has(trashName)) {
+        trashName = base + ' (' + suffix + ')' + extension;
+        suffix += 1;
+      }
       let next = updateFolder(s.fs, parentPath, (children) => children.filter((item) => item.name !== name));
-      next = updateFolder(next, trashPath, (children) => [...children, { ...target, originalPath: parentPath }]);
+      next = updateFolder(next, trashPath, (children) => [...children, { ...target, name: trashName, originalName: target.name, originalPath: parentPath }]);
       return { ...s, fs: next };
     }
     case 'FS_RESTORE': {
-      const name = a.path[a.path.length - 1];
+      const trashName = a.path[a.path.length - 1];
       const trashPath = ['Questo PC', 'Cestino'];
-      if (!name || a.path.slice(0, 2).join('/') !== trashPath.join('/')) return s;
+      if (!trashName || a.path.slice(0, 2).join('/') !== trashPath.join('/')) return s;
       const target = findNode(a.path, s.fs);
       if (!target) return s;
+      const restoreName = target.originalName ?? target.name;
       const preferred = target.originalPath ?? ['Questo PC', 'Documenti'];
       const destination = findNode(preferred, s.fs) ?? findNode(['Questo PC', 'Documenti'], s.fs);
       const destinationPath = findNode(preferred, s.fs) ? preferred : ['Questo PC', 'Documenti'];
-      if (!destination || (destination.children ?? []).some((item) => item.name === name)) return s;
-      const restored = { ...target };
+      if (!destination || (destination.children ?? []).some((item) => item.name === restoreName)) return s;
+      const restored = { ...target, name: restoreName };
       delete restored.originalPath;
-      let next = updateFolder(s.fs, trashPath, (children) => children.filter((item) => item.name !== name));
+      delete restored.originalName;
+      let next = updateFolder(s.fs, trashPath, (children) => children.filter((item) => item.name !== trashName));
       next = updateFolder(next, destinationPath, (children) => [...children, restored]);
       return { ...s, fs: next };
     }
