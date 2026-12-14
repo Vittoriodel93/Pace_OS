@@ -119,17 +119,11 @@ Il materiale ricevuto da Kimi comprende una proposta HTML per il desktop, uno sc
 
 Per non interrompere la Prova Live, la demo browser attualmente pubblicata resta `website/demo/`. Il prototipo React resta in `App/`; le due implementazioni non vengono sovrascritte.
 
-## Preparare una ISO Live
+## ISO Live e installer
 
-Lo script mantenuto in `iso/build.sh` usa Debian 12 Bookworm e live-build. Include nella ISO la demo browser esistente in `website/demo/`. La compilazione non viene avviata automaticamente: eseguirla solo su una macchina Debian/Ubuntu dopo aver installato i prerequisiti.
+La ISO PaceOS finale **non è ancora pronta** e non deve essere generata in questa fase. `iso/build.sh` è uno script sperimentale legacy: prepara una Live Debian con XFCE e la vecchia demo browser, ma non include ancora Pace Shell completa, servizi NAS reali, App Center o installer validato.
 
-```bash
-sudo apt install live-build debootstrap
-cd iso
-sudo ./build.sh
-```
-
-Output previsto: `iso/out/paceos-amd64.iso`.
+Lo script è protetto da un blocco esplicito e non viene eseguito da GitHub Actions. Non sbloccarlo per uso quotidiano. La nuova procedura ISO verrà completata solo dopo i test end-to-end di Desktop, NAS, compatibilità, installazione, aggiornamento e ripristino.
 
 ## Pubblicazione Git
 
