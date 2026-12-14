@@ -99,10 +99,13 @@ function Screen() {
       if (e.key === 'Alt' || !e.altKey) setAltTabOpen(false);
     };
     const onBlur = () => setAltTabOpen(false);
+    const onToggleSwitcher = () => setAltTabOpen((open) => !open);
+    window.addEventListener('paceos:toggle-switcher', onToggleSwitcher);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', onBlur);
     return () => {
+      window.removeEventListener('paceos:toggle-switcher', onToggleSwitcher);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
