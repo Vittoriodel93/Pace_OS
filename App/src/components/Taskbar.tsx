@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Wifi, WifiOff, Bluetooth, Volume2, Bell, Search, BatteryFull, Gamepad2, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon } from 'lucide-react';
+import { Wifi, WifiOff, Bluetooth, Volume2, Bell, Search, BatteryFull, Gamepad2, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Monitor, Plus } from 'lucide-react';
 import type { AppId } from '@/types';
 import { useOs } from '@/store/os';
 
@@ -49,6 +49,7 @@ function Clock() {
 export function Taskbar() {
   const { s, d } = useOs();
   const st = s.settings;
+  const desktopWindows = s.windows.filter((win) => win.desktopId === s.activeDesktopId);
   const [online, setOnline] = useState(() => typeof navigator !== 'undefined' ? navigator.onLine : false);
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -70,9 +71,17 @@ export function Taskbar() {
           <Search size={14} /><span>Cerca</span>
         </button>
       </div>
+      <div className="tb-desktops" role="group" aria-label="Desktop virtuali">
+        {s.desktops.map((desktop, index) => (
+          <button key={desktop.id} className={`tb-desktop ${desktop.id === s.activeDesktopId ? 'active' : ''}`} onClick={() => d({ type: 'SWITCH_DESKTOP', id: desktop.id })} aria-label={desktop.name} aria-pressed={desktop.id === s.activeDesktopId} title={desktop.name}>
+            <Monitor size={14} /><span>{index + 1}</span>
+          </button>
+        ))}
+        <button className="tb-desktop-add" onClick={() => d({ type: 'CREATE_DESKTOP' })} disabled={s.desktops.length >= 4} aria-label="Crea un nuovo desktop" title={s.desktops.length >= 4 ? 'Massimo 4 desktop' : 'Nuovo desktop'}><Plus size={15} /></button>
+      </div>
       <div className="tb-center">
         {PINNED.map((app) => {
-          const open = s.windows.find((w) => w.app === app);
+          const open = desktopWindows.find((w) => w.app === app);
           return (
             <button
               key={app}
