@@ -5,7 +5,7 @@
 ## Visione e strategia
 PaceOS sarà una distribuzione Linux con base minimale e desktop proprietario Pace Shell scritto in Qt 6/QML. Non si riscriverà il kernel da zero. I servizi previsti sono PaceAI, PaceCloud, Game Mode e PaceConnect.
 
-Il piano tecnico raccomanda Arch come base finale per controllo e leggerezza. Il lavoro già avviato su AnduinOS 1.4 resta la base corrente fino a una decisione e migrazione pianificata: non viene sostituito automaticamente.
+La base Linux finale verrà selezionata tramite una valutazione documentata di supporto, sicurezza, driver, aggiornamenti, pacchetti, installazione e manutenzione. L'interfaccia PaceOS e i servizi devono restare portabili e indipendenti dalla distribuzione.
 
 ## Requisiti e tecnologie
 | Requisito | Tecnologia/approccio |
@@ -68,7 +68,7 @@ cmake --build build
 Eseguire prima in VM o sessione desktop esistente; non sostituire la shell di sistema durante lo sviluppo.
 
 ## Decisioni aperte
-KWin per la prima versione; Dolphin/KIO come file manager; C++ per shell e Rust/Python da valutare per daemon; AI ibrida locale/cloud; Arch raccomandato dal piano come target futuro. AnduinOS 1.4 resta la base corrente finché non si approva una migrazione.
+KWin per la prima versione; Dolphin/KIO come file manager; C++ per shell e Rust/Python da valutare per daemon; AI ibrida locale/cloud; Arch raccomandato dal piano come target futuro. La distribuzione Linux resta una decisione tecnica da validare prima della release.
 
 ## Stima e rischi
 Stima indicativa verso una beta usabile: 8–14 mesi per uno sviluppatore singolo nel tempo libero. Rischi: scope creep, compatibilità Windows non universale, manutenzione Qt/KDE e sostenibilità del ritmo. Procedere per milestone verticali funzionanti.
