@@ -14,10 +14,12 @@
 - [ ] Selezione multipla, cestino recuperabile e operazioni sul filesystem Linux reale.
 - [ ] Impostazioni reali, notifiche, rete/audio e alimentazione.
 - [ ] File manager integrato e scorciatoie tastiera.
-- [ ] Test su VM e hardware AnduinOS 1.4.
+- [ ] Test su VM e hardware sulla base Linux scelta per la release.
 
 ## 0.3 — Demo NAS
 - [ ] API backend autenticata e pannello web responsive.
+- [ ] Interoperabilità Fygo: SMB/NFS/WebDAV e import controllato dei progetti Docker/OCI.
+- [ ] Prototipo PaceWin con Wine/Bottles/Proton e matrice applicazioni testate.
 - [ ] Dashboard monitoraggio e inventario dischi in sola lettura.
 - [ ] Utenti/gruppi e condivisioni SMB/NFS/WebDAV.
 - [ ] Docker/OCI: installa, avvia, ferma, log e aggiornamenti.
