@@ -113,6 +113,9 @@ type Action =
   | { type: 'FS_CREATE'; parentPath: string[]; node: FsNode }
   | { type: 'FS_RENAME'; path: string[]; name: string }
   | { type: 'FS_DELETE'; path: string[] }
+  | { type: 'FS_TRASH'; path: string[] }
+  | { type: 'FS_RESTORE'; path: string[] }
+  | { type: 'FS_EMPTY_TRASH' }
   | { type: 'PUSH_NOTIF'; n: Omit<Notification, 'id' | 'time'> }
   | { type: 'CLEAR_NOTIFS' };
 
@@ -173,6 +176,38 @@ function reducer(s: OsState, a: Action): OsState {
       const parentPath = a.path.slice(0, -1);
       if (!name || parentPath.length === 0) return s;
       return { ...s, fs: updateFolder(s.fs, parentPath, (children) => children.filter((item) => item.name !== name)) };
+    }
+    case 'FS_TRASH': {
+      const name = a.path[a.path.length - 1];
+      const parentPath = a.path.slice(0, -1);
+      const trashPath = ['Questo PC', 'Cestino'];
+      if (!name || parentPath.length < 1 || a.path.slice(0, 2).join('/') === trashPath.join('/')) return s;
+      const target = findNode(a.path, s.fs);
+      const trash = findNode(trashPath, s.fs);
+      if (!target || !trash || (trash.children ?? []).some((item) => item.name === target.name)) return s;
+      let next = updateFolder(s.fs, parentPath, (children) => children.filter((item) => item.name !== name));
+      next = updateFolder(next, trashPath, (children) => [...children, { ...target, originalPath: parentPath }]);
+      return { ...s, fs: next };
+    }
+    case 'FS_RESTORE': {
+      const name = a.path[a.path.length - 1];
+      const trashPath = ['Questo PC', 'Cestino'];
+      if (!name || a.path.slice(0, 2).join('/') !== trashPath.join('/')) return s;
+      const target = findNode(a.path, s.fs);
+      if (!target) return s;
+      const preferred = target.originalPath ?? ['Questo PC', 'Documenti'];
+      const destination = findNode(preferred, s.fs) ?? findNode(['Questo PC', 'Documenti'], s.fs);
+      const destinationPath = findNode(preferred, s.fs) ? preferred : ['Questo PC', 'Documenti'];
+      if (!destination || (destination.children ?? []).some((item) => item.name === name)) return s;
+      const { originalPath: _originalPath, ...restored } = target;
+      let next = updateFolder(s.fs, trashPath, (children) => children.filter((item) => item.name !== name));
+      next = updateFolder(next, destinationPath, (children) => [...children, restored]);
+      return { ...s, fs: next };
+    }
+    case 'FS_EMPTY_TRASH': {
+      const trashPath = ['Questo PC', 'Cestino'];
+      if (!findNode(trashPath, s.fs)) return s;
+      return { ...s, fs: updateFolder(s.fs, trashPath, () => []) };
     }
     case 'PUSH_NOTIF': {
       const n: Notification = { ...a.n, id: notifSeq++, time: now() };
