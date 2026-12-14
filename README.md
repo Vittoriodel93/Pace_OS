@@ -81,7 +81,7 @@ Pace Shell usa Qt 6/QML. La sessione desktop completa richiederà un compositor 
 | `docs/` | Architettura, compatibilità, specifiche e roadmap |
 | `scripts/` | Utility di sviluppo e pubblicazione |
 
-## Stato 0.1.0
+## Stato prototipo 0.1.2
 
 - [x] Repository e struttura iniziale.
 - [x] Piano tecnico e scaffold Qt/QML.
