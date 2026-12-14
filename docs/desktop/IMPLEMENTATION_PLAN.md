@@ -13,6 +13,10 @@ Per evitare di riscrivere un compositor da zero, la prima architettura nativa da
 
 La shell QML attuale è uno scaffold in finestra e non gestisce ancora le finestre native di altre applicazioni. Non deve essere dichiarata sessione desktop completa.
 
+## Requisiti Windows 10
+
+La matrice completa di funzioni, servizi Linux, stato e test di accettazione è in [WINDOWS10_FEATURE_MATRIX.md](WINDOWS10_FEATURE_MATRIX.md). La matrice è una specifica: non implica che le funzioni siano già operative.
+
 ## Componenti desktop
 
 ### Desktop e taskbar
