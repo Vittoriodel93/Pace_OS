@@ -634,3 +634,12 @@
   cursor: pointer;
 }
 .st-action:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+
+.gm-note {
+  max-width: 230px;
+  margin: 6px 0 0;
+  color: rgba(242,243,247,.72);
+  font-size: 10px;
+  line-height: 1.4;
+}
