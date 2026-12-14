@@ -1,33 +1,36 @@
-# PaceAI — integrazione nel sistema PaceOS
+# PaceAI — assistente nativo di PaceOS
 
-## Stato verificato del prototipo
+## Separazione dei progetti
 
-PaceAI è già presente nell'app React Kimi in `App/src/apps/PaceAI.tsx` ed è collegata al desktop dimostrativo tramite `App/src/App.tsx`. La versione corrente:
-- mostra una chat e suggerimenti rapidi;
-- riconosce alcune richieste tramite regole testuali e apre app del prototipo;
-- modifica alcune preferenze dimostrative;
-- restituisce risposte predefinite per rete, data, ora e aiuto.
+**PaceOS e Pace AI sono due progetti distinti.** Il repository/prodotto Pace AI, che è ancora in sviluppo, mantiene il proprio percorso, la propria interfaccia e le proprie funzionalità. PaceOS non deve incorporare, sostituire o dipendere dall'app Pace AI esistente.
 
-Questa implementazione è un assistente dimostrativo basato su regole: nel file attuale non è presente una chiamata a un modello AI, un provider remoto, un runtime LLM locale o un backend PaceAI. Non va descritta come AI autonoma già collegata al sistema operativo. Il lavoro esistente va conservato come interfaccia e comportamento iniziale, senza sostituirlo.
+PaceOS avrà un **proprio assistente integrato**, chiamato PaceAI. È una componente nativa del sistema operativo e va progettata appositamente per PaceOS. Il nome comune non significa che i due prodotti siano lo stesso progetto.
+
+L'immagine concept di PaceOS è il riferimento visivo per l'assistente integrato:
+- pannello laterale dedicato, apribile dal desktop;
+- intestazione PaceAI con indicatore di disponibilità;
+- area conversazione e messaggio di benvenuto;
+- suggerimenti rapidi per cercare file/app, gestire NAS, controllare aggiornamenti e risolvere problemi;
+- campo di testo con invio e accesso contestuale a Desktop, NAS, App e Sistema;
+- integrazione progressiva con le funzioni reali di PaceOS.
+
+L'immagine è un riferimento progettuale, non la prova che queste funzioni siano già operative.
 
 ## Obiettivo di prodotto
 
-PaceAI deve essere un servizio condiviso della piattaforma, utilizzabile:
-- dalla shell desktop e dalle applicazioni;
-- dal pannello Web/NAS con le autorizzazioni dell'account autenticato;
-- in modalità locale quando è installato e disponibile un modello compatibile;
-- tramite provider remoto solo se l'utente lo configura e lo autorizza.
+PaceAI deve essere un assistente di sistema utilizzabile dalla shell desktop e, con permessi appropriati, dal pannello Web/NAS. Deve comprendere il contesto PaceOS, aiutare a trovare e aprire applicazioni e file, spiegare lo stato del sistema e guidare l'utente nelle operazioni.
 
-Desktop e Web non devono mantenere agenti separati: devono usare lo stesso servizio, la stessa identità, le stesse policy e lo stesso registro delle azioni.
+L'assistente non deve essere un semplice chatbot decorativo: le azioni devono essere collegate ai servizi reali di PaceOS e mostrare esiti verificabili.
 
 ## Architettura proposta
 
-1. **Interfacce** — la chat React esistente e i futuri componenti Qt/QML inviano conversazioni a un adapter client comune.
-2. **PaceAI Gateway** — servizio non privilegiato che gestisce sessioni, conversazioni, selezione provider, limiti, streaming e telemetria minima.
-3. **Provider** — interfaccia intercambiabile per modello locale e provider remoto. Il provider locale deve poter funzionare senza rete; il remoto è opzionale e disattivabile.
-4. **Tool broker** — espone solo strumenti tipizzati e registrati (ad esempio ricerca file autorizzata, apertura app, stato servizi, stato backup). Non accetta comandi shell o codice arbitrario generato dal modello.
-5. **Servizi di sistema** — le operazioni privilegiate vengono eseguite dai servizi PaceOS esistenti, con PolicyKit/DBus o API NAS protette; PaceAI non riceve privilegi root.
-6. **Memoria e dati** — cronologia e memoria devono avere controlli separati, visibilità, cancellazione e possibilità di disattivazione. I segreti non devono entrare nei prompt o nei log.
+1. **Interfaccia nativa** — componente dedicato della Pace Shell Qt/QML, con pannello laterale e suggerimenti contestuali ispirati al concept.
+2. **PaceAI Gateway di PaceOS** — servizio non privilegiato che gestisce conversazioni, sessioni, selezione provider, limiti e streaming.
+3. **Provider** — provider locale/offline come prima opzione da sviluppare; provider remoto opzionale, configurabile dall'utente.
+4. **Tool broker** — strumenti tipizzati per ricerca file autorizzata, apertura app, stato servizi, aggiornamenti, backup e gestione NAS. Non accetta shell o codice arbitrario generato dal modello.
+5. **Servizi PaceOS** — operazioni privilegiate eseguite dai servizi competenti tramite PolicyKit/D-Bus/API protette. PaceAI non riceve privilegi root.
+6. **Identità e permessi** — l'assistente agisce con i permessi dell'utente corrente; il pannello remoto rispetta RBAC e ACL.
+7. **Memoria e dati** — cronologia e memoria con controlli separati, visibilità, cancellazione e possibilità di disattivazione. I segreti non entrano nei prompt o nei log.
 
 ## Contratto API iniziale
 
@@ -39,25 +42,25 @@ Il contratto è una proposta da implementare, non un endpoint già disponibile.
 - `GET /api/v1/ai/providers` — elenca provider configurati e stato di disponibilità senza esporre chiavi.
 - `POST /api/v1/ai/actions/{actionId}/approve` — approva una specifica azione che richiede conferma.
 
-Ogni risposta deve distinguere testo informativo, proposta di azione, richiesta di conferma, esito effettivo del servizio ed errore. Non dichiarare un'operazione riuscita prima della conferma del servizio responsabile.
+Ogni risposta distingue testo informativo, proposta di azione, richiesta di conferma, esito effettivo del servizio ed errore. Non dichiarare un'operazione riuscita prima della conferma del servizio responsabile.
 
-## Sicurezza e autorizzazioni
+## Sicurezza
 
-- L'identità è quella dell'utente PaceOS autenticato; nessun account AI separato che aggiri i permessi.
+- Nessun account AI separato che aggiri i permessi di PaceOS.
 - Il broker controlla autorizzazioni su ogni singolo strumento e risorsa.
-- Operazioni distruttive o sensibili (formattazione, cancellazione massiva, modifica utenti, apertura accesso remoto, installazione software, riavvio) richiedono conferma esplicita e riepilogo delle conseguenze.
-- Per il NAS, l'assistente rispetta RBAC e ACL: non può leggere file o metriche che l'utente non può consultare.
-- Nessun endpoint per eseguire shell, SQL libero, script, comandi Docker arbitrari o percorsi non validati.
-- Rate limit, audit delle azioni, protezione CSRF/sessione Web e gestione sicura dei segreti.
+- Operazioni distruttive o sensibili richiedono conferma esplicita e riepilogo delle conseguenze.
+- Nessun endpoint per shell, SQL libero, script, comandi Docker arbitrari o percorsi non validati.
+- Rate limit, audit delle azioni, protezione delle sessioni Web e gestione sicura dei segreti.
 - Le azioni non disponibili offline devono essere dichiarate; la chat locale non deve fingere di avere accesso a Internet.
 
 ## Fasi di implementazione
 
-- [x] Conservare l'interfaccia PaceAI esistente nel prototipo Kimi.
-- [x] Documentare con precisione il comportamento attuale basato su regole.
-- [ ] Definire e versionare gli schemi request/response del Gateway.
-- [ ] Implementare Gateway e autenticazione condivisa Desktop/Web.
-- [ ] Implementare provider locale con controllo esplicito di modello, risorse e stato offline.
+- [x] Definire PaceAI di PaceOS come componente distinto dal prodotto Pace AI.
+- [x] Definire il concept dell'interfaccia assistente laterale.
+- [ ] Realizzare pannello PaceAI nella Pace Shell Qt/QML.
+- [ ] Definire e versionare gli schemi request/response del Gateway PaceOS.
+- [ ] Implementare Gateway e autenticazione/permessi.
+- [ ] Implementare provider locale con stato offline e gestione risorse.
 - [ ] Aggiungere provider remoto opzionale con chiavi custodite solo lato servizio.
 - [ ] Implementare Tool broker con allowlist, permessi, conferme e audit.
 - [ ] Collegare in sola lettura stato sistema, file autorizzati e stato NAS.
@@ -66,4 +69,4 @@ Ogni risposta deve distinguere testo informativo, proposta di azione, richiesta 
 
 ## Criterio di completamento
 
-PaceAI sarà integrata nel sistema solo quando la stessa conversazione e identità funzioneranno nel desktop nativo e nel pannello Web, i provider saranno realmente collegati, gli strumenti rispetteranno i permessi e ogni azione riporterà l'esito reale del servizio. La sola presenza della finestra chat non soddisfa questo criterio.
+PaceAI di PaceOS sarà integrata solo quando il pannello nativo userà provider realmente collegati, gli strumenti rispetteranno i permessi e ogni azione riporterà l'esito reale del servizio. La sola presenza della finestra chat non soddisfa questo criterio.
