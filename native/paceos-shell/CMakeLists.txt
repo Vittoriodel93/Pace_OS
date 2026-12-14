@@ -13,6 +13,7 @@ qt_add_qml_module(paceshell
         qml/Main.qml
         qml/panels/Taskbar.qml
         qml/panels/StartMenu.qml
+        qml/panels/PaceAIPanel.qml
         qml/windows/WindowFrame.qml
         qml/apps/Placeholder.qml
 )
