@@ -83,8 +83,8 @@ export function StartMenu() {
       </div>
       <footer className="start-footer">
         <div className="start-user">
-          <span className="start-avatar">V</span>
-          <span>Vittorio</span>
+          <span className="start-avatar">P</span>
+          <span>PaceOS</span>
         </div>
         <div className="start-power">
           <button onClick={() => setPowerMenuOpen((open) => !open)} title="Alimentazione" aria-label="Alimentazione"><Power size={16} /></button>
