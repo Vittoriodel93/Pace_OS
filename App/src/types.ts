@@ -44,4 +44,5 @@ export interface FsNode {
   tint?: string; // gradient tint for image placeholders
   size?: string;
   modified?: string;
+  originalPath?: string[];
 }
