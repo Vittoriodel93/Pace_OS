@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Wifi, WifiOff, Bluetooth, Volume2, Bell, Search, BatteryFull, Gamepad2, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Monitor, Plus } from 'lucide-react';
+import { Wifi, WifiOff, Bluetooth, Volume2, Bell, Search, BatteryFull, Gamepad2, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Monitor, Plus, AppWindow } from 'lucide-react';
 import type { AppId } from '@/types';
 import { useOs } from '@/store/os';
 
@@ -70,6 +70,9 @@ export function Taskbar() {
         </button>
         <button className="tb-search" onClick={() => d({ type: 'TOGGLE_START' })} aria-label="Cerca">
           <Search size={14} /><span>Cerca</span>
+        </button>
+        <button className="tb-window-switcher" onClick={() => window.dispatchEvent(new Event('paceos:toggle-switcher'))} aria-label="Visualizza finestre" title="Visualizza finestre aperte">
+          <AppWindow size={17} />
         </button>
       </div>
       <div className="tb-desktops" role="group" aria-label="Desktop virtuali">
