@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useReducer } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useReducer } from 'react';
 import type { AppId, Notification, OsSettings, Win, FsNode } from '@/types';
 import { dict } from '@/i18n';
 
@@ -59,14 +59,28 @@ export const FS: FsNode = {
   ],
 };
 
-export function findNode(path: string[]): FsNode | null {
+export function findNode(path: string[], root: FsNode = FS): FsNode | null {
   if (path.length === 0) return null;
-  let node: FsNode | undefined = FS;
+  let node: FsNode | undefined = root;
   for (const seg of path.slice(1)) {
     node = node.children?.find((c) => c.name === seg);
     if (!node) return null;
   }
   return node ?? null;
+}
+
+function updateFolder(root: FsNode, path: string[], update: (children: FsNode[]) => FsNode[]): FsNode {
+  const walk = (node: FsNode, segments: string[]): FsNode => {
+    if (segments.length === 0) return { ...node, children: update(node.children ?? []) };
+    const [head, ...tail] = segments;
+    return {
+      ...node,
+      children: (node.children ?? []).map((child) =>
+        child.name === head ? walk(child, tail) : child
+      ),
+    };
+  };
+  return walk(root, path.slice(1));
 }
 
 interface OsState {
@@ -77,6 +91,7 @@ interface OsState {
   notifOpen: boolean;
   notifs: Notification[];
   settings: OsSettings;
+  fs: FsNode;
   zTop: number;
 }
 
@@ -95,6 +110,9 @@ type Action =
   | { type: 'TOGGLE_NOTIF' }
   | { type: 'CLOSE_PANELS' }
   | { type: 'SET'; patch: Partial<OsSettings> }
+  | { type: 'FS_CREATE'; parentPath: string[]; node: FsNode }
+  | { type: 'FS_RENAME'; path: string[]; name: string }
+  | { type: 'FS_DELETE'; path: string[] }
   | { type: 'PUSH_NOTIF'; n: Omit<Notification, 'id' | 'time'> }
   | { type: 'CLEAR_NOTIFS' };
 
@@ -132,6 +150,30 @@ function reducer(s: OsState, a: Action): OsState {
     case 'TOGGLE_NOTIF': return { ...s, notifOpen: !s.notifOpen, startOpen: false };
     case 'CLOSE_PANELS': return { ...s, startOpen: false, notifOpen: false };
     case 'SET': return { ...s, settings: { ...s.settings, ...a.patch } };
+    case 'FS_CREATE': {
+      const parent = findNode(a.parentPath, s.fs);
+      if (!parent || parent.type === 'trash' || (parent.children ?? []).some((item) => item.name === a.node.name)) return s;
+      return { ...s, fs: updateFolder(s.fs, a.parentPath, (children) => [...children, a.node]) };
+    }
+    case 'FS_RENAME': {
+      const oldName = a.path[a.path.length - 1];
+      const parentPath = a.path.slice(0, -1);
+      const parent = findNode(parentPath, s.fs);
+      const newName = a.name.trim();
+      if (!oldName || !parent || !newName || (parent.children ?? []).some((item) => item.name === newName)) return s;
+      return {
+        ...s,
+        fs: updateFolder(s.fs, parentPath, (children) => children.map((item) =>
+          item.name === oldName ? { ...item, name: newName } : item
+        )),
+      };
+    }
+    case 'FS_DELETE': {
+      const name = a.path[a.path.length - 1];
+      const parentPath = a.path.slice(0, -1);
+      if (!name || parentPath.length === 0) return s;
+      return { ...s, fs: updateFolder(s.fs, parentPath, (children) => children.filter((item) => item.name !== name)) };
+    }
     case 'PUSH_NOTIF': {
       const n: Notification = { ...a.n, id: notifSeq++, time: now() };
       return { ...s, notifs: [n, ...s.notifs].slice(0, 30) };
@@ -152,6 +194,7 @@ const initial: OsState = {
     app: 'PaceAI', title: 'Benvenuto in PaceOS', body: 'Il prototipo del desktop è pronto. Esplora le app!', time: now(), icon: 'sparkles',
   }],
   settings: { mode: 'dark', accent: '#2b6ef2', transparency: 0.78, gameMode: false, wifi: true, bluetooth: false, volume: 60, brightness: 80, lang: 'it' },
+  fs: FS,
   zTop: 10,
 };
 
@@ -161,8 +204,33 @@ const OsCtx = createContext<{
   notify: (app: string, title: string, body: string, icon?: string) => void;
 }>(null as never);
 
+function createInitialState(): OsState {
+  const base: OsState = { ...initial, fs: JSON.parse(JSON.stringify(FS)) as FsNode };
+  if (typeof window === 'undefined') return base;
+  try {
+    const raw = window.localStorage.getItem('paceos-desktop-v1');
+    if (!raw) return base;
+    const saved = JSON.parse(raw) as { settings?: Partial<OsSettings>; fs?: FsNode };
+    const validFs = saved.fs && saved.fs.name === FS.name && Array.isArray(saved.fs.children);
+    return {
+      ...base,
+      settings: { ...base.settings, ...(saved.settings ?? {}) },
+      fs: validFs ? saved.fs as FsNode : base.fs,
+    };
+  } catch {
+    return base;
+  }
+}
+
 export function OsProvider({ children }: { children: React.ReactNode }) {
-  const [s, d] = useReducer(reducer, initial);
+  const [s, d] = useReducer(reducer, undefined, createInitialState);
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('paceos-desktop-v1', JSON.stringify({ settings: s.settings, fs: s.fs }));
+    } catch {
+      // Storage may be disabled or full; the desktop remains usable for this session.
+    }
+  }, [s.settings, s.fs]);
   const t = (k: keyof typeof dict['it']) => dict[s.settings.lang][k] ?? dict.it[k];
   const notify = (app: string, title: string, body: string, icon = 'bell') =>
     d({ type: 'PUSH_NOTIF', n: { app, title, body, icon } });
