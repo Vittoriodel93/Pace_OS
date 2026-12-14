@@ -8,7 +8,7 @@ function useDrag(win: Win, onDrag: (x: number, y: number) => void, onSnapHint: (
   const [dragging, setDragging] = useState(false);
 
   const onPointerDown = (e: React.PointerEvent) => {
-    if (win.max) return;
+    if (e.button !== 0 || win.max) return;
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     start.current = { px: e.clientX, py: e.clientY, x: win.x, y: win.y };
     setDragging(true);
