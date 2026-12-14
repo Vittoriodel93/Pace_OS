@@ -1,7 +1,7 @@
 # Architettura PaceOS
 
 ## Principi
-- Linux come base; AnduinOS 1.4 resta la base di lavoro corrente.
+- Linux come base; la distribuzione finale verrà selezionata dopo verifica di supporto, sicurezza, driver e manutenzione.
 - Desktop e NAS sono due edizioni della stessa piattaforma.
 - Servizi separati dalla UI: la UI non deve eseguire operazioni privilegiate direttamente.
 - API locali documentate, autenticazione, autorizzazioni e log delle operazioni.
