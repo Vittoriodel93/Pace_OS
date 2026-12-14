@@ -238,7 +238,7 @@ function reducer(s: OsState, a: Action): OsState {
         const sourceParentPath = sourcePath.slice(0, -1);
         if (!sourceName || sourceParentPath.length === 0) continue;
         if (a.mode === 'move' && a.destination.length >= sourcePath.length && sourcePath.every((part, index) => a.destination[index] === part)) continue;
-        if (sourceParentPath.join('/') === a.destination.join('/')) continue;
+        if (a.mode === 'move' && sourceParentPath.join('/') === a.destination.join('/')) continue;
         const source = findNode(sourcePath, next);
         if (!source) continue;
         const parent = findNode(sourceParentPath, next);
