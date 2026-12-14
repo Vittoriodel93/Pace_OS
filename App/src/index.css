@@ -110,6 +110,18 @@
 }
 .desk-icon:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.12); }
 .desk-icon:active { background: var(--accent-soft); }
+.desk-icon.selected {
+  background: rgba(43,110,242,.24);
+  border-color: rgba(126,174,255,.52);
+  box-shadow: inset 0 0 0 1px rgba(43,110,242,.22);
+}
+.desk-icon:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.desk-icon.dragging { opacity: .48; }
+.desk-icon[draggable="true"] { cursor: grab; }
+.desk-icon[draggable="true"]:active { cursor: grabbing; }
 
 /* ====== Windows ====== */
 .os-window {
