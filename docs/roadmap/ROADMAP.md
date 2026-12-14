@@ -60,6 +60,7 @@
 
 ## 0.5 — Demo candidata
 - [ ] Test desktop e NAS end-to-end.
+- [x] Desktop virtuali nella demo web: creazione fino a 4 ambienti e isolamento delle finestre per desktop (test browser ancora da eseguire).
 - [ ] Test installazione/aggiornamento/ripristino.
 - [ ] Test hardware, rete, audio, grafica e sleep.
 - [ ] Documentazione utente e recovery.
