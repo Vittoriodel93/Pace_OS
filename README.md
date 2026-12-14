@@ -111,3 +111,28 @@ Eseguire prima in una sessione grafica esistente o VM. Non impostare il prototip
 Non usare la demo NAS con dati importanti. Prima di abilitare gestione dischi o RAID servono controlli di dispositivo, conferme distruttive, backup e test di ripristino. Non committare password, token o chiavi private. Verificare le licenze di ogni componente e pacchetto.
 
 Consulta [specifica Desktop e NAS](docs/product/DESKTOP_NAS_SPEC.md), [compatibilità Fygo](docs/compatibility/FYGO_COMPATIBILITY.md), [architettura](docs/architecture/ARCHITECTURE.md) e [roadmap](docs/roadmap/ROADMAP.md).
+
+
+## Materiale Kimi integrato e stato
+
+Il materiale ricevuto da Kimi comprende una proposta HTML per il desktop, uno script di build ISO, uno script di pubblicazione e una documentazione iniziale. La proposta HTML fa riferimento a `css/style.css`, `js/core.js` e `js/apps.js`: questi tre file non sono ancora stati consegnati, quindi non viene presentata come demo completa.
+
+Per non interrompere la Prova Live, la demo browser attualmente pubblicata resta `website/demo/`. Il prototipo React resta in `App/`; le due implementazioni non vengono sovrascritte.
+
+## Preparare una ISO Live
+
+Lo script mantenuto in `iso/build.sh` usa Debian 12 Bookworm e live-build. Include nella ISO la demo browser esistente in `website/demo/`. La compilazione non viene avviata automaticamente: eseguirla solo su una macchina Debian/Ubuntu dopo aver installato i prerequisiti.
+
+```bash
+sudo apt install live-build debootstrap
+cd iso
+sudo ./build.sh
+```
+
+Output previsto: `iso/out/paceos-amd64.iso`.
+
+## Pubblicazione Git
+
+Lo script `scripts/publish.sh` non reinizializza il repository, non cambia il remote e non contiene token. Verifica di essere nella copia locale di Pace_OS, crea un commit delle modifiche già preparate e invia il ramo main al remote origin.
+
+Prima di distribuire una ISO, provarla in una macchina virtuale e verificare rete, account, servizi e procedura di installazione.
