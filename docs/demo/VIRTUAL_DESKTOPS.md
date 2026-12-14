@@ -12,6 +12,7 @@
 - I desktop sono ambienti virtuali all'interno della stessa pagina web, non sessioni Linux separate.
 - File e icone del desktop restano condivisi tra i desktop perché usano lo stesso file system simulato della demo.
 - La lista dei desktop e le finestre non viene ancora salvata in localStorage: un ricaricamento della pagina riparte da un solo desktop.
+- Le finestre inattive/minimizzate restano montate ma nascoste, così lo stato locale delle app non viene perso durante i cambi desktop.
 - Non è ancora disponibile la rinomina o l'eliminazione dei desktop.
 - Il limite corrente è quattro desktop.
 
