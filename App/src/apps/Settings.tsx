@@ -1,18 +1,27 @@
 import { useEffect, useState } from 'react';
-import { Monitor, Bluetooth, Wifi, Palette, AppWindow, User, ShieldCheck, RefreshCw, Sun, Moon, Gamepad2, Globe } from 'lucide-react';
+import { Monitor, Bluetooth, Wifi, Palette, AppWindow, User, ShieldCheck, RefreshCw, Sun, Moon, Gamepad2, Globe, Volume2, Bell, Clock, Languages, HardDrive, Battery, Keyboard, RotateCcw, Database } from 'lucide-react';
 import { useOs } from '@/store/os';
 
 const ACCENTS = ['#2b6ef2', '#7c5cff', '#0e8a72', '#4caf50', '#e8a33d', '#e05d44', '#68707c'];
 
 const PAGES = [
   { id: 'system', icon: <Monitor size={16} />, label: 'Sistema' },
-  { id: 'bluetooth', icon: <Bluetooth size={16} />, label: 'Bluetooth' },
+  { id: 'display', icon: <Sun size={16} />, label: 'Schermo' },
+  { id: 'sound', icon: <Volume2 size={16} />, label: 'Audio' },
+  { id: 'notifications', icon: <Bell size={16} />, label: 'Notifiche' },
   { id: 'network', icon: <Wifi size={16} />, label: 'Rete e Internet' },
+  { id: 'bluetooth', icon: <Bluetooth size={16} />, label: 'Bluetooth e dispositivi' },
   { id: 'personalization', icon: <Palette size={16} />, label: 'Personalizzazione' },
   { id: 'apps', icon: <AppWindow size={16} />, label: 'App' },
   { id: 'accounts', icon: <User size={16} />, label: 'Account' },
+  { id: 'time', icon: <Clock size={16} />, label: 'Data e ora' },
+  { id: 'language', icon: <Languages size={16} />, label: 'Lingua' },
+  { id: 'accessibility', icon: <Keyboard size={16} />, label: 'Accessibilità' },
   { id: 'privacy', icon: <ShieldCheck size={16} />, label: 'Privacy e sicurezza' },
+  { id: 'storage', icon: <HardDrive size={16} />, label: 'Archiviazione' },
+  { id: 'power', icon: <Battery size={16} />, label: 'Alimentazione' },
   { id: 'updates', icon: <RefreshCw size={16} />, label: 'Aggiornamenti' },
+  { id: 'recovery', icon: <RotateCcw size={16} />, label: 'Ripristino' },
 ] as const;
 
 type PageId = (typeof PAGES)[number]['id'];
@@ -118,6 +127,79 @@ export function Settings() {
             </div>
           </>
         )}
+        {page === 'display' && (
+          <>
+            <h2 className="st-h">Schermo</h2>
+            <div className="st-card">
+              <div className="st-row"><span>Luminosità della demo</span><strong>{st.brightness}%</strong></div>
+              <input type="range" min={20} max={100} value={st.brightness} onChange={(e) => d({ type: 'SET', patch: { brightness: Number(e.target.value) } })} aria-label="Luminosità della demo" />
+              <p className="st-desc">Regola l'overlay grafico della demo. La luminosità fisica del monitor richiede il servizio nativo PaceOS.</p>
+            </div>
+          </>
+        )}
+        {page === 'sound' && (
+          <>
+            <h2 className="st-h">Audio</h2>
+            <div className="st-card">
+              <div className="st-row"><span>Livello audio della demo</span><strong>{st.volume}%</strong></div>
+              <input type="range" min={0} max={100} value={st.volume} onChange={(e) => d({ type: 'SET', patch: { volume: Number(e.target.value) } })} aria-label="Livello audio della demo" />
+              <p className="st-desc">Il valore viene salvato come preferenza del prototipo. Il volume del sistema, i dispositivi di uscita e i microfoni richiedono PipeWire e il servizio nativo.</p>
+            </div>
+          </>
+        )}
+        {page === 'language' && (
+          <>
+            <h2 className="st-h">Lingua</h2>
+            <div className="st-card">
+              <div className="st-row"><span>Lingua dell'interfaccia demo</span><div className="st-langs">
+                <button className={st.lang === 'it' ? 'active' : ''} onClick={() => d({ type: 'SET', patch: { lang: 'it' } })}>Italiano</button>
+                <button className={st.lang === 'en' ? 'active' : ''} onClick={() => d({ type: 'SET', patch: { lang: 'en' } })}>English</button>
+              </div></div>
+              <p className="st-desc">Le impostazioni regionali e la lingua delle applicazioni native saranno gestite dal sistema Linux.</p>
+            </div>
+          </>
+        )}
+        {page === 'time' && (
+          <>
+            <h2 className="st-h">Data e ora</h2>
+            <div className="st-card">
+              <div className="st-row"><span>Data e ora del dispositivo</span><strong>{new Date().toLocaleString('it-IT')}</strong></div>
+              <div className="st-row"><span>Fuso orario del browser</span><span className="st-dim">{Intl.DateTimeFormat().resolvedOptions().timeZone}</span></div>
+              <p className="st-desc">La demo legge data e fuso orario esposti dal browser. Sincronizzazione NTP e modifica dell'orologio richiedono il servizio nativo.</p>
+            </div>
+          </>
+        )}
+        {page === 'storage' && (
+          <>
+            <h2 className="st-h">Archiviazione</h2>
+            <div className="st-card">
+              <div className="st-row"><span><Database size={16} /> Dati locali della demo</span><span className="st-pill">Browser</span></div>
+              <p className="st-desc">Le impostazioni e i file virtuali sono conservati nello spazio locale del browser. Dischi, SMART, volumi, RAID e filesystem reali non sono ancora collegati.</p>
+            </div>
+          </>
+        )}
+        {page === 'power' && (
+          <>
+            <h2 className="st-h">Alimentazione</h2>
+            <div className="st-card">
+              <p className="st-desc">Nella demo web i comandi Sospendi, Riavvia e Arresta mostrano soltanto una notifica: un browser non può controllare l'alimentazione del computer. La versione desktop userà logind/DBus con conferme e controlli sulle attività NAS.</p>
+            </div>
+          </>
+        )}
+        {page === 'recovery' && (
+          <>
+            <h2 className="st-h">Ripristino</h2>
+            <div className="st-card">
+              <p className="st-desc">Ripristina i dati locali del prototipo nel browser. Questa operazione elimina file virtuali, preferenze e app fissate salvate nella demo; non modifica file del computer.</p>
+              <button className="st-action" onClick={() => {
+                if (window.confirm('Ripristinare la demo? I file virtuali e le preferenze salvate nel browser saranno eliminati.')) {
+                  Object.keys(window.localStorage).filter((key) => key.startsWith('paceos-')).forEach((key) => window.localStorage.removeItem(key));
+                  window.location.reload();
+                }
+              }}>Ripristina la demo</button>
+            </div>
+          </>
+        )}
         {page === 'bluetooth' && (
           <>
             <h2 className="st-h">Bluetooth</h2>
@@ -142,7 +224,7 @@ export function Settings() {
             </div>
           </>
         )}
-        {(page === 'apps' || page === 'accounts' || page === 'privacy' || page === 'updates') && (
+        {(page === 'notifications' || page === 'apps' || page === 'accounts' || page === 'accessibility' || page === 'privacy' || page === 'updates') && (
           <>
             <h2 className="st-h">{PAGES.find((p) => p.id === page)?.label}</h2>
             <div className="st-card st-placeholder">
