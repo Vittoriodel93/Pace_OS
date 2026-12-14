@@ -93,7 +93,7 @@ export function Taskbar() {
       <div className="tb-tray">
         <span className="tray-ico" title={online ? "Browser online (rete di sistema non ancora integrata)" : "Browser offline"}>{online ? <Wifi size={15} /> : <WifiOff size={15} className="tray-off" />}</span>
         <span className="tray-ico tray-off" title="Bluetooth: integrazione del servizio di sistema non disponibile"><Bluetooth size={15} /></span>
-        <span className="tray-ico" title="Volume"><Volume2 size={15} /></span>
+        <span className="tray-ico tray-off" title="Volume: integrazione audio di sistema non disponibile nella demo"><Volume2 size={15} /></span>
         <span className="tray-ico tray-off" title="Batteria: integrazione del servizio di sistema non disponibile"><BatteryFull size={16} /></span>
         <button className="tray-ico tray-bell" onClick={() => d({ type: 'TOGGLE_NOTIF' })} aria-label="Notifiche">
           <Bell size={15} />
