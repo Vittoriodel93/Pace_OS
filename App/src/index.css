@@ -820,3 +820,16 @@
   font-weight: 600;
 }
 .win-context-empty { padding: 8px 10px; color: var(--dim); font-size: 11px; }
+
+.tb-window-switcher {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dim);
+  cursor: pointer;
+}
+.tb-window-switcher:hover { color: var(--text); background: var(--hover); }
