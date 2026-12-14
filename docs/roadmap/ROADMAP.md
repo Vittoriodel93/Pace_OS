@@ -19,7 +19,7 @@
 - [ ] File manager nativo integrato con KIO/GIO e filesystem reale.
 - [ ] Test su VM e hardware sulla base Linux scelta per la release.
 
-## 0.3 — Demo NAS
+## 0.3 — Demo NAS e AI condivisa
 - [ ] API backend autenticata e pannello web responsive.
 - [ ] Interoperabilità Fygo: SMB/NFS/WebDAV e import controllato dei progetti Docker/OCI.
 - [ ] Adapter di lettura metadati .fpk e export app PaceOS con fygopack per test/pubblicazione Fygo App Center.
@@ -29,6 +29,11 @@
 - [ ] Docker/OCI: installa, avvia, ferma, log e aggiornamenti.
 - [ ] Backup e ripristino verificati su dati campione.
 - [ ] App Center con fonti, licenze, permessi e rollback.
+- [x] Specifica di architettura PaceAI: stato del prototipo, Gateway condiviso, provider e confini di sicurezza documentati.
+- [ ] Contratto API versionato del Gateway PaceAI.
+- [ ] Provider AI locale e provider remoto opzionale realmente collegati.
+- [ ] Tool broker PaceAI con allowlist, permessi, conferme e audit.
+- [ ] Stessa identità, cronologia e autorizzazioni AI da desktop nativo e pannello Web.
 
 ## 0.4 — Integrazione e stabilizzazione
 - [ ] Sessione Wayland dedicata e login manager.
