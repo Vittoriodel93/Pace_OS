@@ -1,7 +1,7 @@
 # Provenienza upstream e licenze
 
-## Base scelta
-AnduinOS 1.4.
+## Base Linux
+La distribuzione di base della release non è ancora congelata. La scelta dovrà essere supportata, mantenuta, compatibile con il parco hardware previsto e riproducibile. PaceOS non deve dipendere dal branding o da componenti proprietari di una singola distribuzione.
 
 ## Da verificare prima dell'importazione
 - URL esatto del repository e revisione/tag/commit utilizzato.
