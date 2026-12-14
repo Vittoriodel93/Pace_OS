@@ -136,3 +136,10 @@ Output previsto: `iso/out/paceos-amd64.iso`.
 Lo script `scripts/publish.sh` non reinizializza il repository, non cambia il remote e non contiene token. Verifica di essere nella copia locale di Pace_OS, crea un commit delle modifiche già preparate e invia il ramo main al remote origin.
 
 Prima di distribuire una ISO, provarla in una macchina virtuale e verificare rete, account, servizi e procedura di installazione.
+
+
+## Aggiornamento sviluppo desktop — 0.1.1
+
+Il progetto Kimi presente in `App/` è il prototipo desktop React attualmente in sviluppo e resta il riferimento per l'interfaccia. Sono state aggiunte operazioni contestuali di Esplora File e persistenza locale del suo filesystem dimostrativo e delle preferenze. La barra di sistema distingue la connettività del browser dai controlli hardware ancora da integrare.
+
+**Limite attuale:** il file manager usa ancora un filesystem virtuale salvato nel browser; non legge o modifica i file reali di Linux. Rete, Bluetooth, batteria, audio, aggiornamenti e alimentazione richiedono servizi nativi PaceOS e non devono essere presentati come già funzionanti.
