@@ -117,6 +117,7 @@ type Action =
   | { type: 'FS_RESTORE'; path: string[] }
   | { type: 'FS_EMPTY_TRASH' }
   | { type: 'FS_WRITE'; path: string[]; content: string }
+  | { type: 'FS_TRANSFER'; paths: string[][]; destination: string[]; mode: 'copy' | 'move' }
   | { type: 'PUSH_NOTIF'; n: Omit<Notification, 'id' | 'time'> }
   | { type: 'CLEAR_NOTIFS' };
 
@@ -226,6 +227,48 @@ function reducer(s: OsState, a: Action): OsState {
           item.name === name ? { ...item, content: a.content, size: size + ' KB', modified } : item
         )),
       };
+    }
+    case 'FS_TRANSFER': {
+      const destination = findNode(a.destination, s.fs);
+      if (!destination || destination.type !== 'folder') return s;
+      let next = s.fs;
+      const additions: FsNode[] = [];
+      for (const sourcePath of a.paths) {
+        const sourceName = sourcePath[sourcePath.length - 1];
+        const sourceParentPath = sourcePath.slice(0, -1);
+        if (!sourceName || sourceParentPath.length === 0) continue;
+        if (a.mode === 'move' && a.destination.length >= sourcePath.length && sourcePath.every((part, index) => a.destination[index] === part)) continue;
+        if (sourceParentPath.join('/') === a.destination.join('/')) continue;
+        const source = findNode(sourcePath, next);
+        if (!source) continue;
+        const parent = findNode(sourceParentPath, next);
+        if (!parent || parent.type === 'trash') continue;
+        const currentDestination = findNode(a.destination, next);
+        if (!currentDestination || currentDestination.type !== 'folder') continue;
+        const names = new Set((currentDestination.children ?? []).map((item) => item.name));
+        const dot = sourceName.lastIndexOf('.');
+        const base = dot > 0 ? sourceName.slice(0, dot) : sourceName;
+        const extension = dot > 0 ? sourceName.slice(dot) : '';
+        let newName = sourceName;
+        let copyIndex = 2;
+        while (names.has(newName)) {
+          newName = base + ' (' + copyIndex + ')' + extension;
+          copyIndex += 1;
+        }
+        let transferred: FsNode;
+        if (a.mode === 'copy') {
+          transferred = JSON.parse(JSON.stringify(source)) as FsNode;
+          transferred.name = newName;
+          delete transferred.originalPath;
+        } else {
+          transferred = { ...source, name: newName };
+          next = updateFolder(next, sourceParentPath, (children) => children.filter((item) => item.name !== sourceName));
+        }
+        additions.push(transferred);
+      }
+      if (!additions.length) return s;
+      next = updateFolder(next, a.destination, (children) => [...children, ...additions]);
+      return { ...s, fs: next };
     }
     case 'PUSH_NOTIF': {
       const n: Notification = { ...a.n, id: notifSeq++, time: now() };
