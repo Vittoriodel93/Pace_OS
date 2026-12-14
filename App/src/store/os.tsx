@@ -207,11 +207,21 @@ function reducer(s: OsState, a: Action): OsState {
       if (!trashName || a.path.slice(0, 2).join('/') !== trashPath.join('/')) return s;
       const target = findNode(a.path, s.fs);
       if (!target) return s;
-      const restoreName = target.originalName ?? target.name;
+      const originalName = target.originalName ?? target.name;
       const preferred = target.originalPath ?? ['Questo PC', 'Documenti'];
       const destination = findNode(preferred, s.fs) ?? findNode(['Questo PC', 'Documenti'], s.fs);
       const destinationPath = findNode(preferred, s.fs) ? preferred : ['Questo PC', 'Documenti'];
-      if (!destination || (destination.children ?? []).some((item) => item.name === restoreName)) return s;
+      if (!destination) return s;
+      const names = new Set((destination.children ?? []).map((item) => item.name));
+      const dot = originalName.lastIndexOf('.');
+      const base = dot > 0 ? originalName.slice(0, dot) : originalName;
+      const extension = dot > 0 ? originalName.slice(dot) : '';
+      let restoreName = originalName;
+      let suffix = 2;
+      while (names.has(restoreName)) {
+        restoreName = base + ' (' + suffix + ')' + extension;
+        suffix += 1;
+      }
       const restored = { ...target, name: restoreName };
       delete restored.originalPath;
       delete restored.originalName;
