@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { Monitor, Trash2, Folder, FileText } from 'lucide-react';
 import type { FsNode } from '@/types';
 import { findNode } from '@/store/os';
@@ -17,11 +17,11 @@ type MenuState = { x: number; y: number; targetPath: string[] | null; system: bo
 export function Desktop() {
   const { s, d } = useOs();
   const [menu, setMenu] = useState<MenuState | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [, setRefreshKey] = useState(0);
   const desktop = findNode(DESKTOP_PATH, s.fs);
   const desktopItems = desktop?.children ?? [];
 
-  const showMenu = (event: React.MouseEvent, targetPath: string[] | null = null, system = false) => {
+  const showMenu = (event: MouseEvent, targetPath: string[] | null = null, system = false) => {
     event.preventDefault();
     event.stopPropagation();
     setMenu({ x: event.clientX, y: event.clientY, targetPath, system });
@@ -30,9 +30,12 @@ export function Desktop() {
   const createEntry = (kind: 'folder' | 'txt') => {
     const name = window.prompt(kind === 'folder' ? 'Nome della nuova cartella:' : 'Nome del nuovo file:', kind === 'folder' ? 'Nuova cartella' : 'Nuovo file.txt')?.trim();
     if (!name) return;
+    const targetPath = menu?.targetPath;
+    const targetNode = targetPath ? findNode(targetPath, s.fs) : null;
+    const parentPath = targetPath && targetNode?.type === 'folder' ? targetPath : DESKTOP_PATH;
     d({
       type: 'FS_CREATE',
-      parentPath: DESKTOP_PATH,
+      parentPath,
       node: kind === 'folder' ? { name, type: 'folder', children: [] } : { name, type: 'txt', content: '' },
     });
     setMenu(null);
@@ -101,7 +104,6 @@ export function Desktop() {
           </div>
         </>
       )}
-      <span hidden>{refreshKey}</span>
     </>
   );
 }
