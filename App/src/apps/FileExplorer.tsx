@@ -138,7 +138,7 @@ export function FileExplorer({ win }: { win: Win }) {
   const goFwd = () => { const next = fwd[fwd.length - 1]; if (next) { setBack((b) => [...b, path]); setPath(next); setFwd((f) => f.slice(0, -1)); } };
 
   const openNode = (c: FsNode, fullPath: string[] = [...path, c.name]) => {
-    if (c.type === 'txt') d({ type: 'OPEN', app: 'notepad', payload: { name: c.name, content: c.content ?? '' } });
+    if (c.type === 'txt') d({ type: 'OPEN', app: 'notepad', payload: { name: c.name, content: c.content ?? '', path: JSON.stringify(fullPath) } });
     else if (c.type === 'image') d({ type: 'OPEN', app: 'viewer', payload: { name: c.name, tint: c.tint ?? '' } });
     else nav(fullPath);
   };
