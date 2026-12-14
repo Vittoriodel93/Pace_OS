@@ -199,7 +199,8 @@ function reducer(s: OsState, a: Action): OsState {
       const destination = findNode(preferred, s.fs) ?? findNode(['Questo PC', 'Documenti'], s.fs);
       const destinationPath = findNode(preferred, s.fs) ? preferred : ['Questo PC', 'Documenti'];
       if (!destination || (destination.children ?? []).some((item) => item.name === name)) return s;
-      const { originalPath: _originalPath, ...restored } = target;
+      const restored = { ...target };
+      delete restored.originalPath;
       let next = updateFolder(s.fs, trashPath, (children) => children.filter((item) => item.name !== name));
       next = updateFolder(next, destinationPath, (children) => [...children, restored]);
       return { ...s, fs: next };
