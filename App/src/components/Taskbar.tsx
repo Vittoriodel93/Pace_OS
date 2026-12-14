@@ -50,6 +50,7 @@ export function Taskbar() {
   const { s, d } = useOs();
   const st = s.settings;
   const desktopWindows = s.windows.filter((win) => win.desktopId === s.activeDesktopId);
+  const [desktopMenu, setDesktopMenu] = useState<{ id: number; x: number; y: number } | null>(null);
   const [online, setOnline] = useState(() => typeof navigator !== 'undefined' ? navigator.onLine : false);
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -73,11 +74,18 @@ export function Taskbar() {
       </div>
       <div className="tb-desktops" role="group" aria-label="Desktop virtuali">
         {s.desktops.map((desktop, index) => (
-          <button key={desktop.id} className={`tb-desktop ${desktop.id === s.activeDesktopId ? 'active' : ''}`} onClick={() => d({ type: 'SWITCH_DESKTOP', id: desktop.id })} aria-label={desktop.name} aria-pressed={desktop.id === s.activeDesktopId} title={desktop.name}>
+          <button key={desktop.id} className={`tb-desktop ${desktop.id === s.activeDesktopId ? 'active' : ''}`} onClick={() => { d({ type: 'SWITCH_DESKTOP', id: desktop.id }); setDesktopMenu(null); }} onDoubleClick={() => { const name = window.prompt('Nome del desktop', desktop.name); if (name !== null) d({ type: 'RENAME_DESKTOP', id: desktop.id, name }); }} onContextMenu={(event) => { event.preventDefault(); setDesktopMenu({ id: desktop.id, x: event.clientX, y: event.clientY }); }} aria-label={desktop.name} aria-pressed={desktop.id === s.activeDesktopId} title={`${desktop.name} · doppio clic per rinominare · tasto destro per altre opzioni`}>
             <Monitor size={14} /><span>{index + 1}</span>
           </button>
         ))}
         <button className="tb-desktop-add" onClick={() => d({ type: 'CREATE_DESKTOP' })} disabled={s.desktops.length >= 4} aria-label="Crea un nuovo desktop" title={s.desktops.length >= 4 ? 'Massimo 4 desktop' : 'Nuovo desktop'}><Plus size={15} /></button>
+        {desktopMenu && <>
+          <button className="tb-desktop-menu-dismiss" aria-label="Chiudi menu desktop" onClick={() => setDesktopMenu(null)} />
+          <div className="tb-desktop-menu" role="menu" style={{ left: Math.max(8, Math.min(desktopMenu.x, window.innerWidth - 190)), top: Math.max(8, desktopMenu.y - 112) }}>
+            <button role="menuitem" onClick={() => { const current = s.desktops.find((item) => item.id === desktopMenu.id); const name = window.prompt('Nome del desktop', current?.name ?? 'Desktop'); if (name !== null) d({ type: 'RENAME_DESKTOP', id: desktopMenu.id, name }); setDesktopMenu(null); }}>Rinomina desktop</button>
+            <button role="menuitem" className="danger" disabled={s.desktops.length <= 1} onClick={() => { if (window.confirm('Eliminare questo desktop? Le finestre verranno spostate su un altro desktop.')) d({ type: 'DELETE_DESKTOP', id: desktopMenu.id }); setDesktopMenu(null); }}>Chiudi desktop</button>
+          </div>
+        </>}
       </div>
       <div className="tb-center">
         {PINNED.map((app) => {
