@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search, Power, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Image as ImageIcon, Moon, RotateCw, LockKeyhole } from 'lucide-react';
+import { Search, Power, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Image as ImageIcon, Moon, RotateCw, LockKeyhole, Server } from 'lucide-react';
 import type { AppId } from '@/types';
 import { useOs } from '@/store/os';
 
@@ -79,6 +79,11 @@ export function StartMenu() {
               {a.icon}{a.label}
             </button>
           ))}
+          {'pace nas'.includes(q.toLowerCase()) || 'nas demo web'.includes(q.toLowerCase()) || !q ? (
+            <button className="start-list-item" onClick={() => { window.open('../demo/', '_blank', 'noopener,noreferrer'); setQ(''); }} title="Apre la demo NAS web separata">
+              <Server size={22} />Pace NAS · Demo Web
+            </button>
+          ) : null}
         </div>
       </div>
       <footer className="start-footer">
