@@ -116,6 +116,7 @@ type Action =
   | { type: 'FS_TRASH'; path: string[] }
   | { type: 'FS_RESTORE'; path: string[] }
   | { type: 'FS_EMPTY_TRASH' }
+  | { type: 'FS_WRITE'; path: string[]; content: string }
   | { type: 'PUSH_NOTIF'; n: Omit<Notification, 'id' | 'time'> }
   | { type: 'CLEAR_NOTIFS' };
 
@@ -209,6 +210,22 @@ function reducer(s: OsState, a: Action): OsState {
       const trashPath = ['Questo PC', 'Cestino'];
       if (!findNode(trashPath, s.fs)) return s;
       return { ...s, fs: updateFolder(s.fs, trashPath, () => []) };
+    }
+    case 'FS_WRITE': {
+      const name = a.path[a.path.length - 1];
+      const parentPath = a.path.slice(0, -1);
+      const parent = findNode(parentPath, s.fs);
+      if (!name || !parent) return s;
+      const existing = (parent.children ?? []).find((item) => item.name === name);
+      if (!existing || existing.type !== 'txt') return s;
+      const size = Math.max(1, Math.ceil(new TextEncoder().encode(a.content).length / 1024));
+      const modified = new Date().toLocaleString('it-IT');
+      return {
+        ...s,
+        fs: updateFolder(s.fs, parentPath, (children) => children.map((item) =>
+          item.name === name ? { ...item, content: a.content, size: size + ' KB', modified } : item
+        )),
+      };
     }
     case 'PUSH_NOTIF': {
       const n: Notification = { ...a.n, id: notifSeq++, time: now() };
