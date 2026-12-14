@@ -2,7 +2,8 @@
 
 ## Principi
 - Linux come base; la distribuzione finale verrà selezionata dopo verifica di supporto, sicurezza, driver e manutenzione.
-- Desktop e NAS sono due edizioni della stessa piattaforma.
+- Desktop e NAS sono due modalità della stessa piattaforma installata, non due sistemi separati.
+- Desktop nativo e pannello Web condividono identità, servizi, autorizzazioni e dati.
 - Servizi separati dalla UI: la UI non deve eseguire operazioni privilegiate direttamente.
 - API locali documentate, autenticazione, autorizzazioni e log delle operazioni.
 - Componenti modulari, licenze tracciate, build riproducibili.
@@ -14,8 +15,9 @@
 2. **Sessione desktop:** Wayland compositor (KWin è la prima opzione da valutare), Pace Shell Qt 6/QML, gestione finestre, input, notifiche e power management.
 3. **Servizi Pace:** demone privilegiato con API DBus/Unix socket; gestione configurazioni, aggiornamenti, dispositivi, alimentazione e audit.
 4. **NAS Core:** API HTTPS, utenti/gruppi, storage, condivisioni, backup, snapshot, monitoraggio e catalogo app.
-5. **Applicazioni:** app desktop Flatpak/native, servizi container OCI, web app e strumenti amministrativi.
-6. **Interfacce:** Pace Shell locale e pannello web NAS responsive.
+5. **PaceAI:** Gateway conversazionale condiviso, provider locali/remoti opzionali e broker di strumenti tipizzati con permessi.
+6. **Applicazioni:** app desktop Flatpak/native, servizi container OCI, web app e strumenti amministrativi.
+7. **Interfacce:** Pace Shell locale e pannello web NAS responsive; entrambi usano gli stessi servizi.
 
 ## Separazione sicurezza
 - UI desktop e browser NAS operano come utenti non privilegiati.
@@ -24,12 +26,17 @@
 - Sessioni web protette da TLS, cookie sicuri, CSRF protection, rate limit e MFA dove disponibile.
 - Ogni azione su dischi/volumi deve mostrare dispositivo, capacità, filesystem e conseguenze prima della conferma.
 - Log delle modifiche amministrative e procedura di rollback quando possibile.
+- PaceAI eredita l'identità e i permessi dell'utente; non possiede privilegi autonomi e non può eseguire comandi arbitrari.
+- I provider AI remoti sono opzionali; il provider locale deve poter operare offline quando installato.
 
 ## Modalità Desktop
 Pace Shell deve diventare una sessione completa, non una semplice finestra Qt: compositor, login/session manager, servizi DBus, gestione finestre, power actions e integrazione con notifiche/audio/rete. Il prototipo 0.1.0 non fornisce ancora tutto questo.
 
 ## Modalità NAS
 PaceOS NAS avvia i servizi server e il pannello web. Può funzionare senza monitor e deve essere amministrabile dalla LAN. La modalità desktop può aprire lo stesso pannello in una finestra locale.
+
+## AI integrata
+PaceAI è già presente nell'interfaccia React Kimi come chat dimostrativa basata su regole. Non è ancora collegata a un modello AI o a un backend di sistema. La sua integrazione definitiva deve usare un Gateway condiviso da Desktop e Web, provider intercambiabili e un Tool broker con allowlist, autorizzazioni, conferme e audit. Specifica: [AI_INTEGRATION.md](../ai/AI_INTEGRATION.md).
 
 ## Compatibilità
 - App desktop: Flatpak e pacchetti nativi della base.
