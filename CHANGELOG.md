@@ -17,5 +17,6 @@
 - Aggiunta persistenza locale delle preferenze e del filesystem dimostrativo.
 - Aggiunte le azioni contestuali di Esplora File: nuova cartella, nuovo file, rinomina, elimina e aggiorna.
 - Aggiunte le scorciatoie F5, Ctrl+Maiusc+N e Canc in Esplora File.
+- Aggiunto il menu contestuale sul desktop con creazione di cartelle/file e gestione degli elementi creati.
 - Sostituiti i dati fittizi di rete con lo stato di connettività del browser e indicazioni esplicite per le funzioni hardware non ancora collegate.
 - Queste funzioni operano nel prototipo web e non modificano il filesystem o le periferiche Linux del computer.
