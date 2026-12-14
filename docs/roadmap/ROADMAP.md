@@ -22,6 +22,7 @@
 ## 0.3 — Demo NAS
 - [ ] API backend autenticata e pannello web responsive.
 - [ ] Interoperabilità Fygo: SMB/NFS/WebDAV e import controllato dei progetti Docker/OCI.
+- [ ] Adapter di lettura metadati .fpk e export app PaceOS con fygopack per test/pubblicazione Fygo App Center.
 - [ ] Prototipo PaceWin con Wine/Bottles/Proton e matrice applicazioni testate.
 - [ ] Dashboard monitoraggio e inventario dischi in sola lettura.
 - [ ] Utenti/gruppi e condivisioni SMB/NFS/WebDAV.
@@ -56,5 +57,6 @@ Solo dopo il superamento dei criteri della demo:
 ## Regole
 - Non generare una ISO presentata come stabile prima dei test.
 - Non formattare dischi reali nei test automatici.
-- Non cambiare la base AnduinOS 1.4 senza approvazione e piano di migrazione.
+- Scegliere la base Linux della release con una valutazione documentata di supporto, sicurezza, driver e manutenzione.
+- Non avviare build ISO o compilazioni automatiche durante lo sviluppo; la release verrà costruita manualmente dopo approvazione dei test.
 - Ogni feature deve essere reale, documentata e testata; evitare controlli grafici finti.
