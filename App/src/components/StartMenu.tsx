@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Search, Power, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Image as ImageIcon, Moon, RotateCw, LockKeyhole } from 'lucide-react';
 import type { AppId } from '@/types';
 import { useOs } from '@/store/os';
@@ -17,9 +17,26 @@ const ALL: { app: AppId; label: string; icon: React.ReactNode }[] = [
 export function StartMenu() {
   const { d, t, notify } = useOs();
   const [q, setQ] = useState('');
-  const [pinned, setPinned] = useState<AppId[]>(['explorer', 'settings', 'paceai']);
+  const [pinned, setPinned] = useState<AppId[]>(() => {
+    try {
+      const saved = window.localStorage.getItem('paceos-pinned-apps');
+      if (!saved) return ['explorer', 'settings', 'paceai'];
+      const parsed = JSON.parse(saved) as AppId[];
+      return parsed.filter((app) => ALL.some((entry) => entry.app === app));
+    } catch {
+      return ['explorer', 'settings', 'paceai'];
+    }
+  });
   const [powerMenuOpen, setPowerMenuOpen] = useState(false);
   const filtered = ALL.filter((a) => pinned.includes(a.app) && a.label.toLowerCase().includes(q.toLowerCase()));
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('paceos-pinned-apps', JSON.stringify(pinned));
+    } catch {
+      // Pinning remains available for the current session if storage is disabled.
+    }
+  }, [pinned]);
 
   const power = (kind: 'sleep' | 'restart' | 'off' | 'lock') => {
     d({ type: 'CLOSE_PANELS' });
@@ -58,7 +75,7 @@ export function StartMenu() {
         <h4 className="start-h">{t('allApps')}</h4>
         <div className="start-list">
           {ALL.filter((a) => a.label.toLowerCase().includes(q.toLowerCase())).map((a) => (
-            <button key={a.app} className="start-list-item" onClick={() => { d({ type: 'OPEN', app: a.app }); setQ(''); }}>
+            <button key={a.app} className="start-list-item" onClick={() => { d({ type: 'OPEN', app: a.app }); setQ(''); }} onContextMenu={(e) => { e.preventDefault(); setPinned((current) => current.includes(a.app) ? current.filter((app) => app !== a.app) : [...current, a.app]); }}>
               {a.icon}{a.label}
             </button>
           ))}
