@@ -47,9 +47,12 @@ export function FileExplorer({ win }: { win: Win }) {
     const defaultName = kind === 'folder' ? 'Nuova cartella' : 'Nuovo file.txt';
     const name = window.prompt(kind === 'folder' ? 'Nome della nuova cartella:' : 'Nome del nuovo file:', defaultName)?.trim();
     if (!name) return;
+    const targetPath = contextMenu?.targetPath;
+    const targetNode = targetPath ? findNode(targetPath, s.fs) : null;
+    const parentPath = targetNode?.type === 'folder' ? targetPath : path;
     d({
       type: 'FS_CREATE',
-      parentPath: path,
+      parentPath,
       node: kind === 'folder' ? { name, type: 'folder', children: [] } : { name, type: 'txt', content: '' },
     });
     setContextMenu(null);
@@ -95,6 +98,8 @@ export function FileExplorer({ win }: { win: Win }) {
     setFwd([]);
     setPath(p);
     setQuery('');
+    setSelectedPath(null);
+    setContextMenu(null);
   };
   const goBack = () => { const prev = back[back.length - 1]; if (prev) { setFwd((f) => [...f, path]); setPath(prev); setBack((b) => b.slice(0, -1)); } };
   const goFwd = () => { const next = fwd[fwd.length - 1]; if (next) { setBack((b) => [...b, path]); setPath(next); setFwd((f) => f.slice(0, -1)); } };
@@ -134,7 +139,7 @@ export function FileExplorer({ win }: { win: Win }) {
   const crumbs = path.map((seg, i) => ({ seg, p: path.slice(0, i + 1) }));
 
   return (
-    <div className="fx-root" onContextMenu={(event) => showContextMenu(event)}>
+    <div className="fx-root">
       <div className="fx-toolbar">
         <button className="fx-tbtn" disabled={back.length === 0} onClick={goBack} title="Indietro"><ArrowLeft size={16} /></button>
         <button className="fx-tbtn" disabled={fwd.length === 0} onClick={goFwd} title="Avanti"><ArrowRight size={16} /></button>
@@ -167,7 +172,7 @@ export function FileExplorer({ win }: { win: Win }) {
           <SideItem icon={<HardDrive size={15} />} label="Dati (D:)" onClick={() => nav(['Questo PC', 'Dati (D:)'])} depth={1} />
           <SideItem icon={<Trash2 size={15} />} label="Cestino" onClick={() => nav(['Questo PC', 'Cestino'])} />
         </aside>
-        <div className="fx-content">
+        <div className="fx-content" onContextMenu={(event) => showContextMenu(event)}>
           {view === 'grid' ? (
             <div className="fx-grid">
               {items.map((c) => (
