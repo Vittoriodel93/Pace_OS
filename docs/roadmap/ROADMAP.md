@@ -9,7 +9,8 @@
 ## 0.2 — Demo Desktop utilizzabile
 - [ ] Correggere e compilare lo scaffold Qt.
 - [ ] Desktop, Start, taskbar e gestione finestre completa.
-- [ ] Menu contestuale, selezione multipla e operazioni file.
+- [x] Menu contestuale di Esplora File: nuova cartella, nuovo file, rinomina, elimina e aggiorna (filesystem dimostrativo persistente).
+- [ ] Menu contestuale del desktop, selezione multipla, cestino recuperabile e operazioni sul filesystem Linux reale.
 - [ ] Impostazioni reali, notifiche, rete/audio e alimentazione.
 - [ ] File manager integrato e scorciatoie tastiera.
 - [ ] Test su VM e hardware AnduinOS 1.4.
