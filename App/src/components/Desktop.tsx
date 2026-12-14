@@ -18,6 +18,7 @@ export function Desktop() {
   const { s, d } = useOs();
   const [menu, setMenu] = useState<MenuState | null>(null);
   const [, setRefreshKey] = useState(0);
+  const [clipboard, setClipboard] = useState<{ path: string[]; mode: 'copy' | 'move' } | null>(null);
   const desktop = findNode(DESKTOP_PATH, s.fs);
   const desktopItems = desktop?.children ?? [];
 
@@ -61,7 +62,7 @@ export function Desktop() {
     const path = menu?.targetPath;
     const name = path?.[path.length - 1];
     if (!path || !name || menu?.system) return;
-    if (window.confirm('Vuoi eliminare «' + name + '» dal desktop?')) d({ type: 'FS_DELETE', path });
+    if (window.confirm('Vuoi eliminare «' + name + '» dal desktop?')) d({ type: 'FS_TRASH', path });
     setMenu(null);
   };
 
@@ -71,6 +72,21 @@ export function Desktop() {
     const item = findNode(path, s.fs);
     if (item) openItem(item, path);
     else setMenu(null);
+  };
+
+  const copyOrCut = (mode: 'copy' | 'move') => {
+    if (menu?.targetPath && !menu.system) setClipboard({ path: menu.targetPath, mode });
+    setMenu(null);
+  };
+
+  const pasteClipboard = () => {
+    if (!clipboard) return;
+    const targetPath = menu?.targetPath;
+    const target = targetPath ? findNode(targetPath, s.fs) : null;
+    const destination = targetPath && target?.type === 'folder' ? targetPath : DESKTOP_PATH;
+    d({ type: 'FS_TRANSFER', paths: [clipboard.path], destination, mode: clipboard.mode });
+    if (clipboard.mode === 'move') setClipboard(null);
+    setMenu(null);
   };
 
   return (
@@ -95,10 +111,15 @@ export function Desktop() {
           <div className="fx-context-dismiss" onPointerDown={() => setMenu(null)} />
           <div className="fx-context-menu" role="menu" aria-label="Menu contestuale desktop" style={{ left: Math.min(menu.x, window.innerWidth - 210), top: Math.min(menu.y, window.innerHeight - 250) }}>
             {menu.targetPath && <button className="fx-context-item" role="menuitem" onClick={openTarget}>Apri</button>}
-            <button className="fx-context-item" role="menuitem" onClick={() => createEntry('folder')}>Nuova cartella</button>
-            <button className="fx-context-item" role="menuitem" onClick={() => createEntry('txt')}>Nuovo file</button>
+            {!menu.system && (!menu.targetPath || findNode(menu.targetPath, s.fs)?.type === 'folder') && <>
+              <button className="fx-context-item" role="menuitem" onClick={() => createEntry('folder')}>Nuova cartella</button>
+              <button className="fx-context-item" role="menuitem" onClick={() => createEntry('txt')}>Nuovo file</button>
+            </>}
+            {menu.targetPath && !menu.system && <button className="fx-context-item" role="menuitem" onClick={() => copyOrCut('move')}>Taglia</button>}
+            {menu.targetPath && !menu.system && <button className="fx-context-item" role="menuitem" onClick={() => copyOrCut('copy')}>Copia</button>}
+            {clipboard && !menu.system && <button className="fx-context-item" role="menuitem" onClick={pasteClipboard}>Incolla</button>}
             {menu.targetPath && !menu.system && <button className="fx-context-item" role="menuitem" onClick={renameItem}>Rinomina</button>}
-            {menu.targetPath && !menu.system && <button className="fx-context-item danger" role="menuitem" onClick={deleteItem}>Elimina</button>}
+            {menu.targetPath && !menu.system && <button className="fx-context-item danger" role="menuitem" onClick={deleteItem}>Sposta nel Cestino</button>}
             <div className="fx-context-separator" />
             <button className="fx-context-item" role="menuitem" onClick={() => { setRefreshKey((key) => key + 1); setMenu(null); }}>Aggiorna <span>F5</span></button>
           </div>
