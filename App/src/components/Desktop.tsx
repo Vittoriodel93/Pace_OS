@@ -226,7 +226,7 @@ export function Desktop() {
           return (
             <button
               key={item.name}
-              className={`desk-icon ${selectedPath?.join('/') === path.join('/') ? 'selected' : ''}`}
+              className={`desk-icon ${selectedPath?.join('/') === path.join('/') ? 'selected' : ''} ${dragPath?.join('/') === path.join('/') ? 'dragging' : ''}`}
               draggable
               onClick={() => { setSelectedPath(path); setMenu(null); }}
               onDoubleClick={() => openItem(item, path)}
