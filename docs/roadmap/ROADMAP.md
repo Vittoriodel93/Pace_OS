@@ -17,7 +17,8 @@
 - [ ] Impostazioni reali, notifiche, rete/audio e alimentazione tramite servizi Linux.
 - [x] File manager del prototipo con creazione, modifica testo persistente, copia/sposta, rinomina, cestino e scorciatoie.
 - [ ] File manager nativo integrato con KIO/GIO e filesystem reale.
-- [x] Concept QML del pannello laterale PaceAI integrato nella shell e richiamabile dalla taskbar (solo interfaccia).
+- [x] Pannello grafico QML PaceAI integrato nella shell e richiamabile dalla taskbar (solo interfaccia).
+- [x] Specifica OpenAPI 3.1 v1 del Gateway PaceAI documentata (solo contratto).
 - [ ] Collegare il pannello PaceAI a un Gateway e a un provider AI reale.
 - [ ] Test su VM e hardware sulla base Linux scelta per la release.
 
@@ -31,18 +32,18 @@
 - [ ] Docker/OCI: installa, avvia, ferma, log e aggiornamenti.
 - [ ] Backup e ripristino verificati su dati campione.
 - [ ] App Center con fonti, licenze, permessi e rollback.
-- [x] Architettura del nuovo assistente nativo PaceAI di PaceOS documentata, separata dal prodotto Pace AI.
-- [ ] Contratto API versionato del Gateway dell'assistente PaceOS.
-- [ ] Provider AI locale e provider remoto opzionale realmente collegati.
-- [ ] Tool broker dell'assistente con allowlist, permessi, conferme e audit.
+- [x] Architettura dell'assistente nativo PaceAI documentata e separata dal prodotto Pace AI.
+- [x] Contratto API v1 del Gateway definito come specifica OpenAPI (non implementato).
+- [ ] Provider AI locale e remoto opzionale realmente collegati.
+- [ ] Tool broker con allowlist, permessi, conferme e audit.
 - [ ] Stessa identità, cronologia e autorizzazioni tra shell desktop e pannello Web/NAS.
 
 ## 0.4 — Integrazione e stabilizzazione
 - [ ] Sessione Wayland dedicata e login manager.
 - [x] Contratto D-Bus locale v1 per alimentazione, sessione e inventario dispositivi (solo specifica).
-- [ ] Implementare daemon `paced` e integrazione reale con PolicyKit/systemd-logind/udev.
+- [ ] Implementare daemon paced e integrazione reale con PolicyKit/systemd-logind/udev.
 - [ ] Collegare il pannello Web al backend autenticato; nessun accesso diretto al bus D-Bus dal browser.
-- [ ] DBus e servizi di sistema; power management.
+- [ ] D-Bus e servizi di sistema; power management.
 - [ ] Btrfs snapshot e storage avanzato dopo test.
 - [ ] VM/KVM dove supportato.
 - [ ] Interoperabilità Fygo su protocolli standard.
