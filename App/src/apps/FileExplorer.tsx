@@ -83,7 +83,7 @@ export function FileExplorer({ win }: { win: Win }) {
   };
 
   const restoreSelected = () => {
-    const targets = contextMenu?.targetPath ? [contextMenu.targetPath] : selectedPaths;
+    const targets = contextMenu?.targetPath && !selectedPaths.some((p) => p.join('/') === contextMenu.targetPath?.join('/')) ? [contextMenu.targetPath] : selectedPaths;
     targets.forEach((target) => d({ type: 'FS_RESTORE', path: target }));
     setSelectedPaths([]);
     setContextMenu(null);
@@ -252,8 +252,9 @@ export function FileExplorer({ win }: { win: Win }) {
           <div className="fx-context-dismiss" onPointerDown={() => setContextMenu(null)} />
           <div className="fx-context-menu" role="menu" aria-label="Menu contestuale" style={{ left: Math.min(contextMenu.x, window.innerWidth - 210), top: Math.min(contextMenu.y, window.innerHeight - 250) }}>
             {contextMenu.targetPath && <button className="fx-context-item" role="menuitem" onClick={path.slice(0, 2).join('/') === 'Questo PC/Cestino' ? restoreSelected : openTarget}>{path.slice(0, 2).join('/') === 'Questo PC/Cestino' ? 'Ripristina' : 'Apri'}</button>}
-            <button className="fx-context-item" role="menuitem" onClick={() => createEntry('folder')}>Nuova cartella</button>
+            {path.slice(0, 2).join('/') !== 'Questo PC/Cestino' && <><button className="fx-context-item" role="menuitem" onClick={() => createEntry('folder')}>Nuova cartella</button>
             <button className="fx-context-item" role="menuitem" onClick={() => createEntry('txt')}>Nuovo file</button>
+            <button className="fx-context-item" role="menuitem" onClick={() => { setSelectedPaths(items.map((item) => [...path, item.name])); setContextMenu(null); }}>Seleziona tutto <span>Ctrl+A</span></button></>}
             {contextMenu.targetPath && path.slice(0, 2).join('/') !== 'Questo PC/Cestino' && selectedPaths.length === 1 && <button className="fx-context-item" role="menuitem" onClick={renameEntry}>Rinomina</button>}
             {(contextMenu.targetPath || selectedPaths.length > 0) && <button className="fx-context-item danger" role="menuitem" onClick={deleteEntry}>{path.slice(0, 2).join('/') === 'Questo PC/Cestino' ? 'Elimina definitivamente' : 'Sposta nel Cestino'}</button>}
             <div className="fx-context-separator" />
