@@ -49,7 +49,7 @@ export function FileExplorer({ win }: { win: Win }) {
     if (!name) return;
     const targetPath = contextMenu?.targetPath;
     const targetNode = targetPath ? findNode(targetPath, s.fs) : null;
-    const parentPath = targetNode?.type === 'folder' ? targetPath : path;
+    const parentPath = targetPath && targetNode?.type === 'folder' ? targetPath : path;
     d({
       type: 'FS_CREATE',
       parentPath,
