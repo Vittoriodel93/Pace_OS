@@ -9,15 +9,18 @@
 - Componenti modulari, licenze tracciate, build riproducibili.
 - Nessuna modifica distruttiva a dischi o partizioni senza conferma esplicita e controlli.
 
+## Separazione dei prodotti
+PaceOS è un progetto autonomo e distinto dal prodotto Pace AI, che rimane in sviluppo separatamente. PaceOS avrà un proprio assistente di sistema integrato, chiamato PaceAI, progettato specificamente per il sistema operativo. Non deve dipendere dall'app Pace AI né incorporarne automaticamente il codice o la UI.
+
 ## Livelli
 
 1. **Base OS:** kernel Linux, systemd, udev, logind, NetworkManager, PipeWire, Mesa e stack grafico supportato dalla base.
 2. **Sessione desktop:** Wayland compositor (KWin è la prima opzione da valutare), Pace Shell Qt 6/QML, gestione finestre, input, notifiche e power management.
 3. **Servizi Pace:** demone privilegiato con API DBus/Unix socket; gestione configurazioni, aggiornamenti, dispositivi, alimentazione e audit.
 4. **NAS Core:** API HTTPS, utenti/gruppi, storage, condivisioni, backup, snapshot, monitoraggio e catalogo app.
-5. **PaceAI:** Gateway conversazionale condiviso, provider locali/remoti opzionali e broker di strumenti tipizzati con permessi.
+5. **PaceAI di PaceOS:** assistente nativo con pannello laterale, Gateway conversazionale, provider locali/remoti opzionali e broker di strumenti tipizzati con permessi.
 6. **Applicazioni:** app desktop Flatpak/native, servizi container OCI, web app e strumenti amministrativi.
-7. **Interfacce:** Pace Shell locale e pannello web NAS responsive; entrambi usano gli stessi servizi.
+7. **Interfacce:** Pace Shell locale e pannello web NAS responsive; entrambi usano gli stessi servizi secondo le autorizzazioni dell'utente.
 
 ## Separazione sicurezza
 - UI desktop e browser NAS operano come utenti non privilegiati.
@@ -35,8 +38,8 @@ Pace Shell deve diventare una sessione completa, non una semplice finestra Qt: c
 ## Modalità NAS
 PaceOS NAS avvia i servizi server e il pannello web. Può funzionare senza monitor e deve essere amministrabile dalla LAN. La modalità desktop può aprire lo stesso pannello in una finestra locale.
 
-## AI integrata
-PaceAI è già presente nell'interfaccia React Kimi come chat dimostrativa basata su regole. Non è ancora collegata a un modello AI o a un backend di sistema. La sua integrazione definitiva deve usare un Gateway condiviso da Desktop e Web, provider intercambiabili e un Tool broker con allowlist, autorizzazioni, conferme e audit. Specifica: [AI_INTEGRATION.md](../ai/AI_INTEGRATION.md).
+## Assistente integrato
+PaceAI di PaceOS avrà un pannello laterale ispirato al concept grafico: stato, chat, suggerimenti rapidi e accessi contestuali a Desktop, NAS, App e Sistema. La UI sarà sviluppata nella Pace Shell; il Gateway e i servizi saranno implementati appositamente per PaceOS. Specifica: [AI_INTEGRATION.md](../ai/AI_INTEGRATION.md).
 
 ## Compatibilità
 - App desktop: Flatpak e pacchetti nativi della base.
