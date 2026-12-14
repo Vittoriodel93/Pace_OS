@@ -35,6 +35,7 @@ export function FileExplorer({ win }: { win: Win }) {
   const [selectedPaths, setSelectedPaths] = useState<string[][]>([]);
   const [selectionMode, setSelectionMode] = useState(false);
   const [anchorPath, setAnchorPath] = useState<string[] | null>(null);
+  const [clipboard, setClipboard] = useState<{ paths: string[][]; mode: 'copy' | 'move' } | null>(null);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; targetPath: string[] | null } | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -85,6 +86,23 @@ export function FileExplorer({ win }: { win: Win }) {
   const restoreSelected = () => {
     const targets = contextMenu?.targetPath && !selectedPaths.some((p) => p.join('/') === contextMenu.targetPath?.join('/')) ? [contextMenu.targetPath] : selectedPaths;
     targets.forEach((target) => d({ type: 'FS_RESTORE', path: target }));
+    setSelectedPaths([]);
+    setContextMenu(null);
+  };
+  
+  const copyOrCut = (mode: 'copy' | 'move') => {
+    const targets = contextMenu?.targetPath && !selectedPaths.some((p) => p.join('/') === contextMenu.targetPath?.join('/'))
+      ? [contextMenu.targetPath] : selectedPaths;
+    if (targets.length) setClipboard({ paths: targets, mode });
+    setContextMenu(null);
+  };
+
+  const pasteClipboard = (targetPath?: string[]) => {
+    if (!clipboard) return;
+    const targetNode = targetPath ? findNode(targetPath, s.fs) : null;
+    const destination = targetPath && targetNode?.type === 'folder' ? targetPath : path;
+    d({ type: 'FS_TRANSFER', paths: clipboard.paths, destination, mode: clipboard.mode });
+    if (clipboard.mode === 'move') setClipboard(null);
     setSelectedPaths([]);
     setContextMenu(null);
   };
@@ -161,6 +179,18 @@ export function FileExplorer({ win }: { win: Win }) {
         event.preventDefault();
         setSelectedPaths(items.map((item) => [...path, item.name]));
       }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c' && selectedPaths.length) {
+        event.preventDefault();
+        setClipboard({ paths: selectedPaths, mode: 'copy' });
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'x' && selectedPaths.length) {
+        event.preventDefault();
+        setClipboard({ paths: selectedPaths, mode: 'move' });
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'v' && clipboard) {
+        event.preventDefault();
+        pasteClipboard();
+      }
       if (event.key === 'Delete' && selectedPaths.length) {
         const inTrash = path.slice(0, 2).join('/') === 'Questo PC/Cestino';
         if (window.confirm(inTrash ? 'Eliminare definitivamente gli elementi selezionati?' : 'Spostare gli elementi selezionati nel Cestino?')) {
@@ -171,7 +201,7 @@ export function FileExplorer({ win }: { win: Win }) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [createEntry, selectedPaths, items, path, d]);
+  }, [createEntry, selectedPaths, items, path, d, clipboard, pasteClipboard]);
 
   const crumbs = path.map((seg, i) => ({ seg, p: path.slice(0, i + 1) }));
 
@@ -255,6 +285,8 @@ export function FileExplorer({ win }: { win: Win }) {
             {path.slice(0, 2).join('/') !== 'Questo PC/Cestino' && <><button className="fx-context-item" role="menuitem" onClick={() => createEntry('folder')}>Nuova cartella</button>
             <button className="fx-context-item" role="menuitem" onClick={() => createEntry('txt')}>Nuovo file</button>
             <button className="fx-context-item" role="menuitem" onClick={() => { setSelectedPaths(items.map((item) => [...path, item.name])); setContextMenu(null); }}>Seleziona tutto <span>Ctrl+A</span></button></>}
+            {selectedPaths.length > 0 && path.slice(0, 2).join('/') !== 'Questo PC/Cestino' && <><button className="fx-context-item" role="menuitem" onClick={() => copyOrCut('cut')}>Taglia <span>Ctrl+X</span></button><button className="fx-context-item" role="menuitem" onClick={() => copyOrCut('copy')}>Copia <span>Ctrl+C</span></button></>}
+            {clipboard && path.slice(0, 2).join('/') !== 'Questo PC/Cestino' && <button className="fx-context-item" role="menuitem" onClick={() => pasteClipboard(contextMenu.targetPath ?? undefined)}>Incolla <span>Ctrl+V</span></button>}
             {contextMenu.targetPath && path.slice(0, 2).join('/') !== 'Questo PC/Cestino' && selectedPaths.length === 1 && <button className="fx-context-item" role="menuitem" onClick={renameEntry}>Rinomina</button>}
             {(contextMenu.targetPath || selectedPaths.length > 0) && <button className="fx-context-item danger" role="menuitem" onClick={deleteEntry}>{path.slice(0, 2).join('/') === 'Questo PC/Cestino' ? 'Elimina definitivamente' : 'Sposta nel Cestino'}</button>}
             <div className="fx-context-separator" />
