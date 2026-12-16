@@ -51,3 +51,70 @@ PaceAI di PaceOS avrà un pannello laterale ispirato al concept grafico: stato, 
 
 ## Distribuzione
 Prima demo in VM e hardware non critico. Solo dopo test di avvio, rete, sospensione, aggiornamento, storage, backup/ripristino e sicurezza si prepara la ISO Live e installabile.
+
+
+## Mappa del repository e responsabilità
+
+La struttura viene evoluta a partire dai percorsi già presenti. Non creare directory parallele solo per imitare una struttura ideale: ogni nuovo modulo deve avere una responsabilità implementabile, un proprietario tecnico e un contratto verificabile.
+
+| Percorso esistente | Responsabilità | Regola |
+|---|---|---|
+| `App/` | Desktop Kimi React: Start, taskbar, finestre, impostazioni e app della demo | Conservare struttura, stile e funzionalità Kimi. Non sostituire con il prototipo Qt. |
+| `shell/` | Scaffold Qt 6/QML della shell nativa | Prototipo nativo da valutare e consolidare; non dichiararlo sessione desktop completa. |
+| `native/paceos-shell/` | Secondo scaffold Qt 6/QML | Confrontare con `shell/` prima di scegliere una sola base nativa; non svilupparli in parallelo senza motivo. |
+| `services/` | Servizi nativi PaceOS e contratti | Punto di ingresso per `paced`, storage, monitoraggio, gateway AI e API NAS. Privilegi separati dalla UI. |
+| `services/contracts/` | Contratti D-Bus/API tra shell, servizi e backend | Versionare i contratti; il contratto non equivale a un servizio implementato. |
+| `docs/ai/` | Architettura PaceAI, Gateway e strumenti | PaceAI di PaceOS resta distinta dal prodotto Pace AI autonomo. |
+| `docs/app-center/` | Specifica App Center | La UI dimostrativa non installa software; implementare il package service solo dopo scelta della base Linux. |
+| `docs/desktop/`, `docs/demo/` | Piani e stato del Desktop Kimi | Distinguere sempre demo browser, shell Qt e sessione Linux installata. |
+| `docs/architecture/` | Architettura, decisioni e mappa repository | Aggiornare questo documento quando cambiano confini o responsabilità. |
+| `iso/` | Materiale ISO sperimentale legacy | Non eseguire né sbloccare lo script attuale per costruire la release. La nuova pipeline sarà progettata dopo la scelta della base. |
+| `website/` | Sito di presentazione e risorse visive | Separato dal Desktop Kimi in `App/`; nessun deploy automatico durante lo sviluppo. |
+
+### Destinazione logica dei moduli
+
+I nomi seguenti descrivono responsabilità future, non directory che devono essere create tutte subito:
+
+- **Pace Core**: servizi essenziali di sistema, sessioni, utenti, dispositivi e configurazione. Inizialmente vive nell'area `services/` e nella configurazione della distribuzione; non creare un secondo core parallelo.
+- **Pace System**: API locale e broker che espongono alla shell capacità autorizzate. Il daemon `paced` e i contratti in `services/contracts/` sono il punto di partenza documentato.
+- **Pace Monitor**: raccolta locale di CPU, RAM, processi, dischi, rete e GPU. La UI appartiene al Desktop Kimi; il collector nativo sarà un servizio separato, inizialmente sotto `services/`.
+- **Pace Filesystem**: il file manager Kimi resta nel frontend; inventario e operazioni reali dovranno passare da servizi storage dedicati, con permessi e operazioni tipizzate. Non confondere il filesystem virtuale della demo con quello Linux.
+- **PaceAI**: UI già presente nel progetto Kimi e specifiche in `docs/ai/`; Gateway e tool broker sono previsti in `services/`. Nessun accesso root o shell arbitraria per il modello.
+- **Pace Packages / App Center**: specifica in `docs/app-center/`; il servizio futuro sarà un adapter sicuro verso il package manager della distribuzione scelta. Non adottare direttamente `gpkg` senza audit.
+- **System / Installer**: kernel, initramfs, driver, sessione e installer saranno organizzati solo dopo la selezione motivata della base Linux. `iso/` resta materiale sperimentale e non rappresenta una ISO pronta.
+
+### Regole di consolidamento
+
+1. Prima di aggiungere un nuovo modulo, controllare se esiste già un servizio, contratto o scaffold con la stessa responsabilità.
+2. Non spostare o rinominare `App/`, `shell/`, `native/`, `services/`, `iso/` o `website/` durante la fase di consolidamento senza una migrazione verificata.
+3. Confrontare `shell/` e `native/paceos-shell/` e decidere quale scaffold Qt mantenere come base nativa; fino ad allora entrambi sono prototipi, non due shell da completare separatamente.
+4. La demo React Kimi e la shell Qt nativa hanno ruoli distinti: la prima conserva il lavoro UI e permette la prova browser; la seconda è il percorso per l'integrazione con la sessione Linux installata. Non dichiarare che una controlla l'hardware dell'altra.
+5. Le operazioni privilegiate passano da servizi nativi con allowlist, validazione, PolicyKit o meccanismo equivalente, conferme e audit. Il frontend e PaceAI non eseguono comandi privilegiati direttamente.
+6. Ogni codice esterno riutilizzato richiede controllo preventivo di licenza, dipendenze, manutenzione, sicurezza e attribuzioni.
+
+## Piano di costruzione
+
+1. **Consolidare il Desktop Kimi**: completare e verificare finestre, desktop multipli, impostazioni, file manager e interazioni senza perdere funzionalità.
+2. **Implementare Pace System**: realizzare il servizio locale autenticato e i primi adapter hardware/sistema, iniziando da inventario in sola lettura.
+3. **Implementare Pace Monitor**: processi e risorse reali con collector nativo e UI integrata.
+4. **Collegare PaceAI**: Gateway, tool broker, plugin, autorizzazioni, conferme e audit.
+5. **Implementare App Center**: catalogo, firme, dipendenze, package adapter, installazione, aggiornamento e rollback supportato.
+6. **Preparare la base Linux**: scegliere distribuzione e stack in base a driver, sicurezza, manutenzione, supporto hardware e compatibilità Wine/Proton; definire kernel, initramfs, sessione e servizi.
+7. **Preparare ISO e installer**: soltanto dopo test in VM e hardware non critico, verifica di aggiornamento, backup, ripristino, rete, grafica, audio, sospensione e sicurezza.
+
+### Riferimenti esterni studiati
+
+I progetti FlowOS sono fonti di studio separate, non componenti da assemblare direttamente:
+
+- FlowOS Project Aquarius: idee per agenti, strumenti e plugin; nessun riuso di codice finché la licenza non è chiarita.
+- FlowOS neofetch-tech: idee per monitoraggio locale e separazione frontend/backend Rust; verificare maturità e dipendenze prima di adottare codice.
+- FlowOS Development Team: studio di bootloader, initramfs, kernel e packaging; non sostituire automaticamente componenti Linux consolidati. Valutare singolarmente licenze e manutenzione.
+
+La base Linux definitiva non è ancora selezionata. Alpine, Debian, Fedora o altre opzioni devono essere confrontate prima di fissare package manager, libc, driver, stack grafico e pipeline ISO.
+
+## Vincoli di sviluppo
+
+- Non avviare build, compilazioni, workflow, deploy o generazione ISO senza autorizzazione esplicita.
+- Non cambiare configurazioni che mantengono sospesi i deploy.
+- Non segnare una funzione come completata finché codice e test previsti non sono disponibili.
+- Ogni avanzamento deve riportare file modificati, commit, verifiche effettivamente svolte e limiti rimasti.
