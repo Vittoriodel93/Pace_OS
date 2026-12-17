@@ -247,7 +247,7 @@ export function FileExplorer({ win }: { win: Win }) {
               {items.map((c) => (
                 <button key={c.name} className={`fx-item ${selectedPaths.some((p) => p.join('/') === [...path, c.name].join('/')) ? 'selected' : ''}`} onDoubleClick={() => !selectionMode && openNode(c)} onClick={(event) => selectItem(event, [...path, c.name])} onContextMenu={(event) => showContextMenu(event, [...path, c.name])} title={c.name}>
                   {c.type === 'image'
-                    ? <span className="fx-thumb" style={{ background: c.tint }} />
+                    ? <span className="fx-thumb" style={{ background: c.tint, ...(c.content ? { backgroundImage: `url("${c.content}")`, backgroundSize: "cover", backgroundPosition: "center" } : {}) }} />
                     : ICONS[c.type]}
                   <span className="fx-item-name">{c.name}</span>
                 </button>
