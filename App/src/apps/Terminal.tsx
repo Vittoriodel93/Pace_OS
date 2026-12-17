@@ -18,9 +18,15 @@ export function Terminal() {
   const print = (...out: string[]) => setLines((l) => [...l, ...out.map((text) => ({ kind: 'out' as const, text }))]);
 
   const resolve = (arg: string): string[] => {
-    if (arg === '..') return cwd.slice(0, -1).length ? cwd.slice(0, -1) : cwd;
-    if (arg.startsWith('/')) return ['Questo PC', ...arg.slice(1).split('/')];
-    return [...cwd, arg];
+    const target = arg.trim();
+    if (!target || target === '.') return cwd;
+    const base = target.startsWith('/') ? ['Questo PC'] : [...cwd];
+    for (const part of target.split('/').filter(Boolean)) {
+      if (part === '.') continue;
+      if (part === '..') { if (base.length > 1) base.pop(); }
+      else base.push(part);
+    }
+    return base;
   };
 
   const run = (raw: string) => {
@@ -33,6 +39,13 @@ export function Terminal() {
           '  ls            elenca i file della cartella corrente',
           '  cd <dir>      cambia cartella (es. cd Documenti, cd ..)',
           '  cat <file>    mostra il contenuto di un file di testo',
+          '  pwd           mostra il percorso corrente',
+          '  mkdir <nome>  crea una cartella virtuale',
+          '  touch <file>  crea un file di testo virtuale',
+          '  write <file> <testo>  scrive in un file di testo',
+          '  cp <src> <dir> copia un elemento nella cartella',
+          '  mv <src> <dir> sposta un elemento nella cartella',
+          '  rm <nome>     sposta un elemento nel Cestino',
           '  echo <testo>  stampa un messaggio',
           '  open <app>    apre un\'app: explorer, settings, notepad, paceai',
           '  theme <m>     cambia tema: theme dark / theme light',
@@ -40,6 +53,47 @@ export function Terminal() {
           '  neofetch      informazioni di sistema',
           '  whoami, date, clear');
         break;
+      case 'pwd': print('/' + cwd.slice(1).join('/')); break;
+      case 'mkdir': {
+        if (!arg) { print('Uso: mkdir <nome>'); break; }
+        if (findNode([...cwd, arg], s.fs)) print('mkdir: esiste già: ' + arg);
+        else { d({ type: 'FS_CREATE', parentPath: cwd, node: { name: arg, type: 'folder', children: [] } }); print('Cartella creata: ' + arg); }
+        break;
+      }
+      case 'touch': {
+        if (!arg) { print('Uso: touch <file.txt>'); break; }
+        if (findNode([...cwd, arg], s.fs)) print('touch: esiste già: ' + arg);
+        else { d({ type: 'FS_CREATE', parentPath: cwd, node: { name: arg, type: 'txt', content: '' } }); print('File creato: ' + arg); }
+        break;
+      }
+      case 'write': {
+        const name = args[0];
+        const content = args.slice(1).join(' ');
+        if (!name || !content) { print('Uso: write <file.txt> <testo>'); break; }
+        const target = resolve(name);
+        const file = findNode(target, s.fs);
+        if (file?.type !== 'txt') print('write: file di testo non trovato: ' + name);
+        else { d({ type: 'FS_WRITE', path: target, content }); print('File aggiornato: ' + name); }
+        break;
+      }
+      case 'cp':
+      case 'mv': {
+        const source = args[0];
+        const destination = args[1] ? resolve(args[1]) : cwd;
+        const sourcePath = source ? resolve(source) : [];
+        const sourceNode = source ? findNode(sourcePath, s.fs) : null;
+        const destinationNode = findNode(destination, s.fs);
+        if (!source || !sourceNode || !destinationNode || destinationNode.type !== 'folder') print('Uso: ' + cmd + ' <elemento> <cartella-destinazione>');
+        else { d({ type: 'FS_TRANSFER', paths: [sourcePath], destination, mode: cmd === 'cp' ? 'copy' : 'move' }); print((cmd === 'cp' ? 'Copiato: ' : 'Spostato: ') + source); }
+        break;
+      }
+      case 'rm': {
+        if (!arg) { print('Uso: rm <elemento>'); break; }
+        const target = resolve(arg);
+        if (target.length <= 1 || !findNode(target, s.fs)) print('rm: elemento non trovato: ' + arg);
+        else { d({ type: 'FS_TRASH', path: target }); print('Spostato nel Cestino: ' + arg); }
+        break;
+      }
       case 'ls': {
         const node = findNode(cwd, s.fs) ?? s.fs;
         const kids = node.children ?? [];
@@ -92,7 +146,7 @@ export function Terminal() {
           '',
           '  paceos@paceos-demo',
           '  -------------------',
-          '  OS: PaceOS Web Demo 0.1.1',
+          '  OS: PaceOS Web Demo 0.1.2',
           `  Tema: ${s.settings.mode} · Accento: ${s.settings.accent}`,
           `  Modalità Gaming: ${s.settings.gameMode ? 'attiva' : 'inattiva'}`,
           '  Shell: terminale dimostrativo · Kernel host: non accessibile dal browser',
