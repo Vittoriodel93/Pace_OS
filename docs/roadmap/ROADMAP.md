@@ -30,6 +30,19 @@
 - [ ] Collegare il pannello PaceAI a un Gateway e a un provider AI reale.
 - [ ] Test su VM e hardware sulla base Linux scelta per la release.
 
+## Integrazioni emerse dall'analisi Wild OS
+
+- [ ] Centro sicurezza nativo: cifratura disco in installer, firewall, autorizzazione USB, permessi app e indicatori camera/microfono.
+- [ ] Aggiornamenti firmati con snapshot pre-update, recovery avviabile e rollback senza perdita dei dati personali.
+- [ ] Cronologia versioni file (Rewind) con ripristino selettivo nel file manager nativo.
+- [ ] App Backup desktop con cifratura, destinazioni USB/NAS/remoto, pianificazione, retention e test di ripristino.
+- [ ] PaceWin guidato con profili Wine/Bottles e VM Windows facoltativa/licenziata come fallback.
+- [ ] Centro Gaming con Steam/Proton, controllo driver e matrice anti-cheat verificata per titolo.
+- [ ] Quick Look, Snap Assist, anteprime taskbar, gruppi finestre e widget ancorabili.
+- [ ] Non disturbare programmabile e Keep Awake durante attività selezionate.
+- [ ] Pace Link per pairing sicuro telefono-PC, notifiche, batteria, file e appunti.
+- [ ] Suite app quotidiane: documenti/fogli/presentazioni, PDF, note, Capture, Voice, Music, Videos, Archive, Mail e Calendar.
+
 ## 0.3 — NAS, App Center e assistente PaceOS
 - [ ] API backend autenticata e pannello web responsive.
 - [ ] Interoperabilità Fygo: SMB/NFS/WebDAV e import controllato dei progetti Docker/OCI.
