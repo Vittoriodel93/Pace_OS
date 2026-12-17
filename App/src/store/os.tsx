@@ -151,6 +151,11 @@ type Action =
 
 const now = () => new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
 
+function fsFailure(s: OsState, body: string): OsState {
+  const n: Notification = { id: notifSeq++, app: 'Esplora File', title: 'Operazione non riuscita', body, time: now(), icon: 'folder' };
+  return { ...s, notifs: [n, ...s.notifs].slice(0, 30) };
+}
+
 function reducer(s: OsState, a: Action): OsState {
   switch (a.type) {
     case 'POWER':
@@ -240,15 +245,20 @@ function reducer(s: OsState, a: Action): OsState {
     case 'SET': return { ...s, settings: { ...s.settings, ...a.patch } };
     case 'FS_CREATE': {
       const parent = findNode(a.parentPath, s.fs);
-      if (!parent || parent.type === 'trash' || (parent.children ?? []).some((item) => item.name === a.node.name)) return s;
-      return { ...s, fs: updateFolder(s.fs, a.parentPath, (children) => [...children, a.node]) };
+      const name = a.node.name.trim();
+      if (!parent || !['folder', 'pc', 'drive'].includes(parent.type) || parent.type === 'trash') return fsFailure(s, 'La cartella di destinazione non è disponibile.');
+      if (!name || /[\\/:*?"<>|]/.test(name)) return fsFailure(s, 'Il nome contiene caratteri non consentiti.');
+      if ((parent.children ?? []).some((item) => item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) return fsFailure(s, 'Esiste già un elemento con questo nome.');
+      return { ...s, fs: updateFolder(s.fs, a.parentPath, (children) => [...children, { ...a.node, name }]) };
     }
     case 'FS_RENAME': {
       const oldName = a.path[a.path.length - 1];
       const parentPath = a.path.slice(0, -1);
       const parent = findNode(parentPath, s.fs);
       const newName = a.name.trim();
-      if (!oldName || !parent || !newName || (parent.children ?? []).some((item) => item.name === newName)) return s;
+      if (!oldName || !parent || !findNode(a.path, s.fs)) return fsFailure(s, 'L’elemento da rinominare non esiste più.');
+      if (!newName || /[\\/:*?"<>|]/.test(newName)) return fsFailure(s, 'Il nuovo nome è vuoto o contiene caratteri non consentiti.');
+      if ((parent.children ?? []).some((item) => item.name !== oldName && item.name.toLocaleLowerCase() === newName.toLocaleLowerCase())) return fsFailure(s, 'Esiste già un elemento con questo nome.');
       return {
         ...s,
         fs: updateFolder(s.fs, parentPath, (children) => children.map((item) =>
@@ -335,45 +345,50 @@ function reducer(s: OsState, a: Action): OsState {
     }
     case 'FS_TRANSFER': {
       const destination = findNode(a.destination, s.fs);
-      if (!destination || destination.type !== 'folder') return s;
+      if (!destination || destination.type !== 'folder') return fsFailure(s, 'La destinazione non è una cartella disponibile.');
+      if (a.destination.slice(0, 2).join('/') === 'Questo PC/Cestino') return fsFailure(s, 'Non è possibile incollare direttamente nel Cestino.');
+      const unique = a.paths.filter((candidate, index, all) =>
+        all.findIndex((other) => other.join('/') === candidate.join('/')) === index
+      ).filter((candidate, _index, all) =>
+        !all.some((other) => other.length < candidate.length && other.every((part, i) => candidate[i] === part))
+      );
       let next = s.fs;
-      const additions: FsNode[] = [];
-      for (const sourcePath of a.paths) {
+      let changed = false;
+      for (const sourcePath of unique) {
         const sourceName = sourcePath[sourcePath.length - 1];
         const sourceParentPath = sourcePath.slice(0, -1);
-        if (!sourceName || sourceParentPath.length === 0) continue;
-        if (a.mode === 'move' && a.destination.length >= sourcePath.length && sourcePath.every((part, index) => a.destination[index] === part)) continue;
+        if (!sourceName || sourceParentPath.length === 0 || ['Questo PC', 'Disco locale (C:)', 'Dati (D:)', 'Cestino'].includes(sourceName)) continue;
+        if (a.mode === 'move' && a.destination.length >= sourcePath.length && sourcePath.every((part, index) => a.destination[index] === part)) return fsFailure(s, 'Non puoi spostare una cartella dentro sé stessa o dentro una sua sottocartella.');
         if (a.mode === 'move' && sourceParentPath.join('/') === a.destination.join('/')) continue;
         const source = findNode(sourcePath, next);
-        if (!source) continue;
         const parent = findNode(sourceParentPath, next);
-        if (!parent || parent.type === 'trash') continue;
+        if (!source || !parent || parent.type === 'trash') continue;
         const currentDestination = findNode(a.destination, next);
-        if (!currentDestination || currentDestination.type !== 'folder') continue;
-        const names = new Set((currentDestination.children ?? []).map((item) => item.name));
+        if (!currentDestination || currentDestination.type !== 'folder') return fsFailure(s, 'La destinazione non è più disponibile.');
+        const names = new Set((currentDestination.children ?? []).map((item) => item.name.toLocaleLowerCase()));
         const dot = sourceName.lastIndexOf('.');
         const base = dot > 0 ? sourceName.slice(0, dot) : sourceName;
         const extension = dot > 0 ? sourceName.slice(dot) : '';
         let newName = sourceName;
-        let copyIndex = 2;
-        while (names.has(newName)) {
-          newName = base + ' (' + copyIndex + ')' + extension;
-          copyIndex += 1;
+        let suffix = 2;
+        while (names.has(newName.toLocaleLowerCase())) {
+          newName = base + ' (' + suffix + ')' + extension;
+          suffix += 1;
         }
         let transferred: FsNode;
         if (a.mode === 'copy') {
           transferred = JSON.parse(JSON.stringify(source)) as FsNode;
           transferred.name = newName;
           delete transferred.originalPath;
+          delete transferred.originalName;
         } else {
           transferred = { ...source, name: newName };
           next = updateFolder(next, sourceParentPath, (children) => children.filter((item) => item.name !== sourceName));
         }
-        additions.push(transferred);
+        next = updateFolder(next, a.destination, (children) => [...children, transferred]);
+        changed = true;
       }
-      if (!additions.length) return s;
-      next = updateFolder(next, a.destination, (children) => [...children, ...additions]);
-      return { ...s, fs: next };
+      return changed ? { ...s, fs: next } : fsFailure(s, 'Nessun elemento è stato trasferito. Controlla la selezione e la destinazione.');
     }
     case 'PUSH_NOTIF': {
       const n: Notification = { ...a.n, id: notifSeq++, time: now() };
