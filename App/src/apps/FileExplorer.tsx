@@ -39,6 +39,7 @@ export function FileExplorer({ win }: { win: Win }) {
   const [clipboard, setClipboard] = useState<{ paths: string[][]; mode: 'copy' | 'move' } | null>(null);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; targetPath: string[] | null } | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [properties, setProperties] = useState<{ node: FsNode; path: string[] } | null>(null);
 
   const showContextMenu = (event: React.MouseEvent, targetPath: string[] | null = null) => {
     event.preventDefault();
@@ -290,11 +291,32 @@ export function FileExplorer({ win }: { win: Win }) {
             {selectedPaths.length > 0 && path.slice(0, 2).join('/') !== 'Questo PC/Cestino' && <><button className="fx-context-item" role="menuitem" onClick={() => copyOrCut('move')}>Taglia <span>Ctrl+X</span></button><button className="fx-context-item" role="menuitem" onClick={() => copyOrCut('copy')}>Copia <span>Ctrl+C</span></button></>}
             {clipboard && path.slice(0, 2).join('/') !== 'Questo PC/Cestino' && <button className="fx-context-item" role="menuitem" onClick={() => pasteClipboard(contextMenu.targetPath ?? undefined)}>Incolla <span>Ctrl+V</span></button>}
             {contextMenu.targetPath && path.slice(0, 2).join('/') !== 'Questo PC/Cestino' && selectedPaths.length === 1 && <button className="fx-context-item" role="menuitem" onClick={renameEntry}>Rinomina</button>}
+            {(contextMenu.targetPath || selectedPaths.length === 1) && <button className="fx-context-item" role="menuitem" onClick={() => { const target = contextMenu.targetPath ?? selectedPaths[0]; const item = target ? findNode(target, s.fs) : null; if (item && target) setProperties({ node: item, path: target }); setContextMenu(null); }}>Proprietà</button>}
             {(contextMenu.targetPath || selectedPaths.length > 0) && <button className="fx-context-item danger" role="menuitem" onClick={deleteEntry}>{path.slice(0, 2).join('/') === 'Questo PC/Cestino' ? 'Elimina definitivamente' : 'Sposta nel Cestino'}</button>}
             <div className="fx-context-separator" />
             <button className="fx-context-item" role="menuitem" onClick={() => { setRefreshKey((key) => key + 1); setContextMenu(null); }}>Aggiorna <span>F5</span></button>
           </div>
         </>
+      )}
+      {properties && (
+        <div role="presentation" onPointerDown={(event) => { if (event.target === event.currentTarget) setProperties(null); }} style={{ position: 'absolute', inset: 0, zIndex: 50, display: 'grid', placeItems: 'center', padding: 18, background: 'rgba(0,0,0,.42)' }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="fx-properties-title" style={{ width: 'min(430px,100%)', border: '1px solid rgba(127,127,127,.3)', borderRadius: 14, padding: 18, background: 'var(--window-bg,#20232b)', color: 'var(--text,inherit)', boxShadow: '0 18px 60px rgba(0,0,0,.35)' }}>
+            <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+              <strong id="fx-properties-title">Proprietà elemento</strong>
+              <button onClick={() => setProperties(null)} aria-label="Chiudi proprietà" style={{ border: 0, background: 'transparent', color: 'inherit', cursor: 'pointer', fontSize: 20 }}>×</button>
+            </header>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(100px,.7fr) minmax(0,1.3fr)', gap: '10px 14px', fontSize: 12 }}>
+              <span style={{ opacity: .65 }}>Nome</span><strong style={{ overflowWrap: 'anywhere' }}>{properties.node.name}</strong>
+              <span style={{ opacity: .65 }}>Tipo</span><strong>{properties.node.type === 'folder' ? 'Cartella' : properties.node.type === 'pc' ? 'Questo PC' : properties.node.type === 'drive' ? 'Unità' : properties.node.type === 'trash' ? 'Cestino' : properties.node.type.toUpperCase()}</strong>
+              <span style={{ opacity: .65 }}>Percorso</span><span style={{ overflowWrap: 'anywhere' }}>{properties.path.join(' / ')}</span>
+              <span style={{ opacity: .65 }}>Dimensione indicata</span><span>{properties.node.size ?? (properties.node.children ? properties.node.children.length + ' elementi' : 'Non disponibile')}</span>
+              <span style={{ opacity: .65 }}>Modificato</span><span>{properties.node.modified ?? 'Non disponibile'}</span>
+              {properties.node.children && <><span style={{ opacity: .65 }}>Contenuto</span><span>{properties.node.children.length} elementi</span></>}
+            </div>
+            <p style={{ fontSize: 11, lineHeight: 1.5, opacity: .58, margin: '16px 0 0' }}>Metadati del filesystem virtuale della demo. Proprietà, permessi, dimensione effettiva e date del disco reale saranno disponibili nell'applicazione nativa.</p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}><button onClick={() => setProperties(null)} style={{ border: 0, borderRadius: 8, padding: '8px 16px', background: 'var(--accent,#2b6ef2)', color: '#fff', cursor: 'pointer' }}>Chiudi</button></div>
+          </section>
+        </div>
       )}
     </div>
   );
