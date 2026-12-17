@@ -72,6 +72,11 @@ function Screen() {
       return !!element && (element.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName));
     };
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.key === 'Escape') {
+        e.preventDefault();
+        d({ type: 'OPEN', app: 'taskmanager' });
+        return;
+      }
       if (e.key === 'Escape') {
         d({ type: 'CLOSE_PANELS' });
         setAltTabOpen(false);
