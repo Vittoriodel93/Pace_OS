@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search, Power, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Image as ImageIcon, Moon, RotateCw, LockKeyhole, Server, Gamepad2, Spade, Music, ShoppingBag } from 'lucide-react';
+import { Search, Power, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Image as ImageIcon, Moon, RotateCw, LockKeyhole, Server, Gamepad2, Spade, Music, ShoppingBag, Activity } from 'lucide-react';
 import type { AppId } from '@/types';
 import { useOs } from '@/store/os';
 
@@ -14,6 +14,7 @@ const ALL: { app: AppId; label: string; icon: React.ReactNode }[] = [
   { app: 'solitaire', label: 'Solitario', icon: <Spade size={22} /> },
   { app: 'audio', label: 'Lettore audio', icon: <Music size={22} /> },
   { app: 'store', label: 'Pace App Center', icon: <ShoppingBag size={22} /> },
+  { app: 'taskmanager', label: 'Gestione attività', icon: <Activity size={22} /> },
 ];
 
 
