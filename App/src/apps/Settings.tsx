@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Monitor, Bluetooth, Wifi, Palette, AppWindow, User, ShieldCheck, RefreshCw, Sun, Moon, Gamepad2, Globe, Volume2, Bell, Clock, Languages, HardDrive, Battery, Keyboard, RotateCcw, Database } from 'lucide-react';
+import { Monitor, Bluetooth, Wifi, Palette, AppWindow, User, ShieldCheck, RefreshCw, Sun, Moon, Gamepad2, Globe, Volume2, Bell, Clock, Languages, HardDrive, Battery, Keyboard, RotateCcw, Database, Info } from 'lucide-react';
 import { useOs } from '@/store/os';
 
 const ACCENTS = ['#2b6ef2', '#7c5cff', '#0e8a72', '#4caf50', '#e8a33d', '#e05d44', '#68707c'];
 
 const PAGES = [
   { id: 'system', icon: <Monitor size={16} />, label: 'Sistema' },
+  { id: 'about', icon: <Info size={16} />, label: 'Informazioni sistema' },
   { id: 'display', icon: <Sun size={16} />, label: 'Schermo' },
   { id: 'sound', icon: <Volume2 size={16} />, label: 'Audio' },
   { id: 'notifications', icon: <Bell size={16} />, label: 'Notifiche' },
@@ -153,6 +154,43 @@ export function Settings() {
                 <p>Kernel Linux · Shell Qt/QML (obiettivo) · Prototipo web</p>
               </div>
             </div>
+          </>
+        )}
+        {page === 'about' && (
+          <>
+            <h2 className="st-h">Informazioni sistema</h2>
+            <p className="st-desc">Informazioni sul dispositivo e sulla versione di PaceOS, organizzate come nella pagina "Informazioni" di Windows.</p>
+            <div className="st-card">
+              <div className="st-about">
+                <div className="st-logo">P</div>
+                <div>
+                  <strong>PaceOS</strong>
+                  <p>Versione 0.1.2 · Edizione prototipo</p>
+                  <p>Ambiente desktop Kimi · Interfaccia React</p>
+                </div>
+              </div>
+            </div>
+            <h3 className="st-sub">Specifiche dispositivo</h3>
+            <div className="st-card">
+              <div className="st-row"><span>Nome dispositivo</span><strong>PaceOS</strong></div>
+              <div className="st-row"><span>Sistema host rilevato</span><span className="st-dim">{navigator.platform || 'Non disponibile'}</span></div>
+              <div className="st-row"><span>Processori logici disponibili</span><strong>{navigator.hardwareConcurrency || 'Non comunicato dal browser'}</strong></div>
+              <div className="st-row"><span>Memoria indicativa esposta al browser</span><strong>{(navigator as Navigator & { deviceMemory?: number }).deviceMemory ? `${(navigator as Navigator & { deviceMemory?: number }).deviceMemory} GB` : 'Non comunicata'}</strong></div>
+              <div className="st-row"><span>Architettura / user agent</span><span className="st-dim">{navigator.userAgent}</span></div>
+              <div className="st-row"><span>Risoluzione schermo</span><strong>{window.screen.width} × {window.screen.height}</strong></div>
+              <div className="st-row"><span>Area finestra</span><strong>{window.innerWidth} × {window.innerHeight}</strong></div>
+              <div className="st-row"><span>Tipo di visualizzazione</span><strong>{window.matchMedia('(pointer: coarse)').matches ? 'Touch / puntatore mobile' : 'Puntatore preciso'}</strong></div>
+            </div>
+            <h3 className="st-sub">Specifiche PaceOS</h3>
+            <div className="st-card">
+              <div className="st-row"><span>Interfaccia</span><strong>React + Vite</strong></div>
+              <div className="st-row"><span>Lingua interfaccia</span><strong>{st.lang === 'it' ? 'Italiano' : 'English'}</strong></div>
+              <div className="st-row"><span>Lingua browser</span><strong>{navigator.language || 'Non disponibile'}</strong></div>
+              <div className="st-row"><span>Fuso orario</span><strong>{Intl.DateTimeFormat().resolvedOptions().timeZone || 'Non disponibile'}</strong></div>
+              <div className="st-row"><span>Connessione</span><span className="st-pill">{online ? 'Online' : 'Offline'}</span></div>
+              <div className="st-row"><span>Ambiente sicuro HTTPS</span><span className="st-pill">{window.isSecureContext ? 'Sì' : 'No'}</span></div>
+            </div>
+            <p className="st-desc">Nota: queste sono le informazioni che il browser rende disponibili alla demo. Modello esatto di CPU/GPU, RAM fisica completa, scheda madre, seriali, kernel Linux e versione dei driver saranno mostrati quando PaceOS sarà collegato al servizio di sistema nativo. I valori non disponibili non vengono inventati.</p>
           </>
         )}
         {page === 'display' && (
