@@ -25,11 +25,11 @@ export function StartMenu() {
   const [pinned, setPinned] = useState<AppId[]>(() => {
     try {
       const saved = window.localStorage.getItem('paceos-pinned-apps');
-      if (!saved) return ['explorer', 'settings', 'paceai', 'snake', 'solitaire', 'store'];
+      if (!saved) return ['explorer', 'settings', 'paceai', 'snake', 'solitaire', 'store', 'taskmanager'];
       const parsed = JSON.parse(saved) as AppId[];
       return parsed.filter((app) => ALL.some((entry) => entry.app === app));
     } catch {
-      return ['explorer', 'settings', 'paceai', 'snake', 'solitaire'];
+      return ['explorer', 'settings', 'paceai', 'snake', 'solitaire', 'taskmanager'];
     }
   });
   const [powerMenuOpen, setPowerMenuOpen] = useState(false);
