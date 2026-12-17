@@ -60,7 +60,7 @@ export function Desktop() {
 
   const openItem = (item: FsNode, path: string[]) => {
     if (item.type === 'txt') d({ type: 'OPEN', app: 'notepad', payload: { name: item.name, content: item.content ?? '', path: JSON.stringify(path) } });
-    else if (item.type === 'image') d({ type: 'OPEN', app: 'viewer', payload: { name: item.name, tint: item.tint ?? '' } });
+    else if (item.type === 'image') d({ type: 'OPEN', app: 'viewer', payload: { name: item.name, tint: item.tint ?? '', src: item.content ?? '' } });
     else d({ type: 'OPEN', app: 'explorer', payload: { path: JSON.stringify(path) } });
     setMenu(null);
   };
