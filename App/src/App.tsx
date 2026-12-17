@@ -116,7 +116,7 @@ function Screen() {
   if (s.locked) return <LockScreen />;
 
   return (
-    <div className="os-root" data-theme={settings.mode} style={{ ['--accent' as string]: settings.accent, ['--panel-alpha' as string]: settings.transparency }}>
+    <div className={`os-root ${settings.highContrast ? "demo-high-contrast" : ""} ${settings.reduceMotion ? "demo-reduce-motion" : ""} ${settings.largerText ? "demo-larger-text" : ""}`} data-theme={settings.mode} style={{ ['--accent' as string]: settings.accent, ['--panel-alpha' as string]: settings.transparency }}>
       <div className="wallpaper" aria-hidden="true" />
       {(s.startOpen || s.notifOpen) && (
         <div className="scrim scrim-full" onClick={() => d({ type: 'CLOSE_PANELS' })} aria-hidden="true" />
