@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, House, Search, LayoutGrid, List, Folder, FileText, Image as ImageIcon, File, FileSpreadsheet, Presentation, HardDrive, Trash2, Star, ChevronRight, Music, Film, Download, Monitor } from 'lucide-react';
+import { ArrowLeft, ArrowRight, House, Search, LayoutGrid, List, Folder, FileText, Image as ImageIcon, File, FileSpreadsheet, Presentation, HardDrive, Trash2, Star, ChevronRight, Music, Film, Download, Monitor, Music2 } from 'lucide-react';
 import type { FsNode, Win } from '@/types';
 import { findNode } from '@/store/os';
 import { useOs } from '@/store/os';
@@ -14,6 +14,7 @@ const ICONS: Record<FsNode['type'], React.ReactNode> = {
   drive: <HardDrive size={44} className="text-slate-300" strokeWidth={1.2} />,
   trash: <Trash2 size={44} className="text-slate-300" strokeWidth={1.2} />,
   image: <ImageIcon size={44} className="text-violet-300" strokeWidth={1.2} />,
+  audio: <Music2 size={44} className="text-pink-300" strokeWidth={1.2} />,
 };
 
 function SideItem({ icon, label, onClick, depth = 0 }: { icon: React.ReactNode; label: string; onClick: () => void; depth?: number }) {
@@ -158,6 +159,7 @@ export function FileExplorer({ win }: { win: Win }) {
   const openNode = (c: FsNode, fullPath: string[] = [...path, c.name]) => {
     if (c.type === 'txt') d({ type: 'OPEN', app: 'notepad', payload: { name: c.name, content: c.content ?? '', path: JSON.stringify(fullPath) } });
     else if (c.type === 'image') d({ type: 'OPEN', app: 'viewer', payload: { name: c.name, tint: c.tint ?? '' } });
+    else if (c.type === 'audio') d({ type: 'OPEN', app: 'audio', payload: { name: c.name, src: c.content ?? '' } });
     else nav(fullPath);
   };
 
