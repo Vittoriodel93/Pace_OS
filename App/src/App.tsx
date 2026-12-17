@@ -16,6 +16,7 @@ import { ImageViewer } from '@/apps/ImageViewer';
 import { SnakeGame, SolitaireGame } from '@/apps/Games';
 import { AudioPlayer } from '@/apps/AudioPlayer';
 import { AppCenter } from '@/apps/AppCenter';
+import { TaskManager } from '@/apps/TaskManager';
 import type { Win } from '@/types';
 
 function AppFor({ win }: { win: Win }) {
@@ -30,6 +31,7 @@ function AppFor({ win }: { win: Win }) {
     case 'solitaire': return <SolitaireGame />;
     case 'audio': return <AudioPlayer win={win} />;
     case 'store': return <AppCenter />;
+    case 'taskmanager': return <TaskManager />;
   }
 }
 
