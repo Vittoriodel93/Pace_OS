@@ -21,7 +21,7 @@ export function PaceAI() {
 
   const reply = (text: string): string => {
     const q = text.toLowerCase();
-    if (/(ciao|buongiorno|buonasera|hey)/.test(q)) return 'Ciao! Sono PaceAI nella demo web di PaceOS. Posso aprire le app del prototipo e modificare le preferenze disponibili; le funzioni hardware richiedono l'integrazione desktop nativa.';
+    if (/(ciao|buongiorno|buonasera|hey)/.test(q)) return "Ciao! Sono PaceAI nella demo web di PaceOS. Posso aprire le app del prototipo e modificare le preferenze disponibili; le funzioni hardware richiedono l'integrazione desktop nativa.";
     if (/(apri|open).*(impostazioni|settings)/.test(q)) { d({ type: 'OPEN', app: 'settings' }); return 'Ho aperto le Impostazioni per te.'; }
     if (/(apri|open).*(file|esplora|explorer|documenti)/.test(q)) { d({ type: 'OPEN', app: 'explorer' }); return 'Ecco l\'Esplora File. Trovi i tuoi documenti nella cartella Documenti.'; }
     if (/(apri|open).*(terminale|terminal)/.test(q)) { d({ type: 'OPEN', app: 'terminal' }); return 'Terminale aperto. Prova il comando "neofetch".'; }
