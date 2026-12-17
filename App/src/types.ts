@@ -1,4 +1,4 @@
-export type AppId = 'explorer' | 'settings' | 'terminal' | 'paceai' | 'notepad' | 'viewer' | 'snake' | 'solitaire' | 'audio';
+export type AppId = 'explorer' | 'settings' | 'terminal' | 'paceai' | 'notepad' | 'viewer' | 'snake' | 'solitaire' | 'audio' | 'store';
 
 export interface Win {
   id: number;
