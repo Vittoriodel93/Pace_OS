@@ -20,8 +20,8 @@ const PAGES = [
   { id: 'accessibility', icon: <Keyboard size={16} />, label: 'Accessibilità' },
   { id: 'privacy', icon: <ShieldCheck size={16} />, label: 'Privacy e sicurezza' },
   { id: 'storage', icon: <HardDrive size={16} />, label: 'Archiviazione' },
-  { id: 'power', icon: <Battery size={16} />, label: 'Alimentazione' },
-  { id: 'updates', icon: <RefreshCw size={16} />, label: 'Aggiornamenti' },
+  { id: 'power', icon: <Battery size={16} />, label: 'Batteria e alimentazione' },
+  { id: 'updates', icon: <RefreshCw size={16} />, label: 'Windows Update / PaceOS' },
   { id: 'recovery', icon: <RotateCcw size={16} />, label: 'Ripristino' },
 ] as const;
 
@@ -48,6 +48,44 @@ export function Settings() {
     } catch { return defaults; }
   });
   const [updateChecked, setUpdateChecked] = useState(false);
+  const [updateStatus, setUpdateStatus] = useState<'idle' | 'checking' | 'unavailable'>('idle');
+  const [battery, setBattery] = useState<{ level: number; charging: boolean; chargingTime: number; dischargingTime: number } | null>(null);
+  const [powerSaver, setPowerSaver] = useState(false);
+
+  useEffect(() => {
+    let manager: (EventTarget & { level: number; charging: boolean; chargingTime: number; dischargingTime: number }) | null = null;
+    let active = true;
+    const updateBattery = () => {
+      if (!manager || !active) return;
+      setBattery({
+        level: Math.round(manager.level * 100),
+        charging: manager.charging,
+        chargingTime: manager.chargingTime,
+        dischargingTime: manager.dischargingTime,
+      });
+    };
+    const getBattery = navigator as Navigator & { getBattery?: () => Promise<EventTarget & { level: number; charging: boolean; chargingTime: number; dischargingTime: number }> };
+    if (getBattery.getBattery) {
+      getBattery.getBattery().then((result) => {
+        if (!active) return;
+        manager = result;
+        updateBattery();
+        result.addEventListener('levelchange', updateBattery);
+        result.addEventListener('chargingchange', updateBattery);
+        result.addEventListener('chargingtimechange', updateBattery);
+        result.addEventListener('dischargingtimechange', updateBattery);
+      }).catch(() => { if (active) setBattery(null); });
+    }
+    return () => {
+      active = false;
+      if (manager) {
+        manager.removeEventListener('levelchange', updateBattery);
+        manager.removeEventListener('chargingchange', updateBattery);
+        manager.removeEventListener('chargingtimechange', updateBattery);
+        manager.removeEventListener('dischargingtimechange', updateBattery);
+      }
+    };
+  }, []);
   const patchPrefs = (patch: Partial<DemoPrefs>) => setPrefs((current) => ({ ...current, ...patch }));
   useEffect(() => {
     try { window.localStorage.setItem('paceos-settings-demo-v1', JSON.stringify(prefs)); } catch { /* browser storage unavailable */ }
@@ -239,10 +277,45 @@ export function Settings() {
         )}
         {page === 'power' && (
           <>
-            <h2 className="st-h">Alimentazione</h2>
+            <h2 className="st-h">Batteria e alimentazione</h2>
             <div className="st-card">
-              <p className="st-desc">Nella demo web i comandi Sospendi, Riavvia e Arresta mostrano soltanto una notifica: un browser non può controllare l'alimentazione del computer. La versione desktop userà logind/DBus con conferme e controlli sulle attività NAS.</p>
+              <div className="st-row"><span><Battery size={16} /> Livello batteria</span><strong>{battery ? `${battery.level}%` : 'Non disponibile nel browser'}</strong></div>
+              {battery && <div className="st-row"><span>Stato</span><span className="st-pill">{battery.charging ? 'In carica' : 'Alimentazione a batteria'}</span></div>}
+              {battery && <div className="st-row"><span>Autonomia stimata</span><strong>{battery.charging ? (Number.isFinite(battery.chargingTime) ? (battery.chargingTime === 0 ? 'Carica completa' : `${Math.round(battery.chargingTime / 60)} min alla carica`) : 'Non comunicata') : (Number.isFinite(battery.dischargingTime) ? (battery.dischargingTime === Infinity ? 'Non comunicata' : `${Math.round(battery.dischargingTime / 60)} min rimanenti`) : 'Non comunicata')}</strong></div>}
+              <p className="st-desc">{battery ? 'Dati letti dal Battery Status API del browser; possono essere limitati o non aggiornati dal dispositivo.' : 'Il browser o il dispositivo non espone informazioni batteria. Nella shell nativa useremo UPower per leggere batteria, alimentatore e stato energetico.'}</p>
             </div>
+            <div className="st-card">
+              <div className="st-row"><span>Risparmio energetico (preferenza demo)</span><button role="switch" aria-checked={powerSaver} className={`st-switch ${powerSaver ? 'on' : ''}`} onClick={() => setPowerSaver((value) => !value)}><span className="st-knob" /></button></div>
+              <p className="st-desc">{powerSaver ? 'Preferenza demo attiva: nessuna limitazione hardware viene applicata.' : 'Attiva la preferenza di risparmio energetico del prototipo.'}</p>
+              <div className="st-row"><span>Sospensione automatica</span><span className="st-pill">Servizio nativo richiesto</span></div>
+              <div className="st-row"><span>Chiusura coperchio / pulsante di accensione</span><span className="st-pill">Servizio nativo richiesto</span></div>
+              <p className="st-desc">Le opzioni sono mostrate come configurazione futura: il browser non può cambiare le politiche di alimentazione del computer.</p>
+            </div>
+          </>
+        )}
+        {page === 'updates' && (
+          <>
+            <h2 className="st-h">Aggiornamenti PaceOS</h2>
+            <div className="st-card">
+              <div className="st-about">
+                <div className="st-logo"><RefreshCw size={22} /></div>
+                <div><strong>PaceOS · Edizione prototipo</strong><p>Versione demo 0.1.2</p><p>Canale: prototipo web</p></div>
+              </div>
+              <div className="st-row"><span>Stato connessione</span><span className="st-pill">{online ? 'Browser online' : 'Offline'}</span></div>
+              <div className="st-row"><span>Ultimo controllo</span><strong>{updateChecked ? 'Controllo eseguito in questa sessione' : 'Mai in questa sessione'}</strong></div>
+              <button className="st-action" disabled={updateStatus === 'checking'} onClick={() => {
+                setUpdateStatus('checking');
+                setUpdateChecked(true);
+                window.setTimeout(() => {
+                  setUpdateStatus('unavailable');
+                  notify('Aggiornamenti PaceOS', 'Controllo completato', 'Il feed ufficiale delle release non è ancora collegato alla demo. Nessun aggiornamento è stato installato.', 'bell');
+                }, 650);
+              }}><RefreshCw size={15} /> {updateStatus === 'checking' ? 'Controllo in corso…' : 'Controlla aggiornamenti'}</button>
+              {updateStatus === 'unavailable' && <p className="st-desc">Controllo dimostrativo completato. Il catalogo release, il download verificato, la firma e l'installazione automatica saranno collegati al servizio aggiornamenti nativo. Non è stato scaricato né installato nulla.</p>}
+              <p className="st-desc">Questa pagina prova l'esperienza di aggiornamento. Per distribuire aggiornamenti reali servono un feed di release firmate, verifica integrità, rollback e conferma dell'utente.</p>
+            </div>
+            <h3 className="st-sub">Cronologia aggiornamenti</h3>
+            <div className="st-card"><p className="st-desc">Nessun aggiornamento installato registrato dalla demo.</p></div>
           </>
         )}
         {page === 'recovery' && (
