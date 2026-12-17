@@ -271,10 +271,10 @@ export function Settings() {
             <h2 className="st-h">Bluetooth</h2>
             <div className="st-card">
               <div className="st-row">
-                <span>Radio Bluetooth</span>
-                <span className="st-pill">Non collegata</span>
+                <span>Bluetooth (interruttore demo)</span>
+                <button role="switch" aria-checked={st.bluetooth} className={`st-switch ${st.bluetooth ? 'on' : ''}`} onClick={() => { const bluetooth = !st.bluetooth; d({ type: 'SET', patch: { bluetooth } }); notify('Dispositivi', 'Bluetooth demo', bluetooth ? 'Indicatore Bluetooth attivato. La radio reale non viene modificata.' : 'Indicatore Bluetooth disattivato.', 'bluetooth'); }}><span className="st-knob" /></button>
               </div>
-              <p className="st-desc">La demo web non può attivare o disattivare la radio Bluetooth del computer. Il controllo sarà collegato al servizio nativo PaceOS.</p>
+              <p className="st-desc">Il comando modifica e salva l’indicatore Bluetooth del prototipo. La radio Bluetooth reale e la ricerca dei dispositivi richiederanno il servizio nativo PaceOS.</p>
             </div>
           </>
         )}
@@ -283,10 +283,14 @@ export function Settings() {
             <h2 className="st-h">Rete e Internet</h2>
             <div className="st-card">
               <div className="st-row">
-                <span><Wifi size={16} /> Connessione del browser</span>
+                <span><Wifi size={16} /> Wi-Fi (interruttore demo)</span>
+                <button role="switch" aria-checked={st.wifi} className={`st-switch ${st.wifi ? 'on' : ''}`} onClick={() => { const wifi = !st.wifi; d({ type: 'SET', patch: { wifi } }); notify('Rete', 'Wi-Fi demo', wifi ? 'Indicatore Wi-Fi attivato. La radio reale non viene modificata.' : 'Indicatore Wi-Fi disattivato.', 'wifi'); }}><span className="st-knob" /></button>
+              </div>
+              <div className="st-row">
+                <span>Connettività del browser</span>
                 <span className="st-pill">{online ? 'Online' : 'Offline'}</span>
               </div>
-              <p className="st-desc">Questo stato indica solo la connettività rilevata dal browser. Nome Wi-Fi, indirizzo IP, DNS e gestione delle schede di rete richiedono il servizio nativo PaceOS.</p>
+              <p className="st-desc">Il pulsante Wi-Fi modifica l’indicatore del prototipo; lo stato Online/Offline proviene dal browser. SSID, indirizzo IP, DNS, reti disponibili e radio reale richiedono il servizio nativo PaceOS.</p>
             </div>
           </>
         )}
