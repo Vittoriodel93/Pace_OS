@@ -15,6 +15,7 @@ import { Notepad } from '@/apps/Notepad';
 import { ImageViewer } from '@/apps/ImageViewer';
 import { SnakeGame, SolitaireGame } from '@/apps/Games';
 import { AudioPlayer } from '@/apps/AudioPlayer';
+import { AppCenter } from '@/apps/AppCenter';
 import type { Win } from '@/types';
 
 function AppFor({ win }: { win: Win }) {
@@ -28,6 +29,7 @@ function AppFor({ win }: { win: Win }) {
     case 'snake': return <SnakeGame />;
     case 'solitaire': return <SolitaireGame />;
     case 'audio': return <AudioPlayer win={win} />;
+    case 'store': return <AppCenter />;
   }
 }
 
