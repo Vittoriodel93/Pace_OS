@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode, type CSSProperties } from 'react';
 import { Activity, AppWindow, Clock3, Cpu, MemoryStick, Minimize2, RefreshCw, X } from 'lucide-react';
 import { useOs } from '@/store/os';
 
@@ -75,10 +75,10 @@ export function TaskManager() {
   );
 }
 
-function Metric({ icon, label, value, detail }: { icon: React.ReactNode; label: string; value: string; detail: string }) {
+function Metric({ icon, label, value, detail }: { icon: ReactNode; label: string; value: string; detail: string }) {
   return <div style={{ ...panelStyle, padding: 13 }}><div style={{ display: 'flex', alignItems: 'center', gap: 7, opacity: .72, fontSize: 11 }}>{icon}{label}</div><div style={{ fontSize: 19, fontWeight: 750, marginTop: 8 }}>{value}</div><div style={{ opacity: .58, fontSize: 10, marginTop: 3 }}>{detail}</div></div>;
 }
 
-const panelStyle: React.CSSProperties = { border: '1px solid rgba(127,127,127,.2)', borderRadius: 12, background: 'rgba(127,127,127,.06)', padding: 14 };
-const buttonStyle: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 7, border: '1px solid rgba(127,127,127,.25)', borderRadius: 8, padding: '8px 11px', background: 'rgba(127,127,127,.1)', color: 'inherit', cursor: 'pointer', fontSize: 12 };
-const iconButtonStyle: React.CSSProperties = { display: 'grid', placeItems: 'center', width: 30, height: 30, border: '1px solid rgba(127,127,127,.22)', borderRadius: 7, background: 'rgba(127,127,127,.1)', color: 'inherit', cursor: 'pointer' };
+const panelStyle: CSSProperties = { border: '1px solid rgba(127,127,127,.2)', borderRadius: 12, background: 'rgba(127,127,127,.06)', padding: 14 };
+const buttonStyle: CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 7, border: '1px solid rgba(127,127,127,.25)', borderRadius: 8, padding: '8px 11px', background: 'rgba(127,127,127,.1)', color: 'inherit', cursor: 'pointer', fontSize: 12 };
+const iconButtonStyle: CSSProperties = { display: 'grid', placeItems: 'center', width: 30, height: 30, border: '1px solid rgba(127,127,127,.22)', borderRadius: 7, background: 'rgba(127,127,127,.1)', color: 'inherit', cursor: 'pointer' };
