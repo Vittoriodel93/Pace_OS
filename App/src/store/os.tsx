@@ -12,6 +12,9 @@ export const APPS: Record<AppId, { titleKey: keyof typeof dict['it']; icon: stri
   paceai: { titleKey: 'updates', icon: 'sparkles', w: 720, h: 560 },
   notepad: { titleKey: 'apps', icon: 'notepad', w: 640, h: 480 },
   viewer: { titleKey: 'pictures', icon: 'image', w: 720, h: 520 },
+  snake: { titleKey: 'apps', icon: 'gamepad', w: 620, h: 590 },
+  solitaire: { titleKey: 'apps', icon: 'spade', w: 850, h: 620 },
+  audio: { titleKey: 'apps', icon: 'music', w: 560, h: 340 },
 };
 
 const APP_TITLES: Record<AppId, string> = {
@@ -21,6 +24,9 @@ const APP_TITLES: Record<AppId, string> = {
   paceai: 'PaceAI',
   notepad: 'Blocco note',
   viewer: 'Foto',
+  snake: 'Snake',
+  solitaire: 'Solitario',
+  audio: 'Lettore audio',
 };
 
 export const FS: FsNode = {
@@ -40,16 +46,22 @@ export const FS: FsNode = {
       ]},
       { name: 'Note.txt', type: 'txt', size: '1 KB', modified: '22/05/2025 09:40', content: 'Benvenuto in PaceOS!\nQuesto è il file system virtuale del prototipo.\nProva ad aprire le cartelle e i file.' },
       { name: 'Presentazione.pptx', type: 'slide', size: '2.4 MB', modified: '15/05/2025 10:05' },
+      { name: 'Benvenuto in PaceOS.txt', type: 'txt', size: '1 KB', content: 'Benvenuto!\n\nQuesta è la cartella Documenti del tuo profilo PaceOS.\n\nQui puoi organizzare appunti, progetti e file personali.' },
     ]},
     { name: 'Immagini', type: 'folder', modified: '18/05/2025 20:11', children: [
       { name: 'Lago al tramonto.jpg', type: 'image', size: '3.1 MB', modified: '18/05/2025 20:12', tint: 'linear-gradient(160deg,#f7b733,#7f4a8c,#1a2a6c)' },
       { name: 'Montagne.jpg', type: 'image', size: '2.8 MB', modified: '17/05/2025 09:03', tint: 'linear-gradient(160deg,#a8c0ff,#3f2b96)' },
       { name: 'Bosco.jpg', type: 'image', size: '2.2 MB', modified: '10/05/2025 16:47', tint: 'linear-gradient(160deg,#56ab2f,#a8e063)' },
+      { name: 'Mare.jpg', type: 'image', size: '1.9 MB', modified: '17/12/2026', tint: 'linear-gradient(160deg,#00c6ff,#0072ff,#062b59)' },
+      { name: 'Aurora.jpg', type: 'image', size: '2.4 MB', modified: '17/12/2026', tint: 'linear-gradient(160deg,#00f5a0,#00d9f5,#4326a8)' },
     ]},
     { name: 'Musica', type: 'folder', modified: '11/05/2025 13:29', children: [
-      { name: 'Playlist estiva.mp3', type: 'doc', size: '8.4 MB', modified: '11/05/2025 13:30' },
+      { name: 'Campanella.wav', type: 'audio', size: '1 KB', modified: '17/12/2026', content: 'data:audio/wav;base64,${B1}' },
+      { name: 'Avvio PaceOS.wav', type: 'audio', size: '1 KB', modified: '17/12/2026', content: 'data:audio/wav;base64,${B2}' },
     ]},
-    { name: 'Video', type: 'folder', modified: '08/05/2025 19:54', children: [] },
+    { name: 'Video', type: 'folder', modified: '08/05/2025 19:54', children: [
+      { name: 'Video di esempio.txt', type: 'txt', size: '1 KB', content: 'La cartella Video è pronta per i tuoi contenuti.' },
+    ] },
     { name: 'Download', type: 'folder', modified: '22/05/2025 08:12', children: [
       { name: 'paceos-wallpaper.zip', type: 'doc', size: '12 MB', modified: '22/05/2025 08:12' },
     ]},
