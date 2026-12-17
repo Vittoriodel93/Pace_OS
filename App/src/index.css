@@ -833,3 +833,17 @@
   cursor: pointer;
 }
 .tb-window-switcher:hover { color: var(--text); background: var(--hover); }
+
+
+/* Accessibility preferences for the browser demo Settings panel. */
+.st-root.demo-high-contrast .st-card,
+.st-root.demo-high-contrast .st-side-item { border-color: var(--text); }
+.st-root.demo-high-contrast .st-desc,
+.st-root.demo-high-contrast .st-dim { color: var(--text); }
+.st-root.demo-larger-text { font-size: 1.08em; }
+.st-root.demo-larger-text .st-row,
+.st-root.demo-larger-text .st-desc,
+.st-root.demo-larger-text .st-side-item { font-size: 1.08em; }
+.st-root.demo-reduce-motion *,
+.st-root.demo-reduce-motion *::before,
+.st-root.demo-reduce-motion *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
