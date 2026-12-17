@@ -1,6 +1,6 @@
 # Pace Shell — scaffold Qt/QML (Fase 1)
 
-Shell desktop minimale di PaceOS: finestra radice, taskbar con orologio, menu Start e finestre trascinabili con controlli. È il punto di partenza della Fase 1 del Piano Tecnico.
+Shell desktop nativa di PaceOS: finestra radice, taskbar, menu Start e finestre desktop. Include la schermata QML della prima configurazione (OOBE), separata dalla demo web React/Kimi.
 
 ## Requisiti
 - CMake >= 3.20, Ninja, compilatore C++17
@@ -20,15 +20,22 @@ All'interno di una sessione Wayland già attiva (es. Plasma):
 ```
 Su X11 funziona come finestra normale.
 
+Per aprire la procedura di prima configurazione:
+```bash
+./build/paceshell --first-run
+```
+L'installer dovrà passare questo argomento soltanto al primo avvio dopo l'installazione.
+
+## Prima configurazione
+- `qml/onboarding/FirstRunWizard.qml`: benvenuto, lingua/area, profilo, rete, privacy e schermata finale.
+- `docs/installation/FIRST_RUN_OOBE.md`: flusso, sicurezza e contratto con il servizio privilegiato.
+
+**Stato:** interfaccia QML e punto di ingresso sono predisposti. Il provisioning reale (creazione account Linux, password, hostname, locale, rete, privacy e marker di completamento) non è ancora collegato. Non distribuire come OOBE completo finché il servizio nativo non conferma ogni passaggio. La password non deve mai essere salvata in QSettings, JSON o log.
+
 ## Struttura
 - `src/main.cpp`: entry point
-- `qml/Main.qml`: desktop root
+- `qml/Main.qml`: desktop root e ingresso OOBE
+- `qml/onboarding`: procedura di prima configurazione
 - `qml/panels`: taskbar e menu Start
-- `qml/windows`: finestra desktop
+- `qml/windows`: finestre desktop
 - `qml/apps`: placeholder app
-
-## Prossimi passi
-1. Resize a 8 direzioni e snap
-2. Minimizza nella taskbar
-3. Sfondo e icone
-4. Tema chiaro/scuro e accent color
