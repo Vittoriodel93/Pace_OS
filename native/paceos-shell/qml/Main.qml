@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import "panels"
 import "windows"
 import "apps"
+import "onboarding"
 
 Window {
     id: desktop
@@ -18,6 +19,9 @@ Window {
     readonly property color textColor: "#f2f3f7"
     readonly property color dimText: "#f2f3f79e"
     property int __zCounter: 10
+    // The installer launches the native shell with --first-run on first boot.
+    // The browser/Kimi demo is a separate application and never loads this QML.
+    property bool firstRunMode: Qt.application.arguments.indexOf("--first-run") >= 0
 
     ListModel { id: windowsModel }
 
@@ -89,4 +93,15 @@ Window {
         }
     }
     PaceAIPanel { id: aiPanel }
+
+    FirstRunWizard {
+        id: firstRunWizard
+        visible: desktop.firstRunMode
+        onFinished: (preferences) => {
+            // Handoff point for the privileged first-boot service.
+            // Do not mark the system configured until that service confirms success.
+            console.info("PaceOS first-run preferences collected; provisioning service integration is pending.");
+            desktop.firstRunMode = false
+        }
+    }
 }
