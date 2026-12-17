@@ -16,6 +16,7 @@ export const APPS: Record<AppId, { titleKey: keyof typeof dict['it']; icon: stri
   solitaire: { titleKey: 'apps', icon: 'spade', w: 850, h: 620 },
   audio: { titleKey: 'apps', icon: 'music', w: 560, h: 340 },
   store: { titleKey: 'apps', icon: 'package', w: 1040, h: 720 },
+  taskmanager: { titleKey: 'apps', icon: 'activity', w: 780, h: 620 },
 };
 
 const APP_TITLES: Record<AppId, string> = {
@@ -29,6 +30,7 @@ const APP_TITLES: Record<AppId, string> = {
   solitaire: 'Solitario',
   audio: 'Lettore audio',
   store: 'Pace App Center',
+  taskmanager: 'Gestione attività',
 };
 
 export const FS: FsNode = {
