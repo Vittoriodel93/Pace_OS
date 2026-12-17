@@ -432,7 +432,7 @@ function createInitialState(): OsState {
     return {
       ...base,
       settings: { ...base.settings, ...(saved.settings ?? {}) },
-      fs: validFs ? saved.fs as FsNode : base.fs,
+      fs: validFs ? mergeDemoSeed(saved.fs as FsNode, base.fs) : base.fs,
       windows,
       desktops,
       activeDesktopId,
@@ -443,6 +443,19 @@ function createInitialState(): OsState {
   } catch {
     return base;
   }
+}
+
+function mergeDemoSeed(current: FsNode, defaults: FsNode): FsNode {
+  if (current.type !== 'folder' && current.type !== 'pc') return current;
+  const existing = current.children ?? [];
+  const seeded = (defaults.children ?? []).map((item) => {
+    const found = existing.find((child) => child.name === item.name);
+    if (!found) return item;
+    if ((found.type === 'folder' || found.type === 'pc') && (item.type === 'folder' || item.type === 'pc')) return mergeDemoSeed(found, item);
+    return found;
+  });
+  const extras = existing.filter((child) => !(defaults.children ?? []).some((item) => item.name === child.name));
+  return { ...current, children: [...seeded, ...extras] };
 }
 
 export function OsProvider({ children }: { children: React.ReactNode }) {
