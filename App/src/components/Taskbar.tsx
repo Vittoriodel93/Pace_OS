@@ -114,7 +114,7 @@ export function Taskbar() {
         <button className={`tray-ico ${st.wifi && online ? "" : "tray-off"}`} title={st.wifi ? (online ? "Wi-Fi demo attivo · browser online" : "Wi-Fi demo attivo · browser offline") : "Wi-Fi demo disattivato"} aria-label="Stato Wi-Fi demo" onClick={() => d({ type: "OPEN", app: "settings" })}>{st.wifi && online ? <Wifi size={15} /> : <WifiOff size={15} />}</button>
         <button className={`tray-ico ${st.bluetooth ? "" : "tray-off"}`} title={st.bluetooth ? "Bluetooth demo attivo" : "Bluetooth demo disattivato"} aria-label="Stato Bluetooth demo" onClick={() => d({ type: "OPEN", app: "settings" })}><Bluetooth size={15} /></button>
         <span className="tray-ico tray-off" title="Volume: integrazione audio di sistema non disponibile nella demo"><Volume2 size={15} /></span>
-        <span className="tray-ico tray-off" title="Batteria: integrazione del servizio di sistema non disponibile"><BatteryFull size={16} /></span>
+        <button className={`tray-ico ${batteryLevel === null ? "tray-off" : ""}`} title={batteryLevel === null ? "Batteria: il browser non espone i dati" : `Batteria ${batteryLevel}%${isCharging ? " · in carica" : ""}`} aria-label={batteryLevel === null ? "Batteria non disponibile" : `Batteria ${batteryLevel}%`} onClick={() => d({ type: "OPEN", app: "settings" })}><BatteryFull size={16} />{batteryLevel !== null && <small className="tray-battery-level">{batteryLevel}%</small>}</button>
         <button className="tray-ico tray-bell" onClick={() => d({ type: 'TOGGLE_NOTIF' })} aria-label="Notifiche">
           <Bell size={15} />
           {s.notifs.length > 0 && <span className="tray-badge">{s.notifs.length}</span>}
