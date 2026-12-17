@@ -158,7 +158,7 @@ export function FileExplorer({ win }: { win: Win }) {
 
   const openNode = (c: FsNode, fullPath: string[] = [...path, c.name]) => {
     if (c.type === 'txt') d({ type: 'OPEN', app: 'notepad', payload: { name: c.name, content: c.content ?? '', path: JSON.stringify(fullPath) } });
-    else if (c.type === 'image') d({ type: 'OPEN', app: 'viewer', payload: { name: c.name, tint: c.tint ?? '' } });
+    else if (c.type === 'image') d({ type: 'OPEN', app: 'viewer', payload: { name: c.name, tint: c.tint ?? '', src: c.content ?? '' } });
     else if (c.type === 'audio') d({ type: 'OPEN', app: 'audio', payload: { name: c.name, src: c.content ?? '' } });
     else nav(fullPath);
   };
