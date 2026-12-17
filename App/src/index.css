@@ -945,3 +945,22 @@
   }
   .st-content { min-height: 0; padding: 14px 12px; }
 }
+
+
+/* Global demo accessibility preferences */
+.os-root.demo-high-contrast { --border: rgba(255,255,255,.55); --dim: var(--text); --faint: var(--text); }
+.os-root[data-theme="light"].demo-high-contrast { --border: rgba(0,0,0,.55); }
+.os-root.demo-high-contrast button { outline-offset: 2px; }
+.os-root.demo-larger-text { font-size: 1.08em; }
+.os-root.demo-larger-text .start-app,
+.os-root.demo-larger-text .start-list-item,
+.os-root.demo-larger-text .st-row,
+.os-root.demo-larger-text .st-desc { font-size: 1.08em; }
+.os-root.demo-reduce-motion *,
+.os-root.demo-reduce-motion *::before,
+.os-root.demo-reduce-motion *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
+}
