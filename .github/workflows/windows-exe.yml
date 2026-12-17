@@ -1,0 +1,39 @@
+name: PaceOS Windows EXE
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            App/package-lock.json
+            windows/package-lock.json
+
+      - name: Install Windows wrapper dependencies
+        working-directory: windows
+        run: npm install
+
+      - name: Build PaceOS installer
+        working-directory: windows
+        run: npm run dist:win
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: PaceOS-Windows-Installer
+          path: windows/dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
