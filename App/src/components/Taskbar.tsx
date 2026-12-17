@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Wifi, WifiOff, Bluetooth, Volume2, Bell, Search, BatteryFull, Gamepad2, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Monitor, Plus, AppWindow } from 'lucide-react';
+import { Wifi, WifiOff, Bluetooth, Volume2, Bell, Search, BatteryFull, Gamepad2, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Monitor, Plus, AppWindow, Activity } from 'lucide-react';
 import type { AppId } from '@/types';
 import { useOs } from '@/store/os';
 
-export const APP_ICONS: Record<AppId, React.ReactNode> = {
+export const APP_ICONS: Partial<Record<AppId, React.ReactNode>> = {
   explorer: <Folder size={20} />,
   terminal: <TerminalSquare size={20} />,
   notepad: <StickyNote size={20} />,
   paceai: <Sparkles size={20} />,
   settings: <SettingsIcon size={20} />,
   viewer: <Bell size={20} />,
+  taskmanager: <Activity size={20} />,
 };
 
 export const PINNED: AppId[] = ['explorer', 'terminal', 'notepad', 'paceai', 'settings'];
