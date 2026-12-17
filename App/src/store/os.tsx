@@ -382,7 +382,7 @@ const initial: OsState = {
     id: notifSeq++,
     app: 'PaceAI', title: 'Benvenuto in PaceOS', body: 'Il prototipo del desktop è pronto. Esplora le app!', time: now(), icon: 'sparkles',
   }],
-  settings: { mode: 'dark', accent: '#2b6ef2', transparency: 0.78, gameMode: false, wifi: true, bluetooth: false, volume: 60, brightness: 80, lang: 'it' },
+  settings: { mode: 'dark', accent: '#2b6ef2', transparency: 0.78, gameMode: false, wifi: true, bluetooth: false, volume: 60, brightness: 80, lang: 'it', notifications: true, doNotDisturb: false, highContrast: false, reduceMotion: false, largerText: false },
   fs: FS,
   zTop: 10,
 };
@@ -452,8 +452,10 @@ export function OsProvider({ children }: { children: React.ReactNode }) {
     }
   }, [s.settings, s.fs, s.windows, s.desktops, s.activeDesktopId, s.nextDesktopId, s.activeId, s.zTop]);
   const t = (k: keyof typeof dict['it']) => dict[s.settings.lang][k] ?? dict.it[k];
-  const notify = (app: string, title: string, body: string, icon = 'bell') =>
+  const notify = (app: string, title: string, body: string, icon = 'bell') => {
+    if (!s.settings.notifications || s.settings.doNotDisturb) return;
     d({ type: 'PUSH_NOTIF', n: { app, title, body, icon } });
+  };
   const v = useMemo(() => ({ s, d, t, notify }), [s, t, notify]);
   return <OsCtx.Provider value={v}>{children}</OsCtx.Provider>;
 }
