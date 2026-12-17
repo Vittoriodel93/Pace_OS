@@ -67,6 +67,7 @@
 ## 0.4 — Integrazione e stabilizzazione
 - [ ] Sessione Wayland dedicata e login manager.
 - [x] Contratto D-Bus locale v1 per alimentazione, sessione e inventario dispositivi (solo specifica).
+- [x] Contratto API locale v1 per Pace Security Center e Pace Recovery (OpenAPI; solo specifica, daemon non implementati).
 - [ ] Implementare daemon paced e integrazione reale con PolicyKit/systemd-logind/udev.
 - [ ] Collegare il pannello Web al backend autenticato; nessun accesso diretto al bus D-Bus dal browser.
 - [ ] D-Bus e servizi di sistema; power management.
