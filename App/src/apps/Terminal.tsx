@@ -65,7 +65,7 @@ export function Terminal() {
       case 'date': print(new Date().toLocaleString('it-IT')); break;
       case 'clear': setLines([]); break;
       case 'open': {
-        const map: Record<string, 'explorer' | 'settings' | 'notepad' | 'paceai'> = { explorer: 'explorer', file: 'explorer', settings: 'settings', impostazioni: 'settings', notepad: 'notepad', note: 'notepad', paceai: 'paceai', ai: 'paceai' };
+        const map: Record<string, 'explorer' | 'settings' | 'notepad' | 'paceai' | 'taskmanager'> = { explorer: 'explorer', file: 'explorer', settings: 'settings', impostazioni: 'settings', notepad: 'notepad', note: 'notepad', paceai: 'paceai', ai: 'paceai', taskmanager: 'taskmanager', taskmgr: 'taskmanager', attivita: 'taskmanager' };
         const app = map[arg];
         if (app) { d({ type: 'OPEN', app }); print(`Apertura ${app}...`); }
         else print(`open: app sconosciuta "${arg}"`);
