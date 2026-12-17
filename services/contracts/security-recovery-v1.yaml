@@ -183,7 +183,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/RecoverySnapshot'
-  /v1/recovery/snapshots:
     post:
       operationId: createRecoverySnapshot
       summary: Crea un punto di ripristino prima di un aggiornamento o su richiesta
