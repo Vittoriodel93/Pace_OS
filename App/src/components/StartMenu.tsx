@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search, Power, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Image as ImageIcon, Moon, RotateCw, LockKeyhole, Server, Gamepad2, Spade, Music } from 'lucide-react';
+import { Search, Power, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Image as ImageIcon, Moon, RotateCw, LockKeyhole, Server, Gamepad2, Spade, Music, ShoppingBag } from 'lucide-react';
 import type { AppId } from '@/types';
 import { useOs } from '@/store/os';
 
@@ -13,6 +13,7 @@ const ALL: { app: AppId; label: string; icon: React.ReactNode }[] = [
   { app: 'snake', label: 'Snake', icon: <Gamepad2 size={22} /> },
   { app: 'solitaire', label: 'Solitario', icon: <Spade size={22} /> },
   { app: 'audio', label: 'Lettore audio', icon: <Music size={22} /> },
+  { app: 'store', label: 'Pace App Center', icon: <ShoppingBag size={22} /> },
 ];
 
 
@@ -23,7 +24,7 @@ export function StartMenu() {
   const [pinned, setPinned] = useState<AppId[]>(() => {
     try {
       const saved = window.localStorage.getItem('paceos-pinned-apps');
-      if (!saved) return ['explorer', 'settings', 'paceai', 'snake', 'solitaire'];
+      if (!saved) return ['explorer', 'settings', 'paceai', 'snake', 'solitaire', 'store'];
       const parsed = JSON.parse(saved) as AppId[];
       return parsed.filter((app) => ALL.some((entry) => entry.app === app));
     } catch {
