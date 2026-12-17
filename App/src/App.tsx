@@ -13,6 +13,8 @@ import { Terminal } from '@/apps/Terminal';
 import { PaceAI } from '@/apps/PaceAI';
 import { Notepad } from '@/apps/Notepad';
 import { ImageViewer } from '@/apps/ImageViewer';
+import { SnakeGame, SolitaireGame } from '@/apps/Games';
+import { AudioPlayer } from '@/apps/AudioPlayer';
 import type { Win } from '@/types';
 
 function AppFor({ win }: { win: Win }) {
@@ -23,6 +25,9 @@ function AppFor({ win }: { win: Win }) {
     case 'paceai': return <PaceAI />;
     case 'notepad': return <Notepad win={win} />;
     case 'viewer': return <ImageViewer win={win} />;
+    case 'snake': return <SnakeGame />;
+    case 'solitaire': return <SolitaireGame />;
+    case 'audio': return <AudioPlayer win={win} />;
   }
 }
 
