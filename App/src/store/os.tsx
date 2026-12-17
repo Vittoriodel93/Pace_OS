@@ -15,6 +15,7 @@ export const APPS: Record<AppId, { titleKey: keyof typeof dict['it']; icon: stri
   snake: { titleKey: 'apps', icon: 'gamepad', w: 620, h: 590 },
   solitaire: { titleKey: 'apps', icon: 'spade', w: 850, h: 620 },
   audio: { titleKey: 'apps', icon: 'music', w: 560, h: 340 },
+  store: { titleKey: 'apps', icon: 'package', w: 1040, h: 720 },
 };
 
 const APP_TITLES: Record<AppId, string> = {
@@ -27,6 +28,7 @@ const APP_TITLES: Record<AppId, string> = {
   snake: 'Snake',
   solitaire: 'Solitario',
   audio: 'Lettore audio',
+  store: 'Pace App Center',
 };
 
 export const FS: FsNode = {
