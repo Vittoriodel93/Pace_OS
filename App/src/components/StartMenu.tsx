@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search, Power, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Image as ImageIcon, Moon, RotateCw, LockKeyhole, Server } from 'lucide-react';
+import { Search, Power, Folder, TerminalSquare, StickyNote, Sparkles, Settings as SettingsIcon, Image as ImageIcon, Moon, RotateCw, LockKeyhole, Server, Gamepad2, Spade, Music } from 'lucide-react';
 import type { AppId } from '@/types';
 import { useOs } from '@/store/os';
 
@@ -10,6 +10,9 @@ const ALL: { app: AppId; label: string; icon: React.ReactNode }[] = [
   { app: 'paceai', label: 'PaceAI', icon: <Sparkles size={22} /> },
   { app: 'settings', label: 'Impostazioni', icon: <SettingsIcon size={22} /> },
   { app: 'viewer', label: 'Foto', icon: <ImageIcon size={22} /> },
+  { app: 'snake', label: 'Snake', icon: <Gamepad2 size={22} /> },
+  { app: 'solitaire', label: 'Solitario', icon: <Spade size={22} /> },
+  { app: 'audio', label: 'Lettore audio', icon: <Music size={22} /> },
 ];
 
 
@@ -20,11 +23,11 @@ export function StartMenu() {
   const [pinned, setPinned] = useState<AppId[]>(() => {
     try {
       const saved = window.localStorage.getItem('paceos-pinned-apps');
-      if (!saved) return ['explorer', 'settings', 'paceai'];
+      if (!saved) return ['explorer', 'settings', 'paceai', 'snake', 'solitaire'];
       const parsed = JSON.parse(saved) as AppId[];
       return parsed.filter((app) => ALL.some((entry) => entry.app === app));
     } catch {
-      return ['explorer', 'settings', 'paceai'];
+      return ['explorer', 'settings', 'paceai', 'snake', 'solitaire'];
     }
   });
   const [powerMenuOpen, setPowerMenuOpen] = useState(false);
