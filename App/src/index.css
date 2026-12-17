@@ -997,3 +997,49 @@
 .sol-card.chosen{outline:3px solid #ffdc65;transform:translateY(-3px)}
 .sol-won{text-align:center;color:#ffdf72}
 @media(max-width:600px){.game-root{padding:12px}.snake-pad{display:flex}.solitaire-root{overflow:auto}.sol-columns{gap:3px}.sol-card-button .sol-card{font-size:10px;padding:3px}.sol-card-button .sol-card small{font-size:11px}.sol-top{grid-template-columns:55px 55px 1fr;gap:5px}.sol-card,.sol-slot{width:48px;height:68px}.sol-foundations{gap:3px}}
+
+
+/* ===== Pace App Center ===== */
+.appcenter{height:100%;min-height:0;overflow:auto;padding:20px;color:var(--text);background:var(--surface);display:flex;flex-direction:column;gap:14px}
+.ac-hero{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-radius:16px;background:linear-gradient(115deg,#102b53,#1c3e70 48%,#44347c);color:#fff;overflow:hidden}
+.ac-kicker{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:800;letter-spacing:.13em;color:#9fc8ff}
+.ac-hero h1{font-size:27px;margin:8px 0 3px;letter-spacing:-.04em}.ac-hero p{margin:0;color:#d4e4ff;font-size:12px}
+.ac-hero-mark{font-size:66px;font-weight:900;color:#ffffff22;line-height:1}
+.ac-notice{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--hover);font-size:11px;line-height:1.5;color:var(--dim)}
+.ac-notice svg{flex-shrink:0;color:var(--accent)}
+.ac-tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);overflow:auto}
+.ac-tabs button{border:0;background:transparent;color:var(--dim);padding:10px 13px;font:inherit;font-size:12px;white-space:nowrap;cursor:pointer;border-bottom:2px solid transparent}
+.ac-tabs button.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.ac-toolbar{display:grid;grid-template-columns:minmax(160px,1fr) 170px 150px;gap:8px}
+.ac-search{display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--dim)}
+.ac-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);padding:10px 0;font:inherit;font-size:12px}
+.ac-toolbar select{min-width:0;border:1px solid var(--border);border-radius:9px;padding:8px;background:var(--panel);color:var(--text);font:inherit;font-size:11px}
+.ac-world-strip{display:flex;flex-wrap:wrap;gap:7px}
+.ac-world-strip span{display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--border);border-radius:30px;font-size:10px;color:var(--dim)}
+.ac-featured{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px 0}
+.ac-featured strong,.ac-featured small{display:block}.ac-featured strong{font-size:14px}.ac-featured small{font-size:10px;color:var(--dim);margin-top:3px}.ac-featured>span{font-size:10px;color:var(--accent)}
+.ac-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.ac-card{min-width:0;border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:13px;display:flex;flex-direction:column;gap:7px}
+.ac-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ac-app-icon{width:43px;height:43px;border-radius:11px;display:grid;place-items:center;background:var(--hover);font-size:25px}
+.ac-world{display:flex;align-items:center;gap:4px;color:var(--dim);font-size:9px;white-space:nowrap}
+.ac-card h3{margin:2px 0 0;font-size:13px}.ac-publisher{font-size:10px;color:var(--accent)}
+.ac-card p{font-size:10px;line-height:1.5;color:var(--dim);margin:0;min-height:44px}
+.ac-meta{display:flex;justify-content:space-between;gap:5px;font-size:9px;color:var(--dim);margin-top:auto}
+.ac-card-actions{display:flex;align-items:center;gap:6px;margin-top:4px}
+.ac-card-actions button{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:7px;padding:7px 9px;font:inherit;font-size:10px;cursor:pointer}
+.ac-install{flex:1;border:0;background:var(--accent);color:white;font-weight:700}
+.ac-installed{flex:1;border:1px solid #269d6a66;background:#269d6a18;color:#42b883;cursor:default!important}
+.ac-icon-btn{border:1px solid var(--border);background:var(--hover);color:var(--dim);width:30px;height:30px;padding:0!important}
+.ac-requires{font-size:9px;color:#d49b48;line-height:1.4}
+.ac-android-panel{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid #4285f455;border-radius:12px;background:linear-gradient(110deg,#4285f410,#34a85310)}
+.ac-android-icon{font-size:32px}.ac-android-panel>div:nth-child(2){flex:1;min-width:0}
+.ac-android-panel h3{font-size:13px;margin:0 0 4px}.ac-android-panel p{font-size:10px;color:var(--dim);margin:0;line-height:1.5}
+.ac-android-state{font-size:10px;color:var(--accent);margin-top:6px}
+.ac-android-panel>button{border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--hover);color:var(--text);font:inherit;font-size:10px;cursor:pointer}
+.ac-empty{display:grid;justify-items:center;gap:7px;padding:35px 12px;color:var(--dim);text-align:center}
+.ac-empty h3{margin:0;color:var(--text);font-size:14px}.ac-empty p{font-size:11px;max-width:420px;line-height:1.5;margin:0}
+.ac-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:10px;color:var(--dim);font-size:9px}
+.ac-foot span:first-child{display:flex;align-items:center;gap:5px}
+@media(max-width:850px){.ac-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ac-toolbar{grid-template-columns:1fr 1fr}.ac-search{grid-column:1/-1}}
+@media(max-width:560px){.appcenter{padding:12px}.ac-grid{grid-template-columns:1fr}.ac-hero{padding:16px}.ac-hero h1{font-size:22px}.ac-android-panel{align-items:flex-start;flex-wrap:wrap}.ac-android-panel>button{margin-left:44px}.ac-toolbar{grid-template-columns:1fr}.ac-search{grid-column:auto}}
