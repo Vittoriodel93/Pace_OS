@@ -1,4 +1,4 @@
-export type AppId = 'explorer' | 'settings' | 'terminal' | 'paceai' | 'notepad' | 'viewer';
+export type AppId = 'explorer' | 'settings' | 'terminal' | 'paceai' | 'notepad' | 'viewer' | 'snake' | 'solitaire' | 'audio';
 
 export interface Win {
   id: number;
@@ -44,7 +44,7 @@ export interface OsSettings {
 
 export interface FsNode {
   name: string;
-  type: 'folder' | 'txt' | 'image' | 'doc' | 'sheet' | 'slide' | 'pc' | 'drive' | 'trash';
+  type: 'folder' | 'txt' | 'image' | 'doc' | 'sheet' | 'slide' | 'pc' | 'drive' | 'trash' | 'audio';
   children?: FsNode[];
   content?: string;
   tint?: string; // gradient tint for image placeholders
