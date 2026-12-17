@@ -847,3 +847,101 @@
 .st-root.demo-reduce-motion *,
 .st-root.demo-reduce-motion *::before,
 .st-root.demo-reduce-motion *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+
+
+/* ====== Taskbar layout: no overlapping groups ====== */
+.taskbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  column-gap: 8px;
+  padding-inline: 10px;
+}
+.tb-left { min-width: 0; flex: initial; }
+.tb-desktops { min-width: 0; flex: none; }
+.tb-center {
+  position: static;
+  left: auto;
+  transform: none;
+  min-width: 0;
+  justify-content: center;
+  gap: 3px;
+  overflow: hidden;
+}
+.tb-app { flex: 0 0 40px; }
+.tb-tray { min-width: 0; flex: initial; gap: 1px; }
+.tray-clock-btn { padding-inline: 7px; white-space: nowrap; }
+.tb-window-switcher { flex: 0 0 34px; }
+
+@media (max-width: 980px) {
+  .taskbar { column-gap: 4px; padding-inline: 6px; }
+  .tb-search { width: 36px; padding: 0; justify-content: center; }
+  .tb-search span { display: none; }
+  .tb-desktops { gap: 1px; padding-inline: 2px; }
+  .tb-desktop, .tb-desktop-add { min-width: 26px; padding-inline: 4px; }
+  .tb-center { gap: 1px; }
+  .tb-app { flex-basis: 36px; width: 36px; height: 38px; }
+  .tray-ico { width: 28px; }
+  .tray-clock-btn { padding-inline: 4px; font-size: 10.5px; }
+}
+
+@media (max-width: 680px) {
+  .taskbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 3px;
+    height: 54px;
+    padding-inline: 5px;
+  }
+  .tb-left { gap: 2px; }
+  .tb-logo { width: 34px; height: 36px; }
+  .tb-window-switcher { display: none; }
+  .tb-desktops { display: none; }
+  .tb-center { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .tb-center::-webkit-scrollbar { display: none; }
+  .tb-app { flex-basis: 34px; width: 34px; height: 36px; }
+  .tb-tray { gap: 0; }
+  .tb-tray > .tray-ico:nth-child(1),
+  .tb-tray > .tray-ico:nth-child(2),
+  .tb-tray > .tray-ico:nth-child(3),
+  .tb-tray > .tray-ico:nth-child(4) { display: none; }
+  .tray-clock-btn { font-size: 10px; padding: 4px 3px; }
+  .tray-bell { width: 28px; }
+  .cal-pop { width: min(280px, calc(100vw - 16px)); right: 0; }
+}
+
+@media (max-width: 390px) {
+  .tb-search { display: none; }
+  .tb-app { flex-basis: 30px; width: 30px; }
+  .tb-tray .tray-clock-btn span:last-child { display: none; }
+}
+
+/* Settings remain usable in compact and touch layouts */
+@media (max-width: 680px) {
+  .st-side { width: 142px; padding-inline: 5px; }
+  .st-side-item { gap: 7px; padding: 9px 7px; font-size: 11px; }
+  .st-content { padding: 16px 14px; }
+  .st-row { align-items: flex-start; flex-wrap: wrap; }
+  .st-row > span:last-child { overflow-wrap: anywhere; }
+  .st-card { padding-inline: 12px; }
+}
+@media (max-width: 440px) {
+  .st-root { flex-direction: column; }
+  .st-side {
+    width: 100%;
+    max-height: 116px;
+    display: flex;
+    flex: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    gap: 4px;
+    padding: 6px;
+  }
+  .st-side-item {
+    width: auto;
+    min-width: max-content;
+    margin: 0;
+    padding: 8px 10px;
+  }
+  .st-content { min-height: 0; padding: 14px 12px; }
+}
