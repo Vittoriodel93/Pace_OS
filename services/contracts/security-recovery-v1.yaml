@@ -1,0 +1,363 @@
+openapi: 3.1.0
+info:
+  title: PaceOS Security and Recovery Broker
+  version: 1.0.0
+  description: >-
+    Contratto locale tra shell PaceOS e servizi privilegiati paced-security
+    e paced-recovery. Specifica progettuale: non implica che i daemon siano
+    già implementati o attivi.
+servers:
+  - url: http://localhost
+    description: Endpoint logico locale; implementazione prevista su socket Unix.
+security:
+  - localPeer: []
+paths:
+  /v1/security/status:
+    get:
+      operationId: getSecurityStatus
+      summary: Legge lo stato reale delle protezioni disponibili
+      responses:
+        '200':
+          description: Stato rilevato dai provider nativi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityStatus'
+        '503':
+          description: Provider non disponibile; lo stato non deve essere dedotto.
+  /v1/security/firewall:
+    get:
+      operationId: getFirewallStatus
+      summary: Legge stato e profilo firewall
+      responses:
+        '200':
+          description: Stato firewall
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FirewallStatus'
+    put:
+      operationId: setFirewallProfile
+      summary: Imposta un profilo firewall predefinito consentito
+      description: Richiede autorizzazione PolicyKit; non accetta comandi o regole shell arbitrarie.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [profile]
+              properties:
+                profile:
+                  type: string
+                  enum: [home, public, restricted]
+      responses:
+        '200':
+          description: Profilo applicato e verificato dal provider
+        '403':
+          description: Autorizzazione negata
+        '503':
+          description: Backend firewall non disponibile
+  /v1/security/devices/pending:
+    get:
+      operationId: listPendingDevices
+      summary: Elenca periferiche in attesa di autorizzazione
+      responses:
+        '200':
+          description: Elenco dispositivi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Device'
+  /v1/security/devices/{deviceId}/decision:
+    post:
+      operationId: decideDevice
+      summary: Autorizza o blocca un dispositivo identificato
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [decision]
+              properties:
+                decision:
+                  type: string
+                  enum: [allow, block]
+                remember:
+                  type: boolean
+                  default: false
+      responses:
+        '200':
+          description: Decisione applicata e registrata
+        '403':
+          description: Autorizzazione negata
+        '404':
+          description: Dispositivo non presente
+  /v1/security/app-permissions:
+    get:
+      operationId: listAppPermissions
+      summary: Legge i permessi applicativi gestiti dai portal/provider
+      responses:
+        '200':
+          description: Permessi noti
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppPermission'
+  /v1/security/app-permissions/{permissionId}:
+    patch:
+      operationId: updateAppPermission
+      summary: Revoca o concede un permesso supportato dal provider
+      parameters:
+        - name: permissionId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 160
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [granted]
+              properties:
+                granted:
+                  type: boolean
+      responses:
+        '200':
+          description: Modifica applicata e verificata
+        '403':
+          description: Autorizzazione negata
+        '501':
+          description: Il provider non supporta la modifica richiesta
+  /v1/security/audit:
+    get:
+      operationId: getSecurityAudit
+      summary: Legge eventi di sicurezza recenti
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        '200':
+          description: Eventi di audit
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditEvent'
+  /v1/recovery/snapshots:
+    get:
+      operationId: listRecoverySnapshots
+      summary: Elenca punti di ripristino verificati
+      responses:
+        '200':
+          description: Snapshot disponibili
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RecoverySnapshot'
+  /v1/recovery/snapshots:
+    post:
+      operationId: createRecoverySnapshot
+      summary: Crea un punto di ripristino prima di un aggiornamento o su richiesta
+      description: Non sostituisce un backup esterno e deve riportare capacità e limiti del backend.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  enum: [pre_update, manual]
+                label:
+                  type: string
+                  maxLength: 120
+      responses:
+        '201':
+          description: Snapshot creato e verificato
+        '409':
+          description: Spazio insufficiente o operazione incompatibile
+        '503':
+          description: Backend snapshot non disponibile
+  /v1/recovery/snapshots/{snapshotId}/restore:
+    post:
+      operationId: restoreRecoverySnapshot
+      summary: Ripristina un punto selezionato con conferma esplicita
+      description: >-
+        Richiede PolicyKit e conferma utente. Prima dell'operazione deve essere
+        creato un punto di sicurezza quando il backend lo consente. I dati
+        personali devono essere preservati; non è consentito ripristino silenzioso.
+      parameters:
+        - name: snapshotId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 160
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [confirm]
+              properties:
+                confirm:
+                  type: boolean
+                  const: true
+      responses:
+        '202':
+          description: Ripristino accettato; stato consultabile tramite jobId
+        '403':
+          description: Autorizzazione o conferma mancante
+        '409':
+          description: Snapshot non valido o incompatibile
+        '503':
+          description: Backend recovery non disponibile
+components:
+  securitySchemes:
+    localPeer:
+      type: http
+      scheme: bearer
+      description: >-
+        Segnaposto contrattuale. Implementazione raccomandata: socket Unix,
+        verifica credenziali peer e policy locale; non esporre il broker in rete.
+  schemas:
+    SecurityStatus:
+      type: object
+      additionalProperties: false
+      required: [overall, firewall, diskEncryption, usbControl, appPermissions, providers]
+      properties:
+        overall:
+          type: string
+          enum: [protected, attention, unavailable, unknown]
+        firewall:
+          type: string
+          enum: [enabled, disabled, unavailable, unknown]
+        diskEncryption:
+          type: string
+          enum: [encrypted, partial, not_encrypted, unavailable, unknown]
+        usbControl:
+          type: string
+          enum: [active, inactive, unavailable, unknown]
+        appPermissions:
+          type: string
+          enum: [active, partial, unavailable, unknown]
+        providers:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, available]
+            properties:
+              name: { type: string }
+              available: { type: boolean }
+              detail: { type: string }
+    FirewallStatus:
+      type: object
+      additionalProperties: false
+      required: [state, profile, provider]
+      properties:
+        state:
+          type: string
+          enum: [enabled, disabled, unavailable, unknown]
+        profile:
+          type: string
+          enum: [home, public, restricted, custom, unknown]
+        provider:
+          type: string
+    Device:
+      type: object
+      additionalProperties: false
+      required: [id, name, category, state]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        category: { type: string }
+        vendorId: { type: string }
+        productId: { type: string }
+        state:
+          type: string
+          enum: [pending, allowed, blocked]
+    AppPermission:
+      type: object
+      additionalProperties: false
+      required: [id, appId, permission, state, provider]
+      properties:
+        id: { type: string }
+        appId: { type: string }
+        permission:
+          type: string
+          enum: [files, network, camera, microphone, location, screen_capture]
+        state:
+          type: string
+          enum: [granted, denied, unsupported, unknown]
+        provider: { type: string }
+    AuditEvent:
+      type: object
+      additionalProperties: false
+      required: [id, timestamp, action, result]
+      properties:
+        id: { type: string }
+        timestamp:
+          type: string
+          format: date-time
+        actor: { type: string }
+        action: { type: string }
+        target: { type: string }
+        result:
+          type: string
+          enum: [success, denied, failed]
+        detail: { type: string }
+    RecoverySnapshot:
+      type: object
+      additionalProperties: false
+      required: [id, createdAt, reason, backend, verified, includesPersonalData]
+      properties:
+        id: { type: string }
+        createdAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          enum: [pre_update, manual]
+        label: { type: string }
+        backend: { type: string }
+        verified: { type: boolean }
+        includesPersonalData: { type: boolean }
+        estimatedBytes:
+          type: integer
+          minimum: 0
