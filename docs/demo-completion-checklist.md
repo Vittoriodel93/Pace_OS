@@ -1,4 +1,4 @@
-# PaceOS — completamento demo e passaggio Windows EXE
+# PaceOS — completamento demo e preparazione ISO
 
 Questo documento distingue la demo web dalle funzioni che richiedono un'applicazione nativa. Non chiamare una funzione "reale" se opera soltanto sullo stato locale del browser.
 
@@ -14,7 +14,7 @@ Questo documento distingue la demo web dalle funzioni che richiedono un'applicaz
 - [x] Pace App Center con catalogo informativo e stato installazioni locali demo.
 - [x] Gestione attività delle finestre PaceOS, con chiusura/minimizzazione e lettura opzionale dell'heap JavaScript.
 - [x] Avvio Gestione attività dal menu Start, terminale e scorciatoia Ctrl+Shift+Esc.
-- [x] Percorso di packaging Windows separato con workflow manuale.
+- [x] Direzione di distribuzione corretta: sistema operativo Linux distribuito tramite ISO avviabile, non installer EXE.
 
 ## Limiti intenzionali della demo browser
 
@@ -34,16 +34,18 @@ Questo documento distingue la demo web dalle funzioni che richiedono un'applicaz
 - [ ] NetworkManager, Bluetooth, PipeWire, UPower e servizi di alimentazione.
 - [ ] Gestione pacchetti Alpine/Flatpak e installazione Windows tramite Wine/Proton.
 - [ ] Aggiornamenti firmati, verifica integrità, rollback e recovery.
-- [ ] Installer Alpine, sessione grafica, login manager e immagine ISO live/installabile.
+- [ ] Definire e validare la base Linux finale, sessione grafica e login manager.
+- [ ] Preparare immagine ISO Live avviabile e installer Linux con partizionamento protetto.
+- [ ] Configurare avvio UEFI, driver, checksum, firma, recovery e aggiornamenti.
 
-## Windows EXE
+## Distribuzione PaceOS tramite ISO
 
-- [x] Wrapper Electron isolato e packaging NSIS configurato.
-- [x] Workflow GitHub Actions manuale, non automatico sui push.
-- [ ] Eseguire build e test Windows autorizzati.
-- [ ] Verificare installazione/disinstallazione, collegamenti, percorsi e persistenza.
-- [ ] Integrare solo API Windows necessarie tramite IPC ristretto e testato.
-- [ ] Firma Authenticode e release pubblica dopo test e approvazione.
+- [ ] Completare shell nativa, servizi Desktop e NAS.
+- [ ] Integrare installer Linux e provisioning del primo avvio (OOBE).
+- [ ] Creare una ISO Live avviabile da USB.
+- [ ] Verificare installazione su disco, UEFI, driver, rete, audio e grafica in VM e hardware di prova.
+- [ ] Aggiungere checksum, firma, recovery e aggiornamenti sicuri.
+- [ ] Pubblicare la ISO solo dopo test e approvazione.
 
 ## Regola di rilascio
 
