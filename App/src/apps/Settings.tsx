@@ -50,7 +50,10 @@ export function Settings() {
   const [updateChecked, setUpdateChecked] = useState(false);
   const [updateStatus, setUpdateStatus] = useState<'idle' | 'checking' | 'unavailable'>('idle');
   const [battery, setBattery] = useState<{ level: number; charging: boolean; chargingTime: number; dischargingTime: number } | null>(null);
-  const [powerSaver, setPowerSaver] = useState(false);
+  const [powerSaver, setPowerSaver] = useState(() => {
+    try { return window.localStorage.getItem('paceos-power-saver-demo-v1') === 'true'; }
+    catch { return false; }
+  });
 
   useEffect(() => {
     let manager: (EventTarget & { level: number; charging: boolean; chargingTime: number; dischargingTime: number }) | null = null;
@@ -86,6 +89,11 @@ export function Settings() {
       }
     };
   }, []);
+  useEffect(() => {
+    try { window.localStorage.setItem('paceos-power-saver-demo-v1', String(powerSaver)); }
+    catch { /* browser storage unavailable */ }
+  }, [powerSaver]);
+
   const patchPrefs = (patch: Partial<DemoPrefs>) => setPrefs((current) => ({ ...current, ...patch }));
   useEffect(() => {
     try { window.localStorage.setItem('paceos-settings-demo-v1', JSON.stringify(prefs)); } catch { /* browser storage unavailable */ }
@@ -409,16 +417,6 @@ export function Settings() {
             <div className="st-card">
               {['Esplora File', 'Impostazioni', 'Gestione attività', 'Pace App Center', 'Terminale', 'PaceAI', 'Blocco note', 'Foto', 'Lettore audio', 'Snake', 'Solitario'].map((name) => <div className="st-row" key={name}><span>{name}</span><span className="st-pill">Inclusa nella demo</span></div>)}
               <p className="st-desc">Queste applicazioni sono incluse nel prototipo. Installazione, disinstallazione e aggiornamento richiedono Pace App Center e il servizio pacchetti nativo.</p>
-            </div>
-          </>
-        )}
-        {page === 'updates' && (
-          <>
-            <h2 className="st-h">Aggiornamenti</h2>
-            <div className="st-card">
-              <div className="st-row"><span>Canale</span><span className="st-pill">Prototipo web</span></div>
-              <p className="st-desc">{updateChecked ? 'Controllo dimostrativo completato: non è collegato alcun server di aggiornamento.' : 'La demo non scarica né installa aggiornamenti. Il sistema aggiornamenti sarà collegato a repository verificati nella versione nativa.'}</p>
-              <button className="st-action" onClick={() => setUpdateChecked(true)}>Simula controllo aggiornamenti</button>
             </div>
           </>
         )}
