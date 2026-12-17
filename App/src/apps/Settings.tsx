@@ -74,7 +74,7 @@ export function Settings() {
   };
 
   return (
-    <div className="st-root">
+    <div className={`st-root ${prefs.highContrast ? "demo-high-contrast" : ""} ${prefs.reduceMotion ? "demo-reduce-motion" : ""} ${prefs.largerText ? "demo-larger-text" : ""}`}>
       <aside className="st-side">
         {PAGES.map((p) => (
           <button key={p.id} className={`st-side-item ${page === p.id ? 'active' : ''}`} onClick={() => setPage(p.id)}>
@@ -268,7 +268,7 @@ export function Settings() {
             <div className="st-card">
               <div className="st-row"><span>Profilo locale dimostrativo</span><span className="st-pill">Solo demo</span></div>
               <label className="st-desc" htmlFor="paceos-display-name">Nome visualizzato</label>
-              <input id="paceos-display-name" className="st-text-input" maxLength={32} value={prefs.displayName} onChange={(e) => patchPrefs({ displayName: e.target.value })} />
+              <input id="paceos-display-name" className="st-input" maxLength={32} value={prefs.displayName} onChange={(e) => patchPrefs({ displayName: e.target.value })} />
               <p className="st-desc">Il nome viene conservato nel browser. Non crea un account Linux, una password o un utente di sistema.</p>
             </div>
           </>
