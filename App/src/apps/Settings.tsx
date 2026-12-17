@@ -34,20 +34,13 @@ export function Settings() {
   const [online, setOnline] = useState(() => typeof navigator !== 'undefined' ? navigator.onLine : false);
   type DemoPrefs = {
     displayName: string;
-    notifications: boolean;
-    doNotDisturb: boolean;
     location: boolean;
     diagnostics: boolean;
     personalizedTips: boolean;
-    highContrast: boolean;
-    reduceMotion: boolean;
-    largerText: boolean;
   };
   const [prefs, setPrefs] = useState<DemoPrefs>(() => {
     const defaults: DemoPrefs = {
-      displayName: 'Utente PaceOS', notifications: true, doNotDisturb: false,
-      location: false, diagnostics: false, personalizedTips: false,
-      highContrast: false, reduceMotion: false, largerText: false,
+      displayName: 'Utente PaceOS', location: false, diagnostics: false, personalizedTips: false,
     };
     try {
       const saved = window.localStorage.getItem('paceos-settings-demo-v1');
@@ -75,7 +68,7 @@ export function Settings() {
   };
 
   return (
-    <div className={`st-root ${prefs.highContrast ? "demo-high-contrast" : ""} ${prefs.reduceMotion ? "demo-reduce-motion" : ""} ${prefs.largerText ? "demo-larger-text" : ""}`}>
+    <div className={`st-root ${st.highContrast ? "demo-high-contrast" : ""} ${st.reduceMotion ? "demo-reduce-motion" : ""} ${st.largerText ? "demo-larger-text" : ""}`}>
       <aside className="st-side">
         {PAGES.map((p) => (
           <button key={p.id} className={`st-side-item ${page === p.id ? 'active' : ''}`} onClick={() => setPage(p.id)}>
@@ -298,8 +291,8 @@ export function Settings() {
           <>
             <h2 className="st-h">Notifiche</h2>
             <div className="st-card">
-              <div className="st-row"><span>Mostra notifiche nella demo</span><button role="switch" aria-checked={prefs.notifications} className={`st-switch ${prefs.notifications ? 'on' : ''}`} onClick={() => patchPrefs({ notifications: !prefs.notifications })}><span className="st-knob" /></button></div>
-              <div className="st-row"><span>Non disturbare</span><button role="switch" aria-checked={prefs.doNotDisturb} className={`st-switch ${prefs.doNotDisturb ? 'on' : ''}`} onClick={() => patchPrefs({ doNotDisturb: !prefs.doNotDisturb })}><span className="st-knob" /></button></div>
+              <div className="st-row"><span>Mostra notifiche nella demo</span><button role="switch" aria-checked={st.notifications} className={`st-switch ${st.notifications ? 'on' : ''}`} onClick={() => d({ type: 'SET', patch: { notifications: !st.notifications } })}><span className="st-knob" /></button></div>
+              <div className="st-row"><span>Non disturbare</span><button role="switch" aria-checked={st.doNotDisturb} className={`st-switch ${st.doNotDisturb ? 'on' : ''}`} onClick={() => d({ type: 'SET', patch: { doNotDisturb: !st.doNotDisturb } })}><span className="st-knob" /></button></div>
               <p className="st-desc">Preferenze salvate nel browser. Non modificano il servizio notifiche del sistema host.</p>
             </div>
           </>
@@ -330,9 +323,9 @@ export function Settings() {
           <>
             <h2 className="st-h">Accessibilità</h2>
             <div className="st-card">
-              <div className="st-row"><span>Contrasto elevato</span><button role="switch" aria-checked={prefs.highContrast} className={`st-switch ${prefs.highContrast ? 'on' : ''}`} onClick={() => patchPrefs({ highContrast: !prefs.highContrast })}><span className="st-knob" /></button></div>
-              <div className="st-row"><span>Riduci animazioni</span><button role="switch" aria-checked={prefs.reduceMotion} className={`st-switch ${prefs.reduceMotion ? 'on' : ''}`} onClick={() => patchPrefs({ reduceMotion: !prefs.reduceMotion })}><span className="st-knob" /></button></div>
-              <div className="st-row"><span>Testo più grande</span><button role="switch" aria-checked={prefs.largerText} className={`st-switch ${prefs.largerText ? 'on' : ''}`} onClick={() => patchPrefs({ largerText: !prefs.largerText })}><span className="st-knob" /></button></div>
+              <div className="st-row"><span>Contrasto elevato</span><button role="switch" aria-checked={st.highContrast} className={`st-switch ${st.highContrast ? 'on' : ''}`} onClick={() => d({ type: 'SET', patch: { highContrast: !st.highContrast } })}><span className="st-knob" /></button></div>
+              <div className="st-row"><span>Riduci animazioni</span><button role="switch" aria-checked={st.reduceMotion} className={`st-switch ${st.reduceMotion ? 'on' : ''}`} onClick={() => d({ type: 'SET', patch: { reduceMotion: !st.reduceMotion } })}><span className="st-knob" /></button></div>
+              <div className="st-row"><span>Testo più grande</span><button role="switch" aria-checked={st.largerText} className={`st-switch ${st.largerText ? 'on' : ''}`} onClick={() => d({ type: 'SET', patch: { largerText: !st.largerText } })}><span className="st-knob" /></button></div>
               <p className="st-desc">Le preferenze vengono salvate nel browser. Il supporto completo a livello di sessione e applicazioni richiederà la shell nativa.</p>
             </div>
           </>
