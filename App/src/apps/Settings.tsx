@@ -407,7 +407,7 @@ export function Settings() {
           <>
             <h2 className="st-h">App</h2>
             <div className="st-card">
-              {['Esplora File', 'Impostazioni', 'Terminale', 'PaceAI', 'Blocco note', 'Foto'].map((name) => <div className="st-row" key={name}><span>{name}</span><span className="st-pill">Inclusa nella demo</span></div>)}
+              {['Esplora File', 'Impostazioni', 'Gestione attività', 'Pace App Center', 'Terminale', 'PaceAI', 'Blocco note', 'Foto', 'Lettore audio', 'Snake', 'Solitario'].map((name) => <div className="st-row" key={name}><span>{name}</span><span className="st-pill">Inclusa nella demo</span></div>)}
               <p className="st-desc">Queste applicazioni sono incluse nel prototipo. Installazione, disinstallazione e aggiornamento richiedono Pace App Center e il servizio pacchetti nativo.</p>
             </div>
           </>
