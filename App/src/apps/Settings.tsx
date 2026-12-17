@@ -31,6 +31,34 @@ export function Settings() {
   const st = s.settings;
   const [page, setPage] = useState<PageId>('personalization');
   const [online, setOnline] = useState(() => typeof navigator !== 'undefined' ? navigator.onLine : false);
+  type DemoPrefs = {
+    displayName: string;
+    notifications: boolean;
+    doNotDisturb: boolean;
+    location: boolean;
+    diagnostics: boolean;
+    personalizedTips: boolean;
+    highContrast: boolean;
+    reduceMotion: boolean;
+    largerText: boolean;
+  };
+  const [prefs, setPrefs] = useState<DemoPrefs>(() => {
+    const defaults: DemoPrefs = {
+      displayName: 'Utente PaceOS', notifications: true, doNotDisturb: false,
+      location: false, diagnostics: false, personalizedTips: false,
+      highContrast: false, reduceMotion: false, largerText: false,
+    };
+    try {
+      const saved = window.localStorage.getItem('paceos-settings-demo-v1');
+      return saved ? { ...defaults, ...(JSON.parse(saved) as Partial<DemoPrefs>) } : defaults;
+    } catch { return defaults; }
+  });
+  const [updateChecked, setUpdateChecked] = useState(false);
+  const patchPrefs = (patch: Partial<DemoPrefs>) => setPrefs((current) => ({ ...current, ...patch }));
+  useEffect(() => {
+    try { window.localStorage.setItem('paceos-settings-demo-v1', JSON.stringify(prefs)); } catch { /* browser storage unavailable */ }
+  }, [prefs]);
+
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -224,12 +252,65 @@ export function Settings() {
             </div>
           </>
         )}
-        {(page === 'notifications' || page === 'apps' || page === 'accounts' || page === 'accessibility' || page === 'privacy' || page === 'updates') && (
+        {page === 'notifications' && (
           <>
-            <h2 className="st-h">{PAGES.find((p) => p.id === page)?.label}</h2>
-            <div className="st-card st-placeholder">
-              {PAGES.find((p) => p.id === page)?.icon}
-              <p>Questa funzione richiede il servizio nativo PaceOS e non è ancora collegata nella demo web.</p>
+            <h2 className="st-h">Notifiche</h2>
+            <div className="st-card">
+              <div className="st-row"><span>Mostra notifiche nella demo</span><button role="switch" aria-checked={prefs.notifications} className={`st-switch ${prefs.notifications ? 'on' : ''}`} onClick={() => patchPrefs({ notifications: !prefs.notifications })}><span className="st-knob" /></button></div>
+              <div className="st-row"><span>Non disturbare</span><button role="switch" aria-checked={prefs.doNotDisturb} className={`st-switch ${prefs.doNotDisturb ? 'on' : ''}`} onClick={() => patchPrefs({ doNotDisturb: !prefs.doNotDisturb })}><span className="st-knob" /></button></div>
+              <p className="st-desc">Preferenze salvate nel browser. Non modificano il servizio notifiche del sistema host.</p>
+            </div>
+          </>
+        )}
+        {page === 'accounts' && (
+          <>
+            <h2 className="st-h">Account</h2>
+            <div className="st-card">
+              <div className="st-row"><span>Profilo locale dimostrativo</span><span className="st-pill">Solo demo</span></div>
+              <label className="st-desc" htmlFor="paceos-display-name">Nome visualizzato</label>
+              <input id="paceos-display-name" className="st-text-input" maxLength={32} value={prefs.displayName} onChange={(e) => patchPrefs({ displayName: e.target.value })} />
+              <p className="st-desc">Il nome viene conservato nel browser. Non crea un account Linux, una password o un utente di sistema.</p>
+            </div>
+          </>
+        )}
+        {page === 'privacy' && (
+          <>
+            <h2 className="st-h">Privacy e sicurezza</h2>
+            <div className="st-card">
+              <div className="st-row"><span>Accesso alla posizione (preferenza demo)</span><button role="switch" aria-checked={prefs.location} className={`st-switch ${prefs.location ? 'on' : ''}`} onClick={() => patchPrefs({ location: !prefs.location })}><span className="st-knob" /></button></div>
+              <div className="st-row"><span>Invio diagnostica (preferenza demo)</span><button role="switch" aria-checked={prefs.diagnostics} className={`st-switch ${prefs.diagnostics ? 'on' : ''}`} onClick={() => patchPrefs({ diagnostics: !prefs.diagnostics })}><span className="st-knob" /></button></div>
+              <div className="st-row"><span>Suggerimenti personalizzati</span><button role="switch" aria-checked={prefs.personalizedTips} className={`st-switch ${prefs.personalizedTips ? 'on' : ''}`} onClick={() => patchPrefs({ personalizedTips: !prefs.personalizedTips })}><span className="st-knob" /></button></div>
+              <p className="st-desc">Sono preferenze locali dimostrative: la demo non invia dati di posizione o diagnostica a PaceOS.</p>
+            </div>
+          </>
+        )}
+        {page === 'accessibility' && (
+          <>
+            <h2 className="st-h">Accessibilità</h2>
+            <div className="st-card">
+              <div className="st-row"><span>Contrasto elevato</span><button role="switch" aria-checked={prefs.highContrast} className={`st-switch ${prefs.highContrast ? 'on' : ''}`} onClick={() => patchPrefs({ highContrast: !prefs.highContrast })}><span className="st-knob" /></button></div>
+              <div className="st-row"><span>Riduci animazioni</span><button role="switch" aria-checked={prefs.reduceMotion} className={`st-switch ${prefs.reduceMotion ? 'on' : ''}`} onClick={() => patchPrefs({ reduceMotion: !prefs.reduceMotion })}><span className="st-knob" /></button></div>
+              <div className="st-row"><span>Testo più grande</span><button role="switch" aria-checked={prefs.largerText} className={`st-switch ${prefs.largerText ? 'on' : ''}`} onClick={() => patchPrefs({ largerText: !prefs.largerText })}><span className="st-knob" /></button></div>
+              <p className="st-desc">Le preferenze vengono salvate nel browser. Il supporto completo a livello di sessione e applicazioni richiederà la shell nativa.</p>
+            </div>
+          </>
+        )}
+        {page === 'apps' && (
+          <>
+            <h2 className="st-h">App</h2>
+            <div className="st-card">
+              {['Esplora File', 'Impostazioni', 'Terminale', 'PaceAI', 'Blocco note', 'Foto'].map((name) => <div className="st-row" key={name}><span>{name}</span><span className="st-pill">Inclusa nella demo</span></div>)}
+              <p className="st-desc">Queste applicazioni sono incluse nel prototipo. Installazione, disinstallazione e aggiornamento richiedono Pace App Center e il servizio pacchetti nativo.</p>
+            </div>
+          </>
+        )}
+        {page === 'updates' && (
+          <>
+            <h2 className="st-h">Aggiornamenti</h2>
+            <div className="st-card">
+              <div className="st-row"><span>Canale</span><span className="st-pill">Prototipo web</span></div>
+              <p className="st-desc">{updateChecked ? 'Controllo dimostrativo completato: non è collegato alcun server di aggiornamento.' : 'La demo non scarica né installa aggiornamenti. Il sistema aggiornamenti sarà collegato a repository verificati nella versione nativa.'}</p>
+              <button className="st-action" onClick={() => setUpdateChecked(true)}>Simula controllo aggiornamenti</button>
             </div>
           </>
         )}
