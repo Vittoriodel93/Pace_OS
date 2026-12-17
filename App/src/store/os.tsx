@@ -269,17 +269,19 @@ function reducer(s: OsState, a: Action): OsState {
     case 'FS_DELETE': {
       const name = a.path[a.path.length - 1];
       const parentPath = a.path.slice(0, -1);
-      if (!name || parentPath.length === 0) return s;
+      if (!name || parentPath.length === 0 || !findNode(a.path, s.fs)) return fsFailure(s, 'L’elemento da eliminare non esiste più.');
+      if (a.path.length <= 2 || ['Questo PC', 'Disco locale (C:)', 'Dati (D:)', 'Cestino'].includes(name)) return fsFailure(s, 'Non è consentito eliminare un elemento di sistema.');
       return { ...s, fs: updateFolder(s.fs, parentPath, (children) => children.filter((item) => item.name !== name)) };
     }
     case 'FS_TRASH': {
       const name = a.path[a.path.length - 1];
       const parentPath = a.path.slice(0, -1);
       const trashPath = ['Questo PC', 'Cestino'];
-      if (!name || parentPath.length < 1 || a.path.slice(0, 2).join('/') === trashPath.join('/')) return s;
+      if (!name || parentPath.length < 1 || a.path.slice(0, 2).join('/') === trashPath.join('/')) return fsFailure(s, 'Questo elemento non può essere spostato nel Cestino.');
+      if (a.path.length <= 2 || ['Questo PC', 'Disco locale (C:)', 'Dati (D:)', 'Cestino'].includes(name)) return fsFailure(s, 'Non è consentito spostare un elemento di sistema nel Cestino.');
       const target = findNode(a.path, s.fs);
       const trash = findNode(trashPath, s.fs);
-      if (!target || !trash) return s;
+      if (!target || !trash) return fsFailure(s, 'L’elemento o il Cestino non è disponibile.');
       const trashNames = new Set((trash.children ?? []).map((item) => item.name));
       const dot = target.name.lastIndexOf('.');
       const base = dot > 0 ? target.name.slice(0, dot) : target.name;
@@ -297,21 +299,21 @@ function reducer(s: OsState, a: Action): OsState {
     case 'FS_RESTORE': {
       const trashName = a.path[a.path.length - 1];
       const trashPath = ['Questo PC', 'Cestino'];
-      if (!trashName || a.path.slice(0, 2).join('/') !== trashPath.join('/')) return s;
+      if (!trashName || a.path.slice(0, 2).join('/') !== trashPath.join('/')) return fsFailure(s, 'Seleziona un elemento presente nel Cestino.');
       const target = findNode(a.path, s.fs);
-      if (!target) return s;
+      if (!target) return fsFailure(s, 'L’elemento da ripristinare non è più nel Cestino.');
       const originalName = target.originalName ?? target.name;
       const preferred = target.originalPath ?? ['Questo PC', 'Documenti'];
       const destination = findNode(preferred, s.fs) ?? findNode(['Questo PC', 'Documenti'], s.fs);
       const destinationPath = findNode(preferred, s.fs) ? preferred : ['Questo PC', 'Documenti'];
-      if (!destination) return s;
-      const names = new Set((destination.children ?? []).map((item) => item.name));
+      if (!destination) return fsFailure(s, 'La cartella originale non è disponibile e non è stato possibile ripristinare l’elemento.');
+      const names = new Set((destination.children ?? []).map((item) => item.name.toLocaleLowerCase()));
       const dot = originalName.lastIndexOf('.');
       const base = dot > 0 ? originalName.slice(0, dot) : originalName;
       const extension = dot > 0 ? originalName.slice(dot) : '';
       let restoreName = originalName;
       let suffix = 2;
-      while (names.has(restoreName)) {
+      while (names.has(restoreName.toLocaleLowerCase())) {
         restoreName = base + ' (' + suffix + ')' + extension;
         suffix += 1;
       }
