@@ -33,6 +33,25 @@ Le pagine devono mostrare stato reale e salvare le preferenze; niente interrutto
 - Richiedere conferma per spegnimento/riavvio con sessioni o trasferimenti attivi.
 - Il NAS deve evitare lo sleep automatico mentre esegue attività storage, backup o container critici.
 
+## Sicurezza, protezione e continuità operativa
+
+- Cifratura completa del disco durante l'installazione, con recovery key e procedura documentata; TPM solo se supportato e verificato.
+- Centro sicurezza: firewall, profili rete, dispositivi USB in attesa di autorizzazione, registro eventi e stato protezione.
+- Permessi per applicazione: accesso a file/cartelle, rete, camera e microfono; indicatore visibile durante l'uso e revoca.
+- Aggiornamenti firmati con snapshot/restore point pre-aggiornamento, recovery avviabile e rollback che preserva i dati personali.
+- Cronologia versioni dei file con ripristino selettivo e voce Rewind nel menu contestuale; snapshot e backup restano funzioni distinte.
+- App Backup desktop per copie cifrate su USB, NAS o destinazione remota, pianificazione, retention, verifica integrità e test di ripristino.
+- Nessun controllo demo deve dichiarare attiva una protezione hardware o di sistema non collegata ai servizi nativi.
+
+## Esperienza desktop avanzata
+
+- Quick Look: anteprima di file con barra spaziatrice senza avviare l'app associata.
+- Snap Assist, anteprime taskbar, gruppi/tab di finestre e widget ancorabili ai bordi.
+- Non disturbare programmabile e Keep Awake durante download, presentazioni e backup.
+- Centro Gaming con Steam/Proton, scelta driver supportati, verifica requisiti e stato anti-cheat per singolo gioco.
+- Pace Link per telefono e PC: pairing esplicito, notifiche, batteria, file e appunti con cifratura, revoca e permessi granulari.
+- App quotidiane: documenti, fogli, presentazioni, PDF, note, acquisizione schermo, voce, audio/video, archivio, mail e calendario.
+
 ## NAS: funzioni previste
 - Dashboard: stato generale, CPU, RAM, rete, dischi, temperature e avvisi.
 - Storage: rilevamento dischi, SMART, volumi, ext4/Btrfs e ZFS solo se supportato, quote e spazio.
