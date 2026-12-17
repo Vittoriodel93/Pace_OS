@@ -19,6 +19,9 @@ Sito: https://paceossite.netlify.app/
 # PaceOS
 
 **Semplice. Veloce. Tuo.**  
+
+**Formato di distribuzione:** PaceOS è un sistema operativo Linux e la release sarà una ISO avviabile (Live e installabile), non un installer Windows `.exe`. La ISO non è ancora pronta: verrà preparata dopo il completamento e la verifica della shell, dei servizi e dell'installer Linux.
+
 Sistema operativo Linux con desktop familiare in stile Windows 10 e una seconda modalità NAS.
 
 ![Versione](https://img.shields.io/badge/versione-0.1.x-blue) ![Base](https://img.shields.io/badge/base-Linux-informational) ![Stato](https://img.shields.io/badge/stato-demo%20in%20sviluppo-yellow)
