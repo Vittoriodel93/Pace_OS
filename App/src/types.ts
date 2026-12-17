@@ -35,6 +35,11 @@ export interface OsSettings {
   volume: number;
   brightness: number;
   lang: 'it' | 'en';
+  notifications: boolean;
+  doNotDisturb: boolean;
+  highContrast: boolean;
+  reduceMotion: boolean;
+  largerText: boolean;
 }
 
 export interface FsNode {
