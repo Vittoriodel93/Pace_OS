@@ -1,4 +1,5 @@
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const { app, BrowserWindow, ipcMain, shell } = require('electron');
 
 function createWindow() {
@@ -27,15 +28,14 @@ function createWindow() {
     return { action: 'deny' };
   });
 
-  window.webContents.on('will-navigate', (event, url) => {
-    if (url.startsWith('file://')) return;
-    event.preventDefault();
-    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
-  });
-
   const renderer = app.isPackaged
     ? path.join(process.resourcesPath, 'renderer', 'index.html')
     : path.join(__dirname, '..', 'App', 'dist', 'index.html');
+  const rendererUrl = pathToFileURL(renderer).href;
+
+  window.webContents.on('will-navigate', (event, url) => {
+    if (url !== rendererUrl) event.preventDefault();
+  });
 
   window.loadFile(renderer);
 }
