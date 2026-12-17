@@ -11,6 +11,7 @@ qt_add_qml_module(paceshell
     VERSION 1.0
     QML_FILES
         qml/Main.qml
+        qml/onboarding/FirstRunWizard.qml
         qml/panels/Taskbar.qml
         qml/panels/StartMenu.qml
         qml/panels/PaceAIPanel.qml
