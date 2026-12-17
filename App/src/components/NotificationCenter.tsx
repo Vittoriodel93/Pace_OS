@@ -14,10 +14,10 @@ export function NotificationCenter() {
   const { s, d, t, notify } = useOs();
   const st = s.settings;
 
-  const toggle = (key: 'gameMode') => {
+  const toggle = (key: 'gameMode' | 'wifi' | 'bluetooth') => {
     const val = !st[key];
     d({ type: 'SET', patch: { [key]: val } });
-    notify('Sistema', 'Modalità Gaming demo', val ? 'Indicatore attivo; nessuna ottimizzazione hardware eseguita.' : 'Indicatore demo disattivato.', 'gamepad');
+    notify('Sistema', key === 'gameMode' ? 'Modalità Gaming demo' : key === 'wifi' ? 'Wi-Fi demo' : 'Bluetooth demo', val ? 'Indicatore attivato; il dispositivo host non viene modificato.' : 'Indicatore demo disattivato.', key === 'gameMode' ? 'gamepad' : key);
   };
 
   return (
@@ -42,11 +42,11 @@ export function NotificationCenter() {
       </div>
       <h4 className="nc-quick-h">{t('quickSettings')}</h4>
       <div className="nc-grid">
-        <button className="nc-toggle" disabled title="La radio Wi-Fi richiede il servizio nativo PaceOS">
-          <WifiOff size={17} />Wi-Fi non collegato
+        <button className={`nc-toggle ${st.wifi ? 'on' : ''}`} onClick={() => toggle('wifi')} aria-pressed={st.wifi} title="Interruttore dimostrativo: non controlla la radio reale">
+          {st.wifi ? <Wifi size={17} /> : <WifiOff size={17} />}Wi-Fi demo
         </button>
-        <button className="nc-toggle" disabled title="La radio Bluetooth richiede il servizio nativo PaceOS">
-          <Bluetooth size={17} />Bluetooth non collegato
+        <button className={`nc-toggle ${st.bluetooth ? 'on' : ''}`} onClick={() => toggle('bluetooth')} aria-pressed={st.bluetooth} title="Interruttore dimostrativo: non controlla la radio reale">
+          <Bluetooth size={17} />Bluetooth demo
         </button>
         <button className={`nc-toggle ${st.gameMode ? 'on' : ''}`} onClick={() => toggle('gameMode')} aria-pressed={st.gameMode}>
           <Gamepad2 size={17} />{t('gameMode')}
