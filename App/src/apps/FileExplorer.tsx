@@ -74,8 +74,11 @@ export function FileExplorer({ win }: { win: Win }) {
   };
 
   const deleteEntry = () => {
-    const targets = contextMenu?.targetPath && !selectedPaths.some((p) => p.join('/') === contextMenu.targetPath?.join('/'))
+    const rawTargets = contextMenu?.targetPath && !selectedPaths.some((p) => p.join('/') === contextMenu.targetPath?.join('/'))
       ? [contextMenu.targetPath] : selectedPaths;
+    const targets = rawTargets.filter((candidate) =>
+      !rawTargets.some((other) => other.length < candidate.length && other.every((part, index) => candidate[index] === part))
+    );
     if (!targets.length) return;
     const inTrash = path.slice(0, 2).join('/') === 'Questo PC/Cestino';
     if (window.confirm(inTrash ? 'Eliminare definitivamente ' + targets.length + ' elemento/i?' : 'Spostare nel Cestino ' + targets.length + ' elemento/i?')) {
@@ -169,6 +172,18 @@ export function FileExplorer({ win }: { win: Win }) {
       const target = event.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA'].includes(target.tagName)) return;
       if (event.key === 'Escape') setContextMenu(null);
+      if (event.altKey && event.key === 'ArrowLeft') {
+        event.preventDefault();
+        goBack();
+      }
+      if (event.altKey && event.key === 'ArrowRight') {
+        event.preventDefault();
+        goFwd();
+      }
+      if (event.key === 'Backspace' && path.length > 1) {
+        event.preventDefault();
+        nav(path.slice(0, -1));
+      }
       if (event.key === 'F5') {
         event.preventDefault();
         setRefreshKey((key) => key + 1);
@@ -204,7 +219,7 @@ export function FileExplorer({ win }: { win: Win }) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [createEntry, selectedPaths, items, path, d, clipboard, pasteClipboard]);
+  }, [createEntry, selectedPaths, items, path, d, clipboard, pasteClipboard, goBack, goFwd, nav]);
 
   const crumbs = path.map((seg, i) => ({ seg, p: path.slice(0, i + 1) }));
 
