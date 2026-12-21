@@ -43,6 +43,13 @@
 - [ ] Pace Link per pairing sicuro telefono-PC, notifiche, batteria, file e appunti.
 - [ ] Suite app quotidiane: documenti/fogli/presentazioni, PDF, note, Capture, Voice, Music, Videos, Archive, Mail e Calendar.
 
+### Pace Monitor — specifica architetturale
+- [x] Definire il modello condiviso Desktop/Web/NAS per raccolta locale read-only, campi CPU/RAM/processi/storage/rete/GPU/sensori, sicurezza e sequenza d'implementazione (`docs/monitoring/PACE_MONITOR_ARCHITECTURE.md`). È documentazione progettuale: collector, daemon, endpoint, UI e test non sono implementati.
+- [ ] Verificare i contratti effettivi in `services/contracts/` e consolidare il punto d'integrazione nel servizio nativo esistente.
+- [ ] Implementare snapshot CPU/RAM/uptime e processi read-only.
+- [ ] Estendere a storage/rete e poi GPU/sensori con capability detection.
+- [ ] Collegare UI Kimi e PaceAI agli endpoint autenticati condivisi; nessuna lettura diretta dal browser o accesso arbitrario alla shell.
+
 ## 0.3 — NAS, App Center e assistente PaceOS
 - [ ] API backend autenticata e pannello web responsive.
 - [ ] Interoperabilità Fygo: SMB/NFS/WebDAV e import controllato dei progetti Docker/OCI.
