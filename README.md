@@ -122,17 +122,21 @@ Il materiale ricevuto da Kimi comprende una proposta HTML per il desktop, uno sc
 
 Per non interrompere la Prova Live, la demo browser attualmente pubblicata resta `website/demo/`. Il prototipo React resta in `App/`; le due implementazioni non vengono sovrascritte.
 
-## ISO Live e installer
+## ISO Live e installatore guidato
 
-La ISO PaceOS finale **non è ancora pronta** e non deve essere generata in questa fase. `iso/build.sh` è uno script sperimentale legacy: prepara una Live Debian con XFCE e la vecchia demo browser, ma non include ancora Pace Shell completa, servizi NAS reali, App Center o installer validato.
+L'obiettivo di distribuzione PaceOS è una **ISO Linux avviabile in modalità Live e installabile**, con procedura guidata in stile Windows. Non è un installer Windows `.exe`.
 
-Lo script è protetto da un blocco esplicito e non viene eseguito da GitHub Actions. Non sbloccarlo per uso quotidiano. La nuova procedura ISO verrà completata solo dopo i test end-to-end di Desktop, NAS, compatibilità, installazione, aggiornamento e ripristino.
+**Stato reale: progettazione dell'installer; ISO non pronta.** Lo script `iso/build.sh` è sperimentale/legacy: prepara una Live Debian con XFCE e la vecchia demo browser. Non è la pipeline della release PaceOS e non deve essere sbloccato o usato per dichiarare il sistema installabile.
+
+È stata aggiunta la specifica [architettura dell'installer](docs/installation/INSTALLER_ARCHITECTURE.md) e aggiornata la [guida installazione](docs/installation/INSTALLATION.md). Il flusso previsto comprende lingua, tastiera, rete, tipo installazione, rilevamento dischi, anteprima partizioni, cifratura opzionale, fuso orario, account, riepilogo, avanzamento e riavvio. Calamares è il candidato iniziale per il backend, ma la scelta resta da confermare dopo la selezione della base Linux.
+
+La schermata QML `FirstRunWizard.qml` è soltanto l'OOBE successiva all'installazione: non partiziona dischi e non sostituisce l'installer. La demo React/Kimi resta indipendente e non viene modificata dalla pipeline ISO.
+
+La ISO e l'installer verranno implementati e verificati su macchine virtuali e dischi virtuali prima di qualsiasi prova su hardware reale. Nessuna formattazione senza riepilogo e conferma esplicita. La pipeline di build ISO non viene avviata durante questo blocco di sviluppo.
 
 ## Pubblicazione Git
 
 Lo script `scripts/publish.sh` non reinizializza il repository, non cambia il remote e non contiene token. Verifica di essere nella copia locale di Pace_OS, crea un commit delle modifiche già preparate e invia il ramo main al remote origin.
-
-Prima di distribuire una ISO, provarla in una macchina virtuale e verificare rete, account, servizi e procedura di installazione.
 
 
 ## Aggiornamento sviluppo desktop — 0.1.2
