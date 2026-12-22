@@ -15,6 +15,7 @@ Aree previste:
 ## Contratti
 - [Interfaccia D-Bus locale org.paceos.System1](contracts/org.paceos.System1.xml): contratto v1 per capacità di alimentazione, sessione, inventario dispositivi in sola lettura e richieste di alimentazione autorizzate.
 - [OpenAPI PaceAI Gateway v1](../docs/ai/paceai-gateway.openapi.yaml): contratto HTTP per conversazioni, messaggi, provider e approvazione delle azioni.
+- [D-Bus Files v1](contracts/org.paceos.Files1.xml) e [specifica servizio file](../docs/desktop/FILES_SERVICE_CONTRACT.md): contratto per navigazione, metadati e operazioni file utente tramite GIO; solo specifica, daemon non ancora implementato.
 
 Entrambi sono specifiche: non implicano che i servizi corrispondenti siano implementati. Il contratto D-Bus è locale alla macchina. Il pannello Web/NAS non deve collegarsi direttamente al bus: un futuro backend autenticato esporrà solo operazioni consentite, con identità, ruoli e audit. Le operazioni remote di spegnimento/riavvio restano disabilitate per impostazione predefinita.
 
