@@ -209,3 +209,17 @@ Studiare Debian/KDE Plasma, hardening, AppArmor, cifratura, aggiornamenti firmat
 3. Preferire standard aperti e interoperabili (D-Bus, SMB, NFS, WebDAV, OCI, API documentate) quando appropriato.
 4. Non dichiarare una funzione completata finché codice, integrazione e test non lo dimostrano.
 5. Le funzionalità elencate in questa sezione sono obiettivi e riferimenti di progettazione, non una dichiarazione che il NAS, il desktop o i servizi siano già operativi.
+
+## Decisione architetturale vincolante — preservare la base Kimi
+
+La base desktop Kimi già presente in `App/` è il punto di partenza ufficiale della demo PaceOS e **non deve essere sostituita, riscritta da zero o rimpiazzata con Zorin OS, Winux, FygoOS, Wild OS o altri desktop**.
+
+- Conservare struttura, componenti, comportamento, identità visiva e reattività della base Kimi.
+- La fluidità e la velocità percepite della demo attuale sono requisiti di qualità da preservare durante ogni modifica.
+- Le idee dei sistemi di riferimento si studiano e si integrano selettivamente dentro l'architettura PaceOS esistente; non si importa un desktop completo al posto di `App/`.
+- Prima di modificare `App/`, ispezionare i componenti interessati e fare interventi piccoli, compatibili e verificabili; evitare refactor estesi non richiesti.
+- Le nuove funzioni NAS/Fygo, i servizi nativi, il pannello web, la compatibilità Windows e PaceOS PaceAI devono essere progettati come servizi e moduli integrabili, senza compromettere la UI Kimi.
+- La demo React in `App/` e la futura shell Linux nativa sono livelli distinti: la demo resta la base visuale/interattiva già scelta; l'integrazione con i servizi reali avverrà progressivamente tramite contratti/API, senza fingere che la demo sia già collegata al sistema host.
+- Nessun riferimento esterno autorizza a cambiare framework, layout o base del progetto. Ogni eventuale migrazione richiederebbe una decisione esplicita dell'utente.
+
+Questa regola prevale sulle proposte architetturali dei riferimenti comparativi.
