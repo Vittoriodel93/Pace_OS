@@ -140,3 +140,8 @@ Prima di distribuire una ISO, provarla in una macchina virtuale e verificare ret
 Il progetto Kimi presente in `App/` è il prototipo desktop React attualmente in sviluppo e resta il riferimento per l'interfaccia. Sono state aggiunte operazioni contestuali, selezione multipla, Taglia/Copia/Incolla, un Cestino recuperabile, salvataggio dei file di testo e pagine Impostazioni estese. Tutte queste funzioni restano nel filesystem virtuale e nelle preferenze del browser. La barra di sistema distingue la connettività del browser dai controlli hardware ancora da integrare.
 
 **Limite attuale:** il file manager usa ancora un filesystem virtuale salvato nel browser; non legge o modifica i file reali di Linux. Le azioni di sospensione, riavvio e spegnimento nella demo sono informative: solo la shell nativa potrà invocare i servizi Linux autorizzati. Rete, Bluetooth, batteria, audio di sistema, aggiornamenti, driver e alimentazione reale richiedono servizi nativi PaceOS. Le build automatiche Netlify sono sospese durante lo sviluppo; la pubblicazione verrà eseguita manualmente dopo l'approvazione della demo.
+
+
+## Avanzamento sviluppo — servizio file nativo (contratto v1)
+
+È stato aggiunto il contratto D-Bus `org.paceos.Files1` e la relativa specifica in `docs/desktop/FILES_SERVICE_CONTRACT.md`. Definisce navigazione paginata, metadati, creazione, rinomina, copia/spostamento asincroni, cestino e stato dei job. Il servizio è progettato per operare con i privilegi dell'utente, tramite GIO, senza esecuzione di comandi shell e senza accesso root. **È un contratto documentale: il daemon, il collegamento QML e i test non sono ancora implementati.**
