@@ -34,6 +34,7 @@ La matrice completa di funzioni, servizi Linux, stato e test di accettazione è 
 - finestre native gestite dal compositor, non da una lista fittizia in QML.
 
 ### File Manager
+- contratto D-Bus utente org.paceos.Files1 definito in [FILES_SERVICE_CONTRACT.md](FILES_SERVICE_CONTRACT.md); servizio non ancora implementato;
 - filesystem reale tramite GIO/KIO;
 - mount di dischi, partizioni, USB, SMB, NFS e WebDAV;
 - selezione singola/multipla, Ctrl/Shift, seleziona tutto;
