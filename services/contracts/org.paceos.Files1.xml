@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<node name="/org/paceos/Files1">
+  <!-- Specification only: no service implementation exists yet.
+       Runs in the logged-in user's session, never as root. -->
+  <interface name="org.paceos.Files1">
+    <property name="ApiVersion" type="u" access="read"/>
+    <property name="ServiceReady" type="b" access="read"/>
+    <!-- Entries contain uri, name, display_name, item_type, size when known,
+         modified_unix when known, hidden, is_symlink, can_read and can_write. -->
+    <method name="ListDirectory">
+      <arg name="uri" type="s" direction="in"/>
+      <arg name="page_token" type="s" direction="in"/>
+      <arg name="page_size" type="u" direction="in"/>
+      <arg name="entries" type="aa{sv}" direction="out"/>
+      <arg name="next_page_token" type="s" direction="out"/>
+    </method>
+    <method name="GetItemInfo">
+      <arg name="uri" type="s" direction="in"/>
+      <arg name="info" type="a{sv}" direction="out"/>
+    </method>
+    <method name="CreateDirectory">
+      <arg name="parent_uri" type="s" direction="in"/>
+      <arg name="display_name" type="s" direction="in"/>
+      <arg name="created_uri" type="s" direction="out"/>
+    </method>
+    <method name="CreateEmptyFile">
+      <arg name="parent_uri" type="s" direction="in"/>
+      <arg name="display_name" type="s" direction="in"/>
+      <arg name="created_uri" type="s" direction="out"/>
+    </method>
+    <method name="RenameItem">
+      <arg name="uri" type="s" direction="in"/>
+      <arg name="new_display_name" type="s" direction="in"/>
+      <arg name="renamed_uri" type="s" direction="out"/>
+    </method>
+    <method name="StartCopy">
+      <arg name="source_uris" type="as" direction="in"/>
+      <arg name="destination_uri" type="s" direction="in"/>
+      <arg name="job_id" type="s" direction="out"/>
+    </method>
+    <method name="StartMove">
+      <arg name="source_uris" type="as" direction="in"/>
+      <arg name="destination_uri" type="s" direction="in"/>
+      <arg name="job_id" type="s" direction="out"/>
+    </method>
+    <method name="StartTrash">
+      <arg name="uris" type="as" direction="in"/>
+      <arg name="job_id" type="s" direction="out"/>
+    </method>
+    <method name="CancelJob">
+      <arg name="job_id" type="s" direction="in"/>
+    </method>
+    <method name="GetJobStatus">
+      <arg name="job_id" type="s" direction="in"/>
+      <arg name="status" type="a{sv}" direction="out"/>
+    </method>
+    <signal name="DirectoryChanged"><arg name="uri" type="s"/></signal>
+    <signal name="JobProgress">
+      <arg name="job_id" type="s"/>
+      <arg name="completed_items" type="u"/>
+      <arg name="total_items" type="u"/>
+      <arg name="current_name" type="s"/>
+    </signal>
+    <signal name="JobFinished">
+      <arg name="job_id" type="s"/>
+      <arg name="state" type="s"/>
+      <arg name="error_name" type="s"/>
+      <arg name="message" type="s"/>
+    </signal>
+  </interface>
+</node>
