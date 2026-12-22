@@ -145,3 +145,67 @@ Il progetto Kimi presente in `App/` è il prototipo desktop React attualmente in
 ## Avanzamento sviluppo — servizio file nativo (contratto v1)
 
 È stato aggiunto il contratto D-Bus `org.paceos.Files1` e la relativa specifica in `docs/desktop/FILES_SERVICE_CONTRACT.md`. Definisce navigazione paginata, metadati, creazione, rinomina, copia/spostamento asincroni, cestino e stato dei job. Il servizio è progettato per operare con i privilegi dell'utente, tramite GIO, senza esecuzione di comandi shell e senza accesso root. **È un contratto documentale: il daemon, il collegamento QML e i test non sono ancora implementati.**
+
+## Riferimenti tecnici da studiare — FygoOS, Zorin OS, Winux e Wild OS
+
+Questi progetti sono riferimenti comparativi per progettare PaceOS. Non sono basi da copiare e non implicano che le relative funzioni siano già implementate in PaceOS. Prima di adottare una soluzione, verificarne licenza, manutenzione, sicurezza, requisiti hardware e compatibilità con l'architettura PaceOS.
+
+### FygoOS / Fygo NAS — riferimento funzionale per il NAS
+
+- Sito ufficiale: https://fygonas.com/
+- Centro assistenza: https://help.fygonas.com/
+- Storage e volumi: https://help.fygonas.com/articles/v1/volume/create
+- Permessi Windows ACL: https://help.fygonas.com/articles/v1/file/acl
+- Ruoli e utenti: https://help.fygonas.com/articles/v1/contact/user-role
+- Condivisione file: https://help.fygonas.com/articles/v1/file/share
+- Cartelle di team: https://help.fygonas.com/articles/v1/file/team
+- Accesso remoto: https://help.fygonas.com/articles/v1/access/how-access
+- Versioni dei file: https://help.fygonas.com/articles/v1/file-versoning/how-to-use
+- Foto AI: https://help.fygonas.com/articles/v1/photo/photo-ai
+- Ricerca AI multimediale: https://help.fygonas.com/articles/v1/seek/seek-ai
+- Librerie multimediali Fygo TV: https://help.fygonas.com/articles/v1/media/media_install
+
+Obiettivo PaceOS: offrire funzioni equivalenti e integrate, senza dipendere dal software proprietario Fygo:
+- NAS e cloud personale su hardware x86-64 e, dove supportato, ARM; desktop locale e pannello web remoto devono usare gli stessi account, servizi, file e autorizzazioni.
+- Gestione dischi, SMART, volumi, filesystem ext4/Btrfs e ZFS quando disponibile e compatibile con licenze e manutenzione della distribuzione; RAID software con avvisi, controlli e procedure di recupero.
+- Utenti, gruppi, quote, cartelle personali e cartelle condivise/team; ACL granulari con ereditarietà, regole Allow/Deny e anteprima dei permessi effettivi. Progettare interoperabilità con Windows ACL/SMB senza presumere che i permessi POSIX siano equivalenti.
+- Servizi di condivisione SMB, NFS e WebDAV; FTP solo se necessario e con configurazione sicura. Supporto a storage USB/esterno e mount remoti secondo permessi.
+- Accesso remoto con TLS, autenticazione forte, gestione sessioni, protezione da tentativi abusivi e configurazione esplicita; valutare relay/P2P/DDNS senza esporre servizi non protetti.
+- Docker/OCI, catalogo di applicazioni NAS, macchine virtuali tramite KVM/libvirt quando hardware e architettura lo consentono; isolamento e permessi per ogni app.
+- Backup pianificati verso destinazioni multiple, ripristino verificabile, snapshot, versionamento file, sincronizzazione e cestino; RAID non sostituisce il backup.
+- Monitoraggio CPU, RAM, GPU quando disponibile, temperature, dischi, SMART, rete, servizi e attività; avvisi e registri amministrativi.
+- Gestione download e trasferimenti con code, ripresa, limiti e stato.
+- Servizi multimediali: libreria foto/video, indicizzazione, metadati, sottotitoli e transcodifica adattiva, con autorizzazioni esplicite alle cartelle.
+- AI locale opzionale per ricerca semantica di foto/video, categorie e riconoscimento; modelli selezionabili in base a RAM/CPU/GPU, elaborazione locale, indicizzazione controllabile ed esclusione di cartelle private.
+- App mobile/web e sincronizzazione multi-dispositivo da progettare come client dei servizi PaceOS, non come sistemi separati.
+
+Compatibilità Fygo: SMB/NFS/WebDAV e container OCI/Docker standard sono i primi percorsi di interoperabilità. Il formato proprietario .fpk, fygopack, appcenter-cli, servizi, API private e applicazioni dello store Fygo non sono automaticamente compatibili: usare solo documentazione/API pubbliche e licenze autorizzate; non copiare binari o componenti proprietari. Un'app originale potrà essere distribuita su Fygo App Center solo seguendo il processo ufficiale e i relativi requisiti.
+
+### Zorin OS — riferimento per esperienza desktop e applicazioni Windows
+
+- Sito: https://zorin.com/os/
+- Dettagli tecnici: https://zorin.com/os/details/
+- Supporto applicazioni Windows: https://help.zorin.com/docs/apps-games/windows-app-support/
+
+Studiare layout desktop, accessibilità, onboarding da Windows, store multi-formato e rilevamento degli installer Windows con suggerimenti di alternative native. Wine non garantisce compatibilità universale: PaceOS dovrà mantenere una matrice di compatibilità per applicazione e spiegare i limiti.
+
+### Winux — riferimento per familiarità Windows
+
+- Sito: https://winuxos.com/
+
+Studiare l'impostazione grafica familiare agli utenti Windows e le modalità di integrazione delle applicazioni Windows. Verificare sempre stato del progetto, documentazione, sorgenti e dipendenze prima di adottare componenti; non considerarlo una base tecnica già approvata.
+
+### Wild OS — riferimento per sicurezza, desktop KDE e Windows virtualizzato
+
+- Repository: https://github.com/wildorigins/wildos
+- README e architettura: https://github.com/wildorigins/wildos/blob/main/README.md
+
+Studiare Debian/KDE Plasma, hardening, AppArmor, cifratura, aggiornamenti firmati, recovery, gestione dispositivi USB e Windows Mode basata su VM Windows 11 Pro con QEMU/KVM e integrazione delle finestre. Valutare con attenzione licenze Windows, requisiti RAM/CPU/GPU/IOMMU e isolamento. Non promettere supporto a giochi con anti-cheat kernel o a driver Windows come se fossero nativi.
+
+### Regole per usare questi riferimenti
+
+1. Conservare PaceOS come progetto autonomo con shell, servizi, identità, App Center e PaceAI originali.
+2. Confrontare i progetti per singola funzione e documentare vantaggi, svantaggi, dipendenze, licenze e test necessari.
+3. Preferire standard aperti e interoperabili (D-Bus, SMB, NFS, WebDAV, OCI, API documentate) quando appropriato.
+4. Non dichiarare una funzione completata finché codice, integrazione e test non lo dimostrano.
+5. Le funzionalità elencate in questa sezione sono obiettivi e riferimenti di progettazione, non una dichiarazione che il NAS, il desktop o i servizi siano già operativi.
