@@ -50,6 +50,13 @@
 - [ ] Estendere a storage/rete e poi GPU/sensori con capability detection.
 - [ ] Collegare UI Kimi e PaceAI agli endpoint autenticati condivisi; nessuna lettura diretta dal browser o accesso arbitrario alla shell.
 
+### Consolidamento shell nativa
+
+- [x] Confrontare i due scaffold Qt/QML e documentare `native/paceos-shell/` come riferimento per il prossimo sviluppo nativo (`docs/architecture/ADR-0001-NATIVE-SHELL.md`). È una decisione architetturale, non una shell completata o testata.
+- [ ] Inventariare tutti i file e i riferimenti di build di `shell/` e `native/paceos-shell/` prima di qualsiasi migrazione o archiviazione; non cancellare ancora nessuno dei due percorsi.
+- [ ] Consolidare i componenti mancanti senza perdere funzionalità e verificare le dipendenze di workflow/script.
+- [ ] Implementare e collegare i servizi nativi solo dopo aver verificato i contratti esistenti in `services/contracts/`.
+
 ## 0.3 — NAS, App Center e assistente PaceOS
 - [ ] API backend autenticata e pannello web responsive.
 - [ ] Interoperabilità Fygo: SMB/NFS/WebDAV e import controllato dei progetti Docker/OCI.
