@@ -185,6 +185,16 @@ Obiettivo PaceOS: offrire funzioni equivalenti e integrate, senza dipendere dal 
 
 Compatibilità Fygo: SMB/NFS/WebDAV e container OCI/Docker standard sono i primi percorsi di interoperabilità. Il formato proprietario .fpk, fygopack, appcenter-cli, servizi, API private e applicazioni dello store Fygo non sono automaticamente compatibili: usare solo documentazione/API pubbliche e licenze autorizzate; non copiare binari o componenti proprietari. Un'app originale potrà essere distribuita su Fygo App Center solo seguendo il processo ufficiale e i relativi requisiti.
 
+### WinRust — riferimento per shell leggera, strumenti nativi e modularità
+
+- Repository: https://github.com/HuhDept/WinRust
+- Licenze dichiarate dal progetto: MIT oppure Apache-2.0; verificare comunque la licenza dei singoli componenti e delle dipendenze prima di riutilizzare codice.
+- Architettura: applicazioni e strumenti modulari in Rust, con taskbar, file manager, ricerca, Task Manager, Impostazioni, scorciatoie e sistema di plugin.
+- Idee da valutare per PaceOS: componenti piccoli e separati, gestione guidata delle dipendenze, operazioni file asincrone con progresso, ricerca veloce con esclusioni configurabili, scorciatoie globali, interfaccia coerente tra strumenti, aggiornamenti verificati e ripristino delle modifiche.
+- Studiare soprattutto l'approccio event-driven e l'attenzione a CPU/RAM idle; i benchmark pubblicati sono misure dichiarate dagli autori su una specifica macchina Windows e non vanno assunti come prestazioni garantite su PaceOS.
+- WinRust è una shell e un insieme di strumenti per Windows: codice e funzionalità legati a Win32, NTFS, Registro, servizi e task scheduler non sono direttamente trasferibili a Linux. Per PaceOS valutare equivalenti nativi Linux (D-Bus, GIO, systemd, Wayland/Qt, filesystem e servizi standard), mantenendo API e permessi coerenti.
+- Non sostituire la base Kimi in `App/` né la futura shell nativa PaceOS con WinRust. È un riferimento tecnico e funzionale, non una nuova base del progetto.
+
 ### Zorin OS — riferimento per esperienza desktop e applicazioni Windows
 
 - Sito: https://zorin.com/os/
