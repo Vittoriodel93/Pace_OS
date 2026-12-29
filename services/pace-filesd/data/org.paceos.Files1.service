@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.paceos.Files1
+Exec=/usr/bin/pace-filesd
