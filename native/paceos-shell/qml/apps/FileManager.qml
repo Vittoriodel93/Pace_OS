@@ -86,7 +86,7 @@ Rectangle {
    title:"Dischi USB e condivisioni montate";Layout.fillWidth:true
    RowLayout{
     anchors.fill:parent
-    ListView{id:mountList;Layout.fillWidth:true;Layout.preferredHeight:70;orientation:ListView.Horizontal;spacing:8
+    ListView{id:mountList;Layout.fillWidth:true;Layout.preferredHeight:70;orientation:Qt.Horizontal;spacing:8
      delegate:Button{required property var modelData;text:modelData.name||modelData.uri;onClicked:{root.currentUri=modelData.uri;location.text=root.currentUri;root.refresh()}}
     }
     Button{text:"Rileva";onClicked:filesClient.listMounts()}
