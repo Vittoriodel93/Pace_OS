@@ -1,11 +1,12 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtCore
 
 Rectangle {
     id: root
     color: "#17191f"
-    property string currentUri: "file://" + (Qt.platform.os === "windows" ? "/" : "") + StandardPaths.writableLocation(StandardPaths.HomeLocation).toString().replace(/^file:\/\//, "")
+    property string currentUri: ""
     property string nextPageToken: ""
     property bool loading: false
     property var entries: []
@@ -13,6 +14,7 @@ Rectangle {
     function loadDirectory(token) {
         loading = true
         nextPageToken = token || ""
+        statusText.text = "Caricamento…"
         filesClient.listDirectory(currentUri, nextPageToken, 100)
     }
 
@@ -22,10 +24,16 @@ Rectangle {
             root.entries = items
             root.nextPageToken = nextToken
             root.loading = false
+            statusText.text = items.length + " elementi"
         }
         function onRequestFailed(operation, message) {
             root.loading = false
             statusText.text = operation + ": " + message
+        }
+        function onItemInfoReady(info) {
+            statusText.text = (info.display_name || info.name || "Elemento") +
+                              " · " + (info.item_type || "tipo sconosciuto") +
+                              " · " + (info.size || 0) + " byte"
         }
     }
 
@@ -45,7 +53,7 @@ Rectangle {
             }
             Button { text: "Apri"; onClicked: { root.currentUri = locationField.text; root.loadDirectory("") } }
             Button { text: "Home"; onClicked: {
-                root.currentUri = StandardPaths.writableLocation(StandardPaths.HomeLocation)
+                root.currentUri = filesClient.homeUri
                 locationField.text = root.currentUri
                 root.loadDirectory("")
             }}
@@ -84,11 +92,7 @@ Rectangle {
                         color: "#f2f3f7"
                         elide: Text.ElideRight
                     }
-                    Label {
-                        text: modelData.item_type
-                        color: "#9299a8"
-                        font.pixelSize: 11
-                    }
+                    Label { text: modelData.item_type; color: "#9299a8"; font.pixelSize: 11 }
                 }
                 MouseArea {
                     id: mouse
@@ -99,9 +103,7 @@ Rectangle {
                             root.currentUri = modelData.uri
                             locationField.text = root.currentUri
                             root.loadDirectory("")
-                        } else {
-                            filesClient.getItemInfo(modelData.uri)
-                        }
+                        } else filesClient.getItemInfo(modelData.uri)
                     }
                 }
             }
@@ -113,11 +115,7 @@ Rectangle {
                 color: "#9299a8"
                 text: root.nextPageToken.length ? "Altri elementi disponibili" : "Fine elenco"
             }
-            Button {
-                text: "Aggiorna"
-                enabled: !root.loading
-                onClicked: root.loadDirectory("")
-            }
+            Button { text: "Aggiorna"; enabled: !root.loading; onClicked: root.loadDirectory("") }
             Button {
                 text: "Carica altri"
                 enabled: !root.loading && root.nextPageToken.length > 0
@@ -125,9 +123,8 @@ Rectangle {
             }
         }
     }
-
     Component.onCompleted: {
-        root.currentUri = StandardPaths.writableLocation(StandardPaths.HomeLocation)
+        root.currentUri = filesClient.homeUri
         locationField.text = root.currentUri
         root.loadDirectory("")
     }
