@@ -1,34 +1,21 @@
-# Pace Files daemon (prima implementazione)
+# Pace Files1 — daemon GIO/D-Bus
 
-Questo componente avvia un servizio D-Bus di sessione, senza privilegi root, con nome `org.paceos.Files1` e percorso `/org/paceos/Files1`.
+Il servizio gira nel bus D-Bus della sessione utente, con i permessi dell'utente corrente. Non richiede privilegi root e non esegue comandi shell.
 
-## Implementato nel primo incremento
+## Operazioni presenti nel sorgente
+- ListDirectory con paginazione e GetItemInfo.
+- CreateDirectory, CreateEmptyFile, RenameItem, con rifiuto dei conflitti.
+- StartCopy, StartMove, StartTrash: job con identificativo, segnali per elemento, stato e annullamento best-effort.
+- RestoreTrashItem: ripristino tramite trash::orig-path quando il backend espone l'attributo; rifiuta sovrascritture.
+- ListMounts: rileva i mount già attivi tramite GVolumeMonitor.
+- DirectoryChanged: monitor GIO per le directory visitate dal file manager.
 
-- proprietà `ApiVersion` e `ServiceReady`;
-- `ListDirectory` con paginazione a token numerico e limite massimo di 500 elementi;
-- `GetItemInfo` per metadati;
-- accesso tramite GIO/GFile e permessi dell'utente che avvia il processo;
-- enumerazione e query metadati eseguite su thread di lavoro per non bloccare il loop D-Bus;
-- rifiuto degli schemi URI non previsti e delle credenziali incorporate;
-- query senza seguire link simbolici.
+## Dispositivi e condivisioni
+Il file manager può navigare mount locali e URI SMB/NFS/WebDAV gestiti da GIO/GVfs quando i relativi backend sono installati e configurati. I dispositivi USB sono rilevati quando risultano montati dal sistema. Il daemon non monta/smonta direttamente volumi né raccoglie password: la gestione interattiva dei mount e delle credenziali deve essere integrata con GVfs/udisks2 e l'autorizzazione desktop in un incremento successivo.
 
-## Non ancora implementato
+## Limiti e verifica
+Il progresso dei trasferimenti è per elemento, non in byte. L'annullamento è best-effort; i file completati prima dell'annullamento restano completati. Errori parziali sono comunicati nel segnale JobFinished. Il ripristino dipende dal backend cestino. La sincronizzazione dello stato job tra thread necessita di revisione.
 
-Creazione, rinomina, copia, spostamento, cestino, job, cancellazione e segnali di monitoraggio directory. I metodi non ancora disponibili restituiscono un errore tipizzato. L'implementazione non è ancora collegata alla shell Qt/QML e non è stata compilata o testata.
+Il sorgente e il client Qt/QML sono stati aggiornati nel repository ma non sono stati compilati o testati. Non considerare ancora questa implementazione pronta per dati importanti o per una ISO di produzione.
 
-## Dipendenze e build manuale (non eseguita)
-
-Richiede compilatore C++17, CMake 3.20 o superiore, pkg-config e GIO 2.x:
-
-```sh
-cmake -S services/pace-filesd -B build/pace-filesd -DCMAKE_BUILD_TYPE=Release
-cmake --build build/pace-filesd
-```
-
-Per l'esecuzione manuale in una sessione grafica:
-
-```sh
-./build/pace-filesd/pace-filesd
-```
-
-Il file di attivazione D-Bus installato dichiara `/usr/bin/pace-filesd`; i pacchetti della distribuzione dovranno rispettare questo percorso oppure generare la configurazione di attivazione coerente. Non installare né abilitare il servizio come root durante lo sviluppo.
+Dipendenze: C++17, CMake, pkg-config, GIO 2.x; per condivisioni GVfs e i backend di protocollo pertinenti.
