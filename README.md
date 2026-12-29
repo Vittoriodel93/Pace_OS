@@ -248,6 +248,13 @@ La shell nativa continua a usare Qt 6/QML. I servizi vengono separati per respon
 La base Kimi in `App/` non è stata modificata. Non sono stati avviati build, test, deploy o generazione ISO.
 
 
-## Avanzamento sviluppo — Files1 nativo read-only
+## Avanzamento sviluppo — Files1 nativo
 
-È stato aggiunto il primo daemon `services/pace-filesd`, basato su GIO e D-Bus di sessione, senza privilegi root. Espone `ListDirectory` con paginazione e `GetItemInfo` per metadati; le query filesystem vengono eseguite su thread di lavoro. Sono stati aggiunti un client Qt DBus in `native/paceos-shell/src/filesclient.*` e la prima vista QML `FileManager.qml`, che usa l'URI Home reale e permette navigazione e lettura dei metadati. Il servizio non implementa ancora creazione, rinomina, copia, spostamento, cestino, job o monitor directory. Il codice è stato pubblicato ma non compilato né testato: non dichiarare questa integrazione già funzionante.
+Il servizio file nativo GIO/D-Bus e il client Qt/QML sono stati estesi nel sorgente con navigazione, metadati, creazione di file/cartelle, rinomina, copia/spostamento/cestino tramite job, annullamento best-effort, ripristino condizionato del cestino, monitoraggio delle directory visitate e rilevamento dei mount attivi. La UI nativa espone una prima serie di queste azioni.
+
+**Limiti ancora aperti:** il progresso è per elemento e non in byte; il montaggio/smontaggio interattivo USB/NAS, la gestione delle credenziali e l'integrazione autorizzata con udisks2/PolicyKit non sono implementati nel daemon. SMB/NFS/WebDAV richiedono backend GIO/GVfs installati e configurati. Il ripristino dipende dagli attributi esposti dal backend cestino.
+
+Il codice non è stato compilato né testato. Non dichiarare queste funzioni validate o pronte per dati importanti. La base Kimi in App/ resta invariata; il File Manager nativo è un livello separato.
+
+Dettagli: [contratto Files1](docs/desktop/FILES_SERVICE_CONTRACT.md) · [daemon](services/pace-filesd/README.md) · [piano desktop](docs/desktop/IMPLEMENTATION_PLAN.md).
+
