@@ -41,6 +41,23 @@ void addInfo(GVariantBuilder *b,GFileInfo *i,GFile *f){
 }
 void returnUri(GDBusMethodInvocation *i,GFile *f){gchar *u=g_file_get_uri(f);g_dbus_method_invocation_return_value(i,g_variant_new("(s)",u?u:""));g_free(u);}
 void finishJob(const std::shared_ptr<Job>&j,const char *state,const std::string &message=""){j->state=state;j->message=message;emit("JobFinished",g_variant_new("(ssss)",j->id.c_str(),j->state.c_str(),message.empty()?"":(state[0]=='p'?"org.paceos.Files1.Error.Io":"org.paceos.Files1.Error.Cancelled"),message.c_str()));}
+bool copyRecursive(GFile *source,GFile *target,GCancellable *cancel,GError **error){
+ GFileInfo *info=g_file_query_info(source,"standard::type",G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,cancel,error);
+ if(!info)return false;
+ GFileType type=g_file_info_get_file_type(info);g_object_unref(info);
+ if(type!=G_FILE_TYPE_DIRECTORY)return g_file_copy(source,target,G_FILE_COPY_NOFOLLOW_SYMLINKS,cancel,nullptr,nullptr,error);
+ if(!g_file_make_directory(target,cancel,error))return false;
+ GFileEnumerator *en=g_file_enumerate_children(source,"standard::name,standard::type",G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,cancel,error);
+ if(!en)return false;
+ bool ok=true;
+ while(GFileInfo *childInfo=g_file_enumerator_next_file(en,cancel,error)){
+  const char *name=g_file_info_get_name(childInfo);GFile *from=g_file_get_child(source,name);GFile *to=g_file_get_child(target,name);
+  ok=copyRecursive(from,to,cancel,error);g_object_unref(from);g_object_unref(to);g_object_unref(childInfo);
+  if(!ok)break;
+ }
+ if(error&&*error)ok=false;
+ g_object_unref(en);return ok;
+}
 void runTransfer(std::shared_ptr<Job> j,std::vector<std::string> src,std::string dst,std::string op){
  j->state="running";GFile *dest=dst.empty()?nullptr:g_file_new_for_uri(dst.c_str());
  for(const auto &s:src){
@@ -49,7 +66,7 @@ void runTransfer(std::shared_ptr<Job> j,std::vector<std::string> src,std::string
   if(op=="trash")ok=g_file_trash(f,j->cancel,&e);
   else {gchar *base=g_file_get_basename(f);GFile *target=g_file_get_child(dest,base?base:"");g_free(base);
    if(g_file_query_exists(target,nullptr))g_set_error_literal(&e,G_IO_ERROR,G_IO_ERROR_EXISTS,"Destinazione già esistente: nessuna sovrascrittura eseguita.");
-   else ok=op=="copy"?g_file_copy(f,target,G_FILE_COPY_NOFOLLOW_SYMLINKS,j->cancel,nullptr,nullptr,&e):g_file_move(f,target,G_FILE_COPY_NOFOLLOW_SYMLINKS,j->cancel,nullptr,nullptr,&e);
+   else ok=op=="copy"?copyRecursive(f,target,j->cancel,&e):g_file_move(f,target,G_FILE_COPY_NOFOLLOW_SYMLINKS,j->cancel,nullptr,nullptr,&e);
    g_object_unref(target);
   }
   gchar *base=g_file_get_basename(f);g_object_unref(f);
