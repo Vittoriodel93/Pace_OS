@@ -237,3 +237,12 @@ La base desktop Kimi già presente in `App/` è il punto di partenza ufficiale d
 - Nessun riferimento esterno autorizza a cambiare framework, layout o base del progetto. Ogni eventuale migrazione richiederebbe una decisione esplicita dell'utente.
 
 Questa regola prevale sulle proposte architetturali dei riferimenti comparativi.
+
+
+## Avanzamento sviluppo — architettura modulare e core Rust
+
+La shell nativa continua a usare Qt 6/QML. I servizi vengono separati per responsabilità e potranno usare Rust quando offre vantaggi concreti in sicurezza della memoria, isolamento e robustezza, senza imporre una riscrittura generale.
+
+È stato aggiunto `services/pace-files-core`, una prima libreria Rust per il futuro servizio Files1. Contiene tipi ed errori espliciti e validazione preliminare di URI supportati, credenziali incorporate, nomi di singoli componenti e limiti di paginazione. Non accede al filesystem, non espone D-Bus e non esegue operazioni: il daemon e l'adapter GIO restano da implementare. Sono presenti test unitari nel sorgente, non ancora eseguiti.
+
+La base Kimi in `App/` non è stata modificata. Non sono stati avviati build, test, deploy o generazione ISO.
