@@ -1,0 +1,9 @@
+[package]
+name = "pace-files-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Safe, dependency-light validation and data types for PaceOS Files1"
+
+[dependencies]
+url = "2"
