@@ -1,12 +1,13 @@
 # Contratto del servizio file PaceOS — v1
 
 ## Stato
-Specifica versionata del confine tra file manager e servizio utente org.paceos.Files1. Non esiste ancora un daemon che implementa queste API: il file manager React continua a usare il filesystem virtuale del browser.
+Specifica versionata del confine tra file manager e servizio utente org.paceos.Files1. È stato aggiunto un primo daemon read-only GIO/D-Bus e un client Qt/QML nativo per ListDirectory e GetItemInfo. Non è ancora compilato o testato; il file manager React continua a usare il filesystem virtuale del browser.
 
 ## Architettura
 - Il servizio gira nella sessione dell'utente autenticato, con il suo UID. Non gira come root e non concede privilegi amministrativi.
 - Il backend filesystem previsto usa GIO per GFile, enumerazione asincrona, monitor directory e operazioni file. L'adapter D-Bus potrà essere C++/Qt o Rust dopo verifica delle dipendenze della distribuzione.
-- È stato aggiunto il crate Rust interno pace-files-core: valida URI, nomi e limiti di paginazione senza accedere al filesystem o al bus. È una libreria di supporto, non un daemon né un adapter GIO.
+- È stato aggiunto il crate Rust interno pace-files-core: valida URI, nomi e limiti di paginazione senza accedere al filesystem o al bus. È una libreria di supporto, non un daemon.
+- Il primo daemon pace-filesd usa GIO e D-Bus per le sole operazioni di lettura. Il client Qt DBus è esposto alla shell QML tramite FilesClient.
 - Il frontend invoca solo metodi D-Bus tipizzati; nessun endpoint accetta comandi shell, eseguibili o script.
 - Il servizio rispetta permessi POSIX/ACL e non li aggira né eleva i privilegi.
 - Dischi rimovibili e condivisioni sono visibili solo dopo il mount. SMB/NFS/WebDAV dipendono dai backend GIO/GVfs installati e configurati.
@@ -54,11 +55,11 @@ I lavori emettono segnali di avanzamento e risultato. L'annullamento non garanti
 - org.paceos.Files1.Error.Io
 
 ## Sequenza d'implementazione
-1. Completare e verificare il core di validazione Rust con test unitari.
-2. Implementare il servizio di sola lettura: introspezione D-Bus, ListDirectory, GetItemInfo, monitor e gestione errori.
+1. Compilare e verificare il core di validazione Rust con test unitari.
+2. Compilare e verificare pace-filesd, introspezione D-Bus, ListDirectory e GetItemInfo.
 3. Test con directory temporanee, file grandi, permessi negati, symlink, nomi Unicode, mount rimossi e condivisioni irraggiungibili.
-4. Collegare il file manager Qt/QML a un modello asincrono con caricamento, stati vuoti ed errori.
-5. Aggiungere creazione e rinomina, poi copia/spostamento/cestino con job e cancellazione.
+4. Verificare il client Qt/QML, gestione errori, caricamento e paginazione.
+5. Aggiungere monitor directory, creazione e rinomina, poi copia/spostamento/cestino con job e cancellazione.
 6. Solo dopo test di sicurezza e regressione, valutare un adapter locale per il prototipo React. La demo browser non diventa un client privilegiato.
 
 ## Criteri di accettazione
