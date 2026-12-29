@@ -16,7 +16,8 @@ Aree previste:
 - [Interfaccia D-Bus locale org.paceos.System1](contracts/org.paceos.System1.xml): contratto v1 per capacità di alimentazione, sessione, inventario dispositivi in sola lettura e richieste di alimentazione autorizzate.
 - [OpenAPI PaceAI Gateway v1](../docs/ai/paceai-gateway.openapi.yaml): contratto HTTP per conversazioni, messaggi, provider e approvazione delle azioni.
 - [D-Bus Files v1](contracts/org.paceos.Files1.xml) e [specifica servizio file](../docs/desktop/FILES_SERVICE_CONTRACT.md): contratto per navigazione, metadati e operazioni file utente tramite GIO.
-- [pace-files-core](pace-files-core/README.md): libreria Rust interna per validazione di URI, nomi e paginazione; non esegue operazioni filesystem e non è un daemon.
+- [pace-files-core](pace-files-core/README.md): libreria Rust interna per validazione di URI, nomi e paginazione; non esegue operazioni filesystem.
+- [pace-filesd](pace-filesd/README.md): primo daemon D-Bus read-only basato su GIO, con ListDirectory e GetItemInfo; client Qt DBus e vista FileManager QML sono collegati. Operazioni di scrittura, job e monitor restano da implementare.
 
 Il contratto D-Bus è locale alla macchina. Il pannello Web/NAS non deve collegarsi direttamente al bus: un futuro backend autenticato esporrà solo operazioni consentite, con identità, ruoli e audit. Le operazioni remote di spegnimento/riavvio restano disabilitate per impostazione predefinita.
 
@@ -35,7 +36,7 @@ Il daemon di sistema deve:
 Il Gateway deve applicare l'identità dell'utente PaceOS, non creare un percorso alternativo ai permessi del sistema. Le chiavi remote restano lato servizio e non devono entrare nei bundle frontend. Il provider locale è opzionale finché non viene implementato e verificato.
 
 ## Stato effettivo
-Questa cartella contiene documentazione, contratti e una prima libreria Rust di validazione. I daemon di sistema e file, il collegamento QML e i servizi NAS non sono ancora implementati. La shell Qt/QML contiene un pannello PaceAI statico, ma non un Gateway o un modello collegato. Il contratto OpenAPI descrive il comportamento atteso e non corrisponde a endpoint attivi. Il prodotto separato Pace AI non è integrato in PaceOS e continua il proprio sviluppo autonomo.
+Questa cartella contiene documentazione, contratti, una libreria Rust di validazione e il primo daemon Files1 read-only. Il client Qt/QML è presente ma non ancora compilato o testato. I daemon di sistema, le operazioni file in scrittura e i servizi NAS non sono ancora implementati. La shell Qt/QML contiene un pannello PaceAI statico, ma non un Gateway o un modello collegato. Il contratto OpenAPI descrive il comportamento atteso e non corrisponde a endpoint attivi. Il prodotto separato Pace AI non è integrato in PaceOS e continua il proprio sviluppo autonomo.
 
 ## Piani di implementazione
 - [Desktop nativo](../docs/desktop/IMPLEMENTATION_PLAN.md)
