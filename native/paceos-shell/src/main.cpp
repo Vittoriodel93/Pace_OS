@@ -1,8 +1,9 @@
 // PaceOS Shell — entry point
-// Avvia la shell QML su una sessione Wayland esistente.
+#include "filesclient.h"
+
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
-#include <QIcon>
+#include <QQmlContext>
 #include <QQuickStyle>
 
 int main(int argc, char *argv[])
@@ -13,7 +14,9 @@ int main(int argc, char *argv[])
     QGuiApplication::setOrganizationName(QStringLiteral("PaceOS"));
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
+    FilesClient filesClient;
     QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty(QStringLiteral("filesClient"), &filesClient);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,
                      &app, []() { QCoreApplication::exit(-1); },
                      Qt::QueuedConnection);
