@@ -1,308 +1,112 @@
 #include <gio/gio.h>
-
-#include <cerrno>
-#include <cstdlib>
+#include <atomic>
+#include <map>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <thread>
+#include <vector>
 
 namespace {
-constexpr const char *kBusName = "org.paceos.Files1";
-constexpr const char *kObjectPath = "/org/paceos/Files1";
-constexpr const char *kInterface = "org.paceos.Files1";
-constexpr guint kDefaultPageSize = 100;
-constexpr guint kMaxPageSize = 500;
-
-const char *kIntrospectionXml = R"XML(
-<node>
-  <interface name="org.paceos.Files1">
-    <property name="ApiVersion" type="u" access="read"/>
-    <property name="ServiceReady" type="b" access="read"/>
-    <method name="ListDirectory">
-      <arg name="uri" type="s" direction="in"/>
-      <arg name="page_token" type="s" direction="in"/>
-      <arg name="page_size" type="u" direction="in"/>
-      <arg name="entries" type="aa{sv}" direction="out"/>
-      <arg name="next_page_token" type="s" direction="out"/>
-    </method>
-    <method name="GetItemInfo">
-      <arg name="uri" type="s" direction="in"/>
-      <arg name="info" type="a{sv}" direction="out"/>
-    </method>
-  </interface>
-</node>)XML";
-
-struct Request {
-    GDBusMethodInvocation *invocation;
-    std::string uri;
-    std::string pageToken;
-    guint pageSize = kDefaultPageSize;
-    bool list = false;
-};
-
-void returnError(GDBusMethodInvocation *invocation, const char *code,
-                 const char *message) {
-    const std::string name = std::string(kInterface) + ".Error." + code;
-    g_dbus_method_invocation_return_dbus_error(invocation, name.c_str(), message);
+constexpr char BUS[]="org.paceos.Files1", PATH[]="/org/paceos/Files1", IFACE[]="org.paceos.Files1";
+GDBusConnection *bus=nullptr;
+GMainLoop *loop=nullptr;
+std::mutex stateMutex, monitorMutex;
+struct Job { std::string id,state="queued",message; guint done=0,total=0; GCancellable *cancel=g_cancellable_new(); ~Job(){g_object_unref(cancel);} };
+std::map<std::string,std::shared_ptr<Job>> jobs;
+std::map<std::string,GFileMonitor*> monitors;
+struct Call { GDBusMethodInvocation *inv; std::string method,a,b; std::vector<std::string> uris; };
+void fail(GDBusMethodInvocation *i,const char *code,const std::string &m){std::string n=std::string(IFACE)+".Error."+code;g_dbus_method_invocation_return_dbus_error(i,n.c_str(),m.c_str());}
+bool validUri(const std::string &s,GError **e){
+ if(s.empty()||s.find_first_of("\r\n\t ")!=std::string::npos){g_set_error_literal(e,G_IO_ERROR,G_IO_ERROR_INVALID_ARGUMENT,"URI vuoto o non valido");return false;}
+ GUri *u=g_uri_parse(s.c_str(),G_URI_FLAGS_NONE,e);if(!u)return false;
+ const char *scheme=g_uri_get_scheme(u);const char *user=g_uri_get_userinfo(u);
+ bool ok=scheme&&(g_str_equal(scheme,"file")||g_str_equal(scheme,"smb")||g_str_equal(scheme,"nfs")||g_str_equal(scheme,"dav")||g_str_equal(scheme,"davs")||g_str_equal(scheme,"trash"));
+ if(!ok||user){g_uri_unref(u);g_set_error_literal(e,G_IO_ERROR,G_IO_ERROR_INVALID_ARGUMENT,"Schema non supportato o credenziali nell'URI");return false;}
+ g_uri_unref(u);return true;
 }
-
-bool parseResourceUri(const std::string &value, GError **error) {
-    if (value.empty() || value.find_first_of("\r\n\t ") != std::string::npos) {
-        g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
-                            "URI vuoto o contenente spazi di controllo");
-        return false;
-    }
-    GError *parseError = nullptr;
-    GUri *uri = g_uri_parse(value.c_str(), G_URI_FLAGS_NONE, &parseError);
-    if (!uri) {
-        g_propagate_error(error, parseError);
-        return false;
-    }
-    const char *scheme = g_uri_get_scheme(uri);
-    const char *user = g_uri_get_userinfo(uri);
-    const bool supported = scheme &&
-        (g_str_equal(scheme, "file") || g_str_equal(scheme, "smb") ||
-         g_str_equal(scheme, "nfs") || g_str_equal(scheme, "dav") ||
-         g_str_equal(scheme, "davs"));
-    if (!supported || user) {
-        g_uri_unref(uri);
-        g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
-                            user ? "Credenziali incorporate nell'URI non consentite"
-                                 : "Schema URI non supportato");
-        return false;
-    }
-    if (g_str_equal(scheme, "file")) {
-        const char *host = g_uri_get_host(uri);
-        if (host && *host && !g_str_equal(host, "localhost")) {
-            g_uri_unref(uri);
-            g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
-                                "URI file con host remoto non consentito");
-            return false;
-        }
-    }
-    g_uri_unref(uri);
-    return true;
+bool validName(const std::string &s){return !s.empty()&&s!="."&&s!=".."&&s.find('/')==std::string::npos&&s.find('\\')==std::string::npos&&s.find('\0')==std::string::npos;}
+void emit(const char *sig,GVariant *v){if(bus)g_dbus_connection_emit_signal(bus,nullptr,PATH,IFACE,sig,v,nullptr);}
+void changed(GFileMonitor*,GFile*,GFile*,GFileMonitorEvent,gpointer p){emit("DirectoryChanged",g_variant_new("(s)",static_cast<std::string*>(p)->c_str()));}
+void monitorDir(GFile *f,const std::string &uri){
+ std::lock_guard<std::mutex> l(monitorMutex);if(monitors.count(uri))return;
+ GError *e=nullptr;auto *m=g_file_monitor_directory(f,G_FILE_MONITOR_WATCH_MOVES,nullptr,&e);if(!m){g_clear_error(&e);return;}
+ auto *s=new std::string(uri);g_signal_connect_data(m,"changed",G_CALLBACK(changed),s,[](gpointer p,GClosure*){delete static_cast<std::string*>(p);},G_CONNECT_DEFAULT);monitors.emplace(uri,m);
 }
-
-const char *itemType(GFileType type) {
-    switch (type) {
-    case G_FILE_TYPE_DIRECTORY: return "directory";
-    case G_FILE_TYPE_REGULAR: return "file";
-    case G_FILE_TYPE_SYMBOLIC_LINK: return "symlink";
-    default: return "other";
-    }
+void addInfo(GVariantBuilder *b,GFileInfo *i,GFile *f){
+ gchar *u=g_file_get_uri(f);const char *n=g_file_info_get_name(i),*d=g_file_info_get_display_name(i);
+ g_variant_builder_add(b,"{sv}","uri",g_variant_new_string(u?u:""));g_variant_builder_add(b,"{sv}","name",g_variant_new_string(n?n:""));g_variant_builder_add(b,"{sv}","display_name",g_variant_new_string(d?d:""));
+ const char *t=g_file_info_get_file_type(i)==G_FILE_TYPE_DIRECTORY?"directory":g_file_info_get_file_type(i)==G_FILE_TYPE_SYMBOLIC_LINK?"symlink":g_file_info_get_file_type(i)==G_FILE_TYPE_REGULAR?"file":"other";
+ g_variant_builder_add(b,"{sv}","item_type",g_variant_new_string(t));g_variant_builder_add(b,"{sv}","size",g_variant_new_uint64(g_file_info_get_size(i)));g_variant_builder_add(b,"{sv}","hidden",g_variant_new_boolean(g_file_info_get_is_hidden(i)));g_variant_builder_add(b,"{sv}","is_symlink",g_variant_new_boolean(g_file_info_get_is_symlink(i)));g_variant_builder_add(b,"{sv}","can_read",g_variant_new_boolean(g_file_info_get_attribute_boolean(i,G_FILE_ATTRIBUTE_ACCESS_CAN_READ)));g_variant_builder_add(b,"{sv}","can_write",g_variant_new_boolean(g_file_info_get_attribute_boolean(i,G_FILE_ATTRIBUTE_ACCESS_CAN_WRITE)));g_free(u);
 }
-
-void addInfo(GVariantBuilder *builder, GFileInfo *info, GFile *file) {
-    gchar *uri = g_file_get_uri(file);
-    const char *name = g_file_info_get_name(info);
-    const char *display = g_file_info_get_display_name(info);
-    g_variant_builder_add(builder, "{sv}", "uri", g_variant_new_string(uri ? uri : ""));
-    g_variant_builder_add(builder, "{sv}", "name", g_variant_new_string(name ? name : ""));
-    g_variant_builder_add(builder, "{sv}", "display_name", g_variant_new_string(display ? display : ""));
-    g_variant_builder_add(builder, "{sv}", "item_type", g_variant_new_string(itemType(g_file_info_get_file_type(info))));
-    g_variant_builder_add(builder, "{sv}", "size", g_variant_new_uint64(g_file_info_get_size(info)));
-    g_variant_builder_add(builder, "{sv}", "modified_unix", g_variant_new_uint64(g_file_info_get_attribute_uint64(info, G_FILE_ATTRIBUTE_TIME_MODIFIED)));
-    g_variant_builder_add(builder, "{sv}", "hidden", g_variant_new_boolean(g_file_info_get_is_hidden(info)));
-    g_variant_builder_add(builder, "{sv}", "is_symlink", g_variant_new_boolean(g_file_info_get_is_symlink(info)));
-    g_variant_builder_add(builder, "{sv}", "can_read", g_variant_new_boolean(g_file_info_get_attribute_boolean(info, G_FILE_ATTRIBUTE_ACCESS_CAN_READ)));
-    g_variant_builder_add(builder, "{sv}", "can_write", g_variant_new_boolean(g_file_info_get_attribute_boolean(info, G_FILE_ATTRIBUTE_ACCESS_CAN_WRITE)));
-    g_free(uri);
+void returnUri(GDBusMethodInvocation *i,GFile *f){gchar *u=g_file_get_uri(f);g_dbus_method_invocation_return_value(i,g_variant_new("(s)",u?u:""));g_free(u);}
+void finishJob(const std::shared_ptr<Job>&j,const char *state,const std::string &message=""){j->state=state;j->message=message;emit("JobFinished",g_variant_new("(ssss)",j->id.c_str(),j->state.c_str(),message.empty()?"":(state[0]=='p'?"org.paceos.Files1.Error.Io":"org.paceos.Files1.Error.Cancelled"),message.c_str()));}
+void runTransfer(std::shared_ptr<Job> j,std::vector<std::string> src,std::string dst,std::string op){
+ j->state="running";GFile *dest=dst.empty()?nullptr:g_file_new_for_uri(dst.c_str());
+ for(const auto &s:src){
+  if(g_cancellable_is_cancelled(j->cancel)){finishJob(j,"cancelled","Operazione annullata; eventuali elementi già completati restano validi.");break;}
+  GError *e=nullptr;GFile *f=g_file_new_for_uri(s.c_str());gboolean ok=FALSE;
+  if(op=="trash")ok=g_file_trash(f,j->cancel,&e);
+  else {gchar *base=g_file_get_basename(f);GFile *target=g_file_get_child(dest,base?base:"");g_free(base);
+   if(g_file_query_exists(target,nullptr))g_set_error_literal(&e,G_IO_ERROR,G_IO_ERROR_EXISTS,"Destinazione già esistente: nessuna sovrascrittura eseguita.");
+   else ok=op=="copy"?g_file_copy(f,target,G_FILE_COPY_NOFOLLOW_SYMLINKS,j->cancel,nullptr,nullptr,&e):g_file_move(f,target,G_FILE_COPY_NOFOLLOW_SYMLINKS,j->cancel,nullptr,nullptr,&e);
+   g_object_unref(target);
+  }
+  gchar *base=g_file_get_basename(f);g_object_unref(f);
+  if(!ok){std::string msg=e?e->message:"Operazione non riuscita";g_clear_error(&e);g_free(base);finishJob(j,j->done?"partial":"failed",msg);if(dest)g_object_unref(dest);return;}
+  ++j->done;emit("JobProgress",g_variant_new("(suus)",j->id.c_str(),j->done,j->total,base?base:""));g_free(base);
+ }
+ if(dest)g_object_unref(dest);
+ if(j->state=="running")finishJob(j,"completed");
 }
-
-void processRequest(std::unique_ptr<Request> request) {
-    GError *error = nullptr;
-    if (!parseResourceUri(request->uri, &error)) {
-        returnError(request->invocation, "InvalidUri", error ? error->message : "URI non valido");
-        g_clear_error(&error);
-        g_object_unref(request->invocation);
-        return;
-    }
-
-    GFile *file = g_file_new_for_uri(request->uri.c_str());
-    if (!request->list) {
-        GFileInfo *info = g_file_query_info(
-            file,
-            "standard::name,standard::display-name,standard::type,standard::size,"
-            "standard::is-hidden,standard::is-symlink,time::modified,access::can-read,access::can-write",
-            G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, nullptr, &error);
-        if (!info) {
-            returnError(request->invocation, "Io", error ? error->message : "Impossibile leggere i metadati");
-            g_clear_error(&error);
-        } else {
-            GVariantBuilder builder;
-            g_variant_builder_init(&builder, G_VARIANT_TYPE_VARDICT);
-            addInfo(&builder, info, file);
-            g_dbus_method_invocation_return_value(request->invocation,
-                g_variant_new("(a{sv})", &builder));
-            g_object_unref(info);
-        }
-        g_object_unref(file);
-        g_object_unref(request->invocation);
-        return;
-    }
-
-    guint64 offset = 0;
-    if (!request->pageToken.empty()) {
-        char *end = nullptr;
-        errno = 0;
-        const auto parsed = g_ascii_strtoull(request->pageToken.c_str(), &end, 10);
-        if (errno || !end || *end) {
-            returnError(request->invocation, "InvalidUri", "Token di paginazione non valido");
-            g_object_unref(file);
-            g_object_unref(request->invocation);
-            return;
-        }
-        offset = parsed;
-    }
-
-    GFileEnumerator *enumerator = g_file_enumerate_children(
-        file,
-        "standard::name,standard::display-name,standard::type,standard::size,"
-        "standard::is-hidden,standard::is-symlink,time::modified,access::can-read,access::can-write",
-        G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, nullptr, &error);
-    if (!enumerator) {
-        returnError(request->invocation, "Io", error ? error->message : "Impossibile elencare la directory");
-        g_clear_error(&error);
-        g_object_unref(file);
-        g_object_unref(request->invocation);
-        return;
-    }
-
-    GVariantBuilder entries;
-    g_variant_builder_init(&entries, G_VARIANT_TYPE("aa{sv}"));
-    guint64 index = 0;
-    guint added = 0;
-    bool hasMore = false;
-    while (true) {
-        GFileInfo *childInfo = g_file_enumerator_next_file(enumerator, nullptr, &error);
-        if (!childInfo) {
-            if (error) {
-                returnError(request->invocation, "Io", error->message);
-                g_clear_error(&error);
-                g_variant_builder_clear(&entries);
-                g_object_unref(enumerator);
-                g_object_unref(file);
-                g_object_unref(request->invocation);
-                return;
-            }
-            break;
-        }
-        if (index++ < offset) {
-            g_object_unref(childInfo);
-            continue;
-        }
-        if (added >= request->pageSize) {
-            hasMore = true;
-            g_object_unref(childInfo);
-            break;
-        }
-        const char *childName = g_file_info_get_name(childInfo);
-        GFile *child = g_file_get_child(file, childName ? childName : "");
-        GVariantBuilder item;
-        g_variant_builder_init(&item, G_VARIANT_TYPE_VARDICT);
-        addInfo(&item, childInfo, child);
-        g_variant_builder_add_value(&entries, g_variant_builder_end(&item));
-        ++added;
-        g_object_unref(child);
-        g_object_unref(childInfo);
-    }
-
-    gchar nextToken[32] = {};
-    if (hasMore)
-        g_snprintf(nextToken, sizeof(nextToken), "%" G_GUINT64_FORMAT, offset + added);
-
-    g_dbus_method_invocation_return_value(request->invocation,
-        g_variant_new("(aa{sv}s)", &entries, nextToken));
-    g_object_unref(enumerator);
-    g_object_unref(file);
-    g_object_unref(request->invocation);
+void method(GDBusConnection*,const gchar*,const gchar*,const gchar*,const gchar*m,GVariant *p,GDBusMethodInvocation*i,gpointer){
+ if(g_str_equal(m,"ListDirectory")){
+  const gchar *u,*tok;guint size;g_variant_get(p,"(&s&su)",&u,&tok,&size);GError *e=nullptr;if(!validUri(u,&e)){fail(i,"InvalidUri",e->message);g_clear_error(&e);return;}
+  GFile *f=g_file_new_for_uri(u);monitorDir(f,u);GFileEnumerator *en=g_file_enumerate_children(f,"standard::name,standard::display-name,standard::type,standard::size,standard::is-hidden,standard::is-symlink,access::can-read,access::can-write",G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,nullptr,&e);
+  if(!en){fail(i,"Io",e?e->message:"Directory non leggibile");g_clear_error(&e);g_object_unref(f);return;}
+  guint64 off=tok&&*tok?g_ascii_strtoull(tok,nullptr,10):0,idx=0;guint n=0;bool more=false;GVariantBuilder arr;g_variant_builder_init(&arr,G_VARIANT_TYPE("aa{sv}"));
+  while(auto *info=g_file_enumerator_next_file(en,nullptr,&e)){if(idx++<off){g_object_unref(info);continue;}if(n>=MIN(size?size:100,500u)){more=true;g_object_unref(info);break;}GFile *child=g_file_get_child(f,g_file_info_get_name(info));GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE_VARDICT);addInfo(&b,info,child);g_variant_builder_add_value(&arr,g_variant_builder_end(&b));g_object_unref(child);g_object_unref(info);++n;}
+  if(e){fail(i,"Io",e->message);g_clear_error(&e);g_variant_builder_clear(&arr);}else{char next[32]={};if(more)g_snprintf(next,sizeof(next),"%" G_GUINT64_FORMAT,off+n);g_dbus_method_invocation_return_value(i,g_variant_new("(aa{sv}s)",&arr,next));}
+  g_object_unref(en);g_object_unref(f);return;
+ }
+ if(g_str_equal(m,"GetItemInfo")){
+  const gchar *u;g_variant_get(p,"(&s)",&u);GError *e=nullptr;if(!validUri(u,&e)){fail(i,"InvalidUri",e->message);g_clear_error(&e);return;}GFile *f=g_file_new_for_uri(u);GFileInfo *info=g_file_query_info(f,"standard::name,standard::display-name,standard::type,standard::size,standard::is-hidden,standard::is-symlink,access::can-read,access::can-write",G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,nullptr,&e);
+  if(!info){fail(i,"Io",e?e->message:"Metadati non disponibili");g_clear_error(&e);}else{GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE_VARDICT);addInfo(&b,info,f);g_dbus_method_invocation_return_value(i,g_variant_new("(a{sv})",&b));g_object_unref(info);}g_object_unref(f);return;
+ }
+ if(g_str_equal(m,"CreateDirectory")||g_str_equal(m,"CreateEmptyFile")||g_str_equal(m,"RenameItem")){
+  const gchar *a,*b;g_variant_get(p,"(&s&s)",&a,&b);if(!validName(b)){fail(i,"InvalidName","Nome non valido.");return;}GError *e=nullptr;GFile *f=g_file_new_for_uri(a),*target=nullptr;gboolean ok=FALSE;
+  if(g_str_equal(m,"RenameItem")){GFile *parent=g_file_get_parent(f);if(parent)target=g_file_get_child(parent,b);if(target&&!g_file_query_exists(target,nullptr))ok=g_file_move(f,target,G_FILE_COPY_NOFOLLOW_SYMLINKS,nullptr,nullptr,nullptr,&e);else g_set_error_literal(&e,G_IO_ERROR,G_IO_ERROR_EXISTS,"Il nome di destinazione esiste già.");if(parent)g_object_unref(parent);}
+  else {target=g_file_get_child(f,b);if(g_file_query_exists(target,nullptr))g_set_error_literal(&e,G_IO_ERROR,G_IO_ERROR_EXISTS,"Il nome esiste già.");else if(g_str_equal(m,"CreateDirectory"))ok=g_file_make_directory(target,nullptr,&e);else{GFileOutputStream *out=g_file_create(target,G_FILE_CREATE_NONE,nullptr,&e);ok=out!=nullptr;if(out)g_object_unref(out);}}
+  if(ok)returnUri(i,target);else fail(i,e&&g_error_matches(e,G_IO_ERROR,G_IO_ERROR_EXISTS)?"NameConflict":"Io",e?e->message:"Operazione fallita");g_clear_error(&e);if(target)g_object_unref(target);g_object_unref(f);return;
+ }
+ if(g_str_equal(m,"StartCopy")||g_str_equal(m,"StartMove")||g_str_equal(m,"StartTrash")){
+  GVariantIter *it;const gchar *s,*dst="";if(g_str_equal(m,"StartTrash"))g_variant_get(p,"(as)",&it);else g_variant_get(p,"(as&s)",&it,&dst);
+  std::vector<std::string> uris;while(g_variant_iter_next(it,"&s",&s)){GError *e=nullptr;if(!validUri(s,&e)){fail(i,"InvalidUri",e->message);g_clear_error(&e);g_variant_iter_free(it);return;}uris.emplace_back(s);}g_variant_iter_free(it);
+  if(uris.empty()){fail(i,"InvalidName","Selezione vuota.");return;}if(!g_str_equal(m,"StartTrash")){GError *e=nullptr;if(!validUri(dst,&e)){fail(i,"InvalidUri",e->message);g_clear_error(&e);return;}}
+  auto j=std::make_shared<Job>();j->id=g_uuid_string_random();j->total=uris.size();{std::lock_guard<std::mutex> l(stateMutex);jobs[j->id]=j;}g_dbus_method_invocation_return_value(i,g_variant_new("(s)",j->id.c_str()));std::string op=g_str_equal(m,"StartCopy")?"copy":g_str_equal(m,"StartMove")?"move":"trash";std::thread(runTransfer,j,std::move(uris),dst,op).detach();return;
+ }
+ if(g_str_equal(m,"GetJobStatus")||g_str_equal(m,"CancelJob")){
+  const gchar *id;g_variant_get(p,"(&s)",&id);std::shared_ptr<Job> j;{std::lock_guard<std::mutex> l(stateMutex);auto x=jobs.find(id);if(x!=jobs.end())j=x->second;}if(!j){fail(i,"NotFound","Job non trovato.");return;}
+  if(g_str_equal(m,"CancelJob")){g_cancellable_cancel(j->cancel);g_dbus_method_invocation_return_value(i,nullptr);}else{GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE_VARDICT);g_variant_builder_add(&b,"{sv}","state",g_variant_new_string(j->state.c_str()));g_variant_builder_add(&b,"{sv}","completed",g_variant_new_uint32(j->done));g_variant_builder_add(&b,"{sv}","total",g_variant_new_uint32(j->total));g_variant_builder_add(&b,"{sv}","message",g_variant_new_string(j->message.c_str()));g_dbus_method_invocation_return_value(i,g_variant_new("(a{sv})",&b));}return;
+ }
+ if(g_str_equal(m,"ListMounts")){
+  GVolumeMonitor *vm=g_volume_monitor_get();GList *mounts=g_volume_monitor_get_mounts(vm);GVariantBuilder arr;g_variant_builder_init(&arr,G_VARIANT_TYPE("aa{sv}"));
+  for(GList *x=mounts;x;x=x->next){GMount *mount=G_MOUNT(x->data);GFile *root=g_mount_get_root(mount);gchar *uri=g_file_get_uri(root);gchar *name=g_mount_get_name(mount);GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE_VARDICT);g_variant_builder_add(&b,"{sv}","name",g_variant_new_string(name?name:""));g_variant_builder_add(&b,"{sv}","uri",g_variant_new_string(uri?uri:""));g_variant_builder_add(&b,"{sv}","can_unmount",g_variant_new_boolean(g_mount_can_unmount(mount)));g_variant_builder_add_value(&arr,g_variant_builder_end(&b));g_free(uri);g_free(name);g_object_unref(root);g_object_unref(mount);}
+  g_list_free(mounts);g_object_unref(vm);g_dbus_method_invocation_return_value(i,g_variant_new("(aa{sv})",&arr));return;
+ }
+ if(g_str_equal(m,"RestoreTrashItem")){
+  const gchar *u;g_variant_get(p,"(&s)",&u);GError *e=nullptr;GFile *trash=g_file_new_for_uri(u);GFileInfo *info=g_file_query_info(trash,"trash::orig-path",G_FILE_QUERY_INFO_NONE,nullptr,&e);const char *original=info?g_file_info_get_attribute_byte_string(info,"trash::orig-path"):nullptr;
+  if(!original||!*original){fail(i,"NotFound",e?e->message:"Percorso originale non disponibile per il ripristino.");g_clear_error(&e);}else{GFile *dest=g_file_new_for_path(original);if(g_file_query_exists(dest,nullptr))fail(i,"NameConflict","Il percorso originale è occupato: ripristino annullato senza sovrascrivere.");else if(g_file_move(trash,dest,G_FILE_COPY_NOFOLLOW_SYMLINKS,nullptr,nullptr,nullptr,&e))returnUri(i,dest);else fail(i,"Io",e?e->message:"Ripristino non riuscito.");g_clear_error(&e);g_object_unref(dest);}if(info)g_object_unref(info);g_object_unref(trash);return;
+ }
+ fail(i,"UnsupportedOperation","Metodo non supportato.");
 }
-
-void methodCall(GDBusConnection *, const gchar *, const gchar *, const gchar *,
-                const gchar *method, GVariant *parameters,
-                GDBusMethodInvocation *invocation, gpointer) {
-    auto request = std::make_unique<Request>();
-    request->invocation = G_DBUS_METHOD_INVOCATION(g_object_ref(invocation));
-    if (g_str_equal(method, "ListDirectory")) {
-        const gchar *uri = nullptr;
-        const gchar *token = nullptr;
-        guint pageSize = 0;
-        g_variant_get(parameters, "(&s&su)", &uri, &token, &pageSize);
-        if (pageSize == 0) pageSize = kDefaultPageSize;
-        if (pageSize > kMaxPageSize) {
-            returnError(invocation, "InvalidUri", "page_size supera il limite di 500");
-            g_object_unref(request->invocation);
-            return;
-        }
-        request->uri = uri;
-        request->pageToken = token;
-        request->pageSize = pageSize;
-        request->list = true;
-    } else if (g_str_equal(method, "GetItemInfo")) {
-        const gchar *uri = nullptr;
-        g_variant_get(parameters, "(&s)", &uri);
-        request->uri = uri;
-    } else {
-        returnError(invocation, "UnsupportedOperation", "Metodo non disponibile in questa versione read-only");
-        g_object_unref(request->invocation);
-        return;
-    }
-    std::thread(processRequest, std::move(request)).detach();
+GVariant *prop(GDBusConnection*,const gchar*,const gchar*,const gchar*,const gchar*p,GError **e,gpointer){if(g_str_equal(p,"ApiVersion"))return g_variant_new_uint32(1);if(g_str_equal(p,"ServiceReady"))return g_variant_new_boolean(TRUE);g_set_error(e,G_IO_ERROR,G_IO_ERROR_NOT_FOUND,"Proprietà sconosciuta");return nullptr;}
+const GDBusInterfaceVTable vt={method,prop,nullptr,{nullptr}};
+const char xml[]=R"(<node><interface name="org.paceos.Files1"><property name="ApiVersion" type="u" access="read"/><property name="ServiceReady" type="b" access="read"/>
+<method name="ListDirectory"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="u" direction="in"/><arg type="aa{sv}" direction="out"/><arg type="s" direction="out"/></method>
+<method name="GetItemInfo"><arg type="s" direction="in"/><arg type="a{sv}" direction="out"/></method>
+<method name="CreateDirectory"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="out"/></method><method name="CreateEmptyFile"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="out"/></method><method name="RenameItem"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="out"/></method>
+<method name="StartCopy"><arg type="as" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="out"/></method><method name="StartMove"><arg type="as" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="out"/></method><method name="StartTrash"><arg type="as" direction="in"/><arg type="s" direction="out"/></method><method name="GetJobStatus"><arg type="s" direction="in"/><arg type="a{sv}" direction="out"/></method><method name="CancelJob"><arg type="s" direction="in"/></method><method name="RestoreTrashItem"><arg type="s" direction="in"/><arg type="s" direction="out"/></method><method name="ListMounts"><arg type="aa{sv}" direction="out"/></method>
+<signal name="DirectoryChanged"><arg type="s"/></signal><signal name="JobProgress"><arg type="s"/><arg type="u"/><arg type="u"/><arg type="s"/></signal><signal name="JobFinished"><arg type="s"/><arg type="s"/><arg type="s"/><arg type="s"/></signal></interface></node>)";
 }
-
-GVariant *getProperty(GDBusConnection *, const gchar *, const gchar *,
-                      const gchar *, const gchar *property, GError **error, gpointer) {
-    if (g_str_equal(property, "ApiVersion"))
-        return g_variant_new_uint32(1);
-    if (g_str_equal(property, "ServiceReady"))
-        return g_variant_new_boolean(TRUE);
-    g_set_error(error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "Proprietà sconosciuta: %s", property);
-    return nullptr;
-}
-
-const GDBusInterfaceVTable kVTable = { methodCall, getProperty, nullptr, { nullptr } };
-
-} // namespace
-
-int main(int argc, char **argv) {
-    GError *error = nullptr;
-    GDBusNodeInfo *node = g_dbus_node_info_new_for_xml(kIntrospectionXml, &error);
-    if (!node) {
-        g_printerr("Pace Files: introspezione D-Bus non valida: %s\n", error->message);
-        g_clear_error(&error);
-        return EXIT_FAILURE;
-    }
-
-    GDBusConnection *connection = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, &error);
-    if (!connection) {
-        g_printerr("Pace Files: bus di sessione non disponibile: %s\n", error->message);
-        g_clear_error(&error);
-        g_dbus_node_info_unref(node);
-        return EXIT_FAILURE;
-    }
-
-    const guint registration = g_dbus_connection_register_object(
-        connection, kObjectPath, node->interfaces[0], &kVTable, nullptr, nullptr, &error);
-    if (registration == 0) {
-        g_printerr("Pace Files: registrazione D-Bus fallita: %s\n", error->message);
-        g_clear_error(&error);
-        g_object_unref(connection);
-        g_dbus_node_info_unref(node);
-        return EXIT_FAILURE;
-    }
-
-    const guint owner = g_bus_own_name_on_connection(
-        connection, kBusName, G_BUS_NAME_OWNER_FLAGS_NONE, nullptr, nullptr, nullptr, nullptr);
-    g_print("Pace Files: servizio read-only disponibile su %s\n", kBusName);
-
-    GMainLoop *loop = g_main_loop_new(nullptr, FALSE);
-    g_main_loop_run(loop);
-
-    g_main_loop_unref(loop);
-    g_bus_unown_name(owner);
-    g_dbus_connection_unregister_object(connection, registration);
-    g_object_unref(connection);
-    g_dbus_node_info_unref(node);
-    return EXIT_SUCCESS;
-}
+int main(){GError *e=nullptr;auto *node=g_dbus_node_info_new_for_xml(xml,&e);if(!node){g_printerr("%s\n",e->message);g_clear_error(&e);return 1;}bus=g_bus_get_sync(G_BUS_TYPE_SESSION,nullptr,&e);if(!bus){g_printerr("%s\n",e->message);g_clear_error(&e);g_dbus_node_info_unref(node);return 1;}guint reg=g_dbus_connection_register_object(bus,PATH,node->interfaces[0],&vt,nullptr,nullptr,&e);if(!reg){g_printerr("%s\n",e->message);g_clear_error(&e);g_object_unref(bus);g_dbus_node_info_unref(node);return 1;}guint owner=g_bus_own_name_on_connection(bus,BUS,G_BUS_NAME_OWNER_FLAGS_NONE,nullptr,nullptr,nullptr,nullptr);loop=g_main_loop_new(nullptr,FALSE);g_print("Pace Files1 service ready\n");g_main_loop_run(loop);g_bus_unown_name(owner);g_dbus_connection_unregister_object(bus,reg);g_object_unref(bus);g_dbus_node_info_unref(node);g_main_loop_unref(loop);return 0;}
