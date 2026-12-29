@@ -31,6 +31,10 @@ signals:
  void jobFinished(const QString&,const QString&,const QString&);
  void directoryChanged(const QString&);
  void requestFailed(const QString&,const QString&);
+private slots:
+ void onBusDirectoryChanged(const QString&);
+ void onBusJobProgress(const QString&,uint,uint,const QString&);
+ void onBusJobFinished(const QString&,const QString&,const QString&,const QString&);
 private:
  bool available(QString *reason=nullptr) const;
  void callStringResult(const QString&,const QVariantList&);
