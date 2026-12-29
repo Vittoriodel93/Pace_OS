@@ -5,7 +5,8 @@ Specifica versionata del confine tra file manager e servizio utente org.paceos.F
 
 ## Architettura
 - Il servizio gira nella sessione dell'utente autenticato, con il suo UID. Non gira come root e non concede privilegi amministrativi.
-- Prima integrazione prevista: Qt/C++ con GIO (GFile, enumerazione asincrona, monitor directory e operazioni file).
+- Il backend filesystem previsto usa GIO per GFile, enumerazione asincrona, monitor directory e operazioni file. L'adapter D-Bus potrà essere C++/Qt o Rust dopo verifica delle dipendenze della distribuzione.
+- È stato aggiunto il crate Rust interno pace-files-core: valida URI, nomi e limiti di paginazione senza accedere al filesystem o al bus. È una libreria di supporto, non un daemon né un adapter GIO.
 - Il frontend invoca solo metodi D-Bus tipizzati; nessun endpoint accetta comandi shell, eseguibili o script.
 - Il servizio rispetta permessi POSIX/ACL e non li aggira né eleva i privilegi.
 - Dischi rimovibili e condivisioni sono visibili solo dopo il mount. SMB/NFS/WebDAV dipendono dai backend GIO/GVfs installati e configurati.
@@ -28,16 +29,17 @@ Il contratto D-Bus è in services/contracts/org.paceos.Files1.xml.
 I lavori emettono segnali di avanzamento e risultato. L'annullamento non garantisce il ripristino di elementi già copiati o spostati: il risultato deve indicare successi parziali ed errori. Nessun metodo di eliminazione permanente è esposto in v1.
 
 ## Validazione e sicurezza
-1. Accettare solo URI GIO validi e schemi supportati da una allowlist; rifiutare schemi sconosciuti e URI malformati.
+1. Il core Rust accetta URI con schemi file, smb, nfs, dav e davs; rifiuta schemi sconosciuti, URI malformati e credenziali incorporate. L'adapter deve comunque verificare supporto e raggiungibilità effettivi tramite GIO.
 2. Non concatenare stringhe URI per costruire percorsi: usare le API GIO.
 3. Il nome deve essere un singolo componente: rifiutare separatori, nomi speciali, byte NUL e nomi non validi per il filesystem.
-4. Non seguire silenziosamente link simbolici. Esporre is_symlink e documentare la semantica per ogni operazione.
-5. Non sovrascrivere elementi esistenti senza scelta esplicita della UI. I conflitti restituiscono errore e non perdono dati.
-6. Rispettare permessi, ACL, mount read-only, spazio e capability effettive.
-7. Le operazioni multiple hanno job identificabile, stato finale ed errori. Un'interruzione non deve essere presentata come successo.
-8. Le modifiche esterne sono rilevate con monitor directory GIO.
-9. Non registrare contenuti dei file nei log. Registrare operazione, UID, timestamp, esito e codice errore; redigere gli URI sensibili.
-10. L'interfaccia NAS remota non si collega al bus D-Bus: richiederà un backend autenticato separato.
+4. La paginazione deve limitare page_size a un intervallo definito; il core propone 1–500 elementi per richiesta e 100 come valore predefinito.
+5. Non seguire silenziosamente link simbolici. Esporre is_symlink e documentare la semantica per ogni operazione.
+6. Non sovrascrivere elementi esistenti senza scelta esplicita della UI. I conflitti restituiscono errore e non perdono dati.
+7. Rispettare permessi, ACL, mount read-only, spazio e capability effettive.
+8. Le operazioni multiple hanno job identificabile, stato finale ed errori. Un'interruzione non deve essere presentata come successo.
+9. Le modifiche esterne sono rilevate con monitor directory GIO.
+10. Non registrare contenuti dei file nei log. Registrare operazione, UID, timestamp, esito e codice errore; redigere gli URI sensibili.
+11. L'interfaccia NAS remota non si collega al bus D-Bus: richiederà un backend autenticato separato.
 
 ## Errori tipizzati minimi
 - org.paceos.Files1.Error.InvalidUri
@@ -52,11 +54,12 @@ I lavori emettono segnali di avanzamento e risultato. L'annullamento non garanti
 - org.paceos.Files1.Error.Io
 
 ## Sequenza d'implementazione
-1. Servizio di sola lettura: introspezione D-Bus, ListDirectory, GetItemInfo, monitor e gestione errori.
-2. Test con directory temporanee, file grandi, permessi negati, symlink, nomi Unicode, mount rimossi e condivisioni irraggiungibili.
-3. Collegare il file manager Qt/QML a un modello asincrono con caricamento, stati vuoti ed errori.
-4. Aggiungere creazione e rinomina, poi copia/spostamento/cestino con job e cancellazione.
-5. Solo dopo test di sicurezza e regressione, valutare un adapter locale per il prototipo React. La demo browser non diventa un client privilegiato.
+1. Completare e verificare il core di validazione Rust con test unitari.
+2. Implementare il servizio di sola lettura: introspezione D-Bus, ListDirectory, GetItemInfo, monitor e gestione errori.
+3. Test con directory temporanee, file grandi, permessi negati, symlink, nomi Unicode, mount rimossi e condivisioni irraggiungibili.
+4. Collegare il file manager Qt/QML a un modello asincrono con caricamento, stati vuoti ed errori.
+5. Aggiungere creazione e rinomina, poi copia/spostamento/cestino con job e cancellazione.
+6. Solo dopo test di sicurezza e regressione, valutare un adapter locale per il prototipo React. La demo browser non diventa un client privilegiato.
 
 ## Criteri di accettazione
 - [ ] Servizio come utente normale, senza capability root.
