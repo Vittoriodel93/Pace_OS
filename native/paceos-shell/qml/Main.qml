@@ -19,8 +19,6 @@ Window {
     readonly property color textColor: "#f2f3f7"
     readonly property color dimText: "#f2f3f79e"
     property int __zCounter: 10
-    // The installer launches the native shell with --first-run on first boot.
-    // The browser/Kimi demo is a separate application and never loads this QML.
     property bool firstRunMode: Qt.application.arguments.indexOf("--first-run") >= 0
 
     ListModel { id: windowsModel }
@@ -41,9 +39,22 @@ Window {
             winTitle: title
             winX: x; winY: y; winW: w; winH: h; winZ: z
             onClosed: windowsModel.remove(index)
-            contentComponent: Component { Placeholder { appName: title } }
+            contentComponent: Component {
+                Loader {
+                    anchors.fill: parent
+                    property string selectedTitle: title
+                    sourceComponent: appId === "explorer" ? fileManagerComponent : placeholderComponent
+                    onLoaded: {
+                        if (item && item.appName !== undefined)
+                            item.appName = selectedTitle
+                    }
+                }
+            }
         }
     }
+
+    Component { id: fileManagerComponent; FileManager { } }
+    Component { id: placeholderComponent; Placeholder { } }
 
     Column {
         x: 14; y: 14; spacing: 6
@@ -86,9 +97,10 @@ Window {
             if (name === "PaceAI") {
                 aiPanel.visible = !aiPanel.visible
             } else {
-                windowsModel.append({ appId: name, title: name,
-                    x: 120 + windowsModel.count * 32, y: 80 + windowsModel.count * 24,
-                    w: 860, h: 540, z: windowsModel.count + 1 })
+                windowsModel.append({ appId: name === "Esplora File" ? "explorer" : name,
+                    title: name, x: 120 + windowsModel.count * 32,
+                    y: 80 + windowsModel.count * 24, w: 860, h: 540,
+                    z: windowsModel.count + 1 })
             }
         }
     }
@@ -98,8 +110,6 @@ Window {
         id: firstRunWizard
         visible: desktop.firstRunMode
         onFinished: (preferences) => {
-            // Handoff point for the privileged first-boot service.
-            // Do not mark the system configured until that service confirms success.
             console.info("PaceOS first-run preferences collected; provisioning service integration is pending.");
             desktop.firstRunMode = false
         }
