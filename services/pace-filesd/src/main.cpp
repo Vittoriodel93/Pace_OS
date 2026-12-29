@@ -261,7 +261,7 @@ GVariant *getProperty(GDBusConnection *, const gchar *, const gchar *,
     return nullptr;
 }
 
-const GDBusInterfaceVTable kVTable = { methodCall, nullptr, getProperty, { nullptr } };
+const GDBusInterfaceVTable kVTable = { methodCall, getProperty, nullptr, { nullptr } };
 
 } // namespace
 
