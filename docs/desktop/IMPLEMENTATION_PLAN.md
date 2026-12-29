@@ -34,8 +34,8 @@ La matrice completa di funzioni, servizi Linux, stato e test di accettazione è 
 - finestre native gestite dal compositor, non da una lista fittizia in QML.
 
 ### File Manager
-- contratto D-Bus utente org.paceos.Files1 definito in [FILES_SERVICE_CONTRACT.md](FILES_SERVICE_CONTRACT.md); servizio non ancora implementato;
-- filesystem reale tramite GIO/KIO;
+- contratto D-Bus utente org.paceos.Files1 in [FILES_SERVICE_CONTRACT.md](FILES_SERVICE_CONTRACT.md); primo daemon GIO read-only e client Qt/QML presenti ma non ancora compilati/testati;
+- filesystem reale tramite GIO/KIO; prima vista QML collegata alle API read-only ListDirectory e GetItemInfo;
 - mount di dischi, partizioni, USB, SMB, NFS e WebDAV;
 - selezione singola/multipla, Ctrl/Shift, seleziona tutto;
 - taglia/copia/incolla, drag & drop, rinomina, proprietà e cestino;
