@@ -246,3 +246,8 @@ La shell nativa continua a usare Qt 6/QML. I servizi vengono separati per respon
 È stato aggiunto `services/pace-files-core`, una prima libreria Rust per il futuro servizio Files1. Contiene tipi ed errori espliciti e validazione preliminare di URI supportati, credenziali incorporate, nomi di singoli componenti e limiti di paginazione. Non accede al filesystem, non espone D-Bus e non esegue operazioni: il daemon e l'adapter GIO restano da implementare. Sono presenti test unitari nel sorgente, non ancora eseguiti.
 
 La base Kimi in `App/` non è stata modificata. Non sono stati avviati build, test, deploy o generazione ISO.
+
+
+## Avanzamento sviluppo — Files1 nativo read-only
+
+È stato aggiunto il primo daemon `services/pace-filesd`, basato su GIO e D-Bus di sessione, senza privilegi root. Espone `ListDirectory` con paginazione e `GetItemInfo` per metadati; le query filesystem vengono eseguite su thread di lavoro. Sono stati aggiunti un client Qt DBus in `native/paceos-shell/src/filesclient.*` e la prima vista QML `FileManager.qml`, che usa l'URI Home reale e permette navigazione e lettura dei metadati. Il servizio non implementa ancora creazione, rinomina, copia, spostamento, cestino, job o monitor directory. Il codice è stato pubblicato ma non compilato né testato: non dichiarare questa integrazione già funzionante.
