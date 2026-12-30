@@ -6,6 +6,7 @@ Il servizio gira nel bus D-Bus della sessione utente, con i permessi dell'utente
 - ListDirectory con paginazione e GetItemInfo.
 - CreateDirectory, CreateEmptyFile, RenameItem, con rifiuto dei conflitti.
 - StartCopy, StartMove, StartTrash: job con identificativo, segnali per elemento, stato e annullamento best-effort.
+- Preflight di copia/spostamento: la destinazione deve essere una directory esistente; rifiuta destinazioni uguali alla directory sorgente o annidate al suo interno, per evitare ricorsione.
 - RestoreTrashItem: ripristino tramite trash::orig-path quando il backend espone l'attributo; rifiuta sovrascritture.
 - ListMounts: rileva i mount già attivi tramite GVolumeMonitor.
 - DirectoryChanged: monitor GIO per le directory visitate dal file manager.
@@ -16,6 +17,6 @@ Il file manager può navigare mount locali e URI SMB/NFS/WebDAV gestiti da GIO/G
 ## Limiti e verifica
 Il progresso dei trasferimenti è per elemento, non in byte. L'annullamento è best-effort; i file completati prima dell'annullamento restano completati. Errori parziali sono comunicati nel segnale JobFinished. Il ripristino dipende dal backend cestino. La sincronizzazione dello stato job tra thread necessita di revisione.
 
-Il sorgente e il client Qt/QML sono stati aggiornati nel repository ma non sono stati compilati o testati. Non considerare ancora questa implementazione pronta per dati importanti o per una ISO di produzione.
+La protezione contro destinazioni annidate è stata aggiunta al sorgente. Il sorgente e il client Qt/QML non sono stati compilati o testati; la protezione non è quindi ancora validata a runtime. Non considerare ancora questa implementazione pronta per dati importanti o per una ISO di produzione.
 
 Dipendenze: C++17, CMake, pkg-config, GIO 2.x; per condivisioni GVfs e i backend di protocollo pertinenti.
