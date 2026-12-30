@@ -18,6 +18,7 @@
 - [ ] Persistenza dei dati interni delle singole applicazioni e sincronizzazione tra dispositivi.
 - [x] Selezione multipla Ctrl/Shift, Seleziona tutto, Taglia/Copia/Incolla e Cestino recuperabile nel filesystem dimostrativo.
 - [ ] Operazioni sul filesystem Linux reale, permessi, proprietà, anteprime e cestino nativo.
+- [x] Files1: preflight nel sorgente per richiedere una directory di destinazione esistente e rifiutare copia/spostamento di una directory dentro sé stessa (verifica runtime ancora da eseguire).
 - [x] Pagine demo per schermo, audio, lingua, data/ora, archiviazione e ripristino browser (con limiti dichiarati).
 - [x] Pagine demo per notifiche, profilo locale, privacy, accessibilità, app incluse e controllo aggiornamenti simulato; preferenze salvate nel browser (test runtime ancora da eseguire).
 - [x] Ciclo alimentazione simulato nella shell React: sospensione/ripresa, riavvio con schermata di transizione e spegnimento/riaccensione della demo; non controlla l'hardware host.
