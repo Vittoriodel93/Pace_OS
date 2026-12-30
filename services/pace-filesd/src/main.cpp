@@ -58,6 +58,21 @@ bool copyRecursive(GFile *source,GFile *target,GCancellable *cancel,GError **err
  if(error&&*error)ok=false;
  g_object_unref(en);return ok;
 }
+bool destinationIsDirectory(GFile *destination,GError **error){
+ GFileInfo *info=g_file_query_info(destination,"standard::type",G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,nullptr,error);
+ if(!info)return false;
+ const bool isDirectory=g_file_info_get_file_type(info)==G_FILE_TYPE_DIRECTORY;
+ g_object_unref(info);
+ if(!isDirectory)g_set_error_literal(error,G_IO_ERROR,G_IO_ERROR_NOT_DIRECTORY,"La destinazione deve essere una directory.");
+ return isDirectory;
+}
+bool directoryTransferWouldNest(GFile *source,GFile *destination,GCancellable *cancel,GError **error){
+ GFileInfo *info=g_file_query_info(source,"standard::type",G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,cancel,error);
+ if(!info)return false;
+ const bool isDirectory=g_file_info_get_file_type(info)==G_FILE_TYPE_DIRECTORY;
+ g_object_unref(info);
+ return isDirectory&&(g_file_equal(source,destination)||g_file_has_prefix(destination,source));
+}
 void runTransfer(std::shared_ptr<Job> j,std::vector<std::string> src,std::string dst,std::string op){
  j->state="running";GFile *dest=dst.empty()?nullptr:g_file_new_for_uri(dst.c_str());
  for(const auto &s:src){
@@ -65,8 +80,10 @@ void runTransfer(std::shared_ptr<Job> j,std::vector<std::string> src,std::string
   GError *e=nullptr;GFile *f=g_file_new_for_uri(s.c_str());gboolean ok=FALSE;
   if(op=="trash")ok=g_file_trash(f,j->cancel,&e);
   else {gchar *base=g_file_get_basename(f);GFile *target=g_file_get_child(dest,base?base:"");g_free(base);
-   if(g_file_query_exists(target,nullptr))g_set_error_literal(&e,G_IO_ERROR,G_IO_ERROR_EXISTS,"Destinazione già esistente: nessuna sovrascrittura eseguita.");
-   else ok=op=="copy"?copyRecursive(f,target,j->cancel,&e):g_file_move(f,target,G_FILE_COPY_NOFOLLOW_SYMLINKS,j->cancel,nullptr,nullptr,&e);
+   if(directoryTransferWouldNest(f,dest,j->cancel,&e)){
+    g_set_error_literal(&e,G_IO_ERROR,G_IO_ERROR_INVALID_ARGUMENT,"Operazione rifiutata: la destinazione è la cartella sorgente o una sua discendente.");
+   }else if(!e&&g_file_query_exists(target,nullptr))g_set_error_literal(&e,G_IO_ERROR,G_IO_ERROR_EXISTS,"Destinazione già esistente: nessuna sovrascrittura eseguita.");
+   else if(!e)ok=op=="copy"?copyRecursive(f,target,j->cancel,&e):g_file_move(f,target,G_FILE_COPY_NOFOLLOW_SYMLINKS,j->cancel,nullptr,nullptr,&e);
    g_object_unref(target);
   }
   gchar *base=g_file_get_basename(f);g_object_unref(f);
@@ -99,7 +116,19 @@ void method(GDBusConnection*,const gchar*,const gchar*,const gchar*,const gchar*
  if(g_str_equal(m,"StartCopy")||g_str_equal(m,"StartMove")||g_str_equal(m,"StartTrash")){
   GVariantIter *it;const gchar *s,*dst="";if(g_str_equal(m,"StartTrash"))g_variant_get(p,"(as)",&it);else g_variant_get(p,"(as&s)",&it,&dst);
   std::vector<std::string> uris;while(g_variant_iter_next(it,"&s",&s)){GError *e=nullptr;if(!validUri(s,&e)){fail(i,"InvalidUri",e->message);g_clear_error(&e);g_variant_iter_free(it);return;}uris.emplace_back(s);}g_variant_iter_free(it);
-  if(uris.empty()){fail(i,"InvalidName","Selezione vuota.");return;}if(!g_str_equal(m,"StartTrash")){GError *e=nullptr;if(!validUri(dst,&e)){fail(i,"InvalidUri",e->message);g_clear_error(&e);return;}}
+  if(uris.empty()){fail(i,"InvalidName","Selezione vuota.");return;}if(!g_str_equal(m,"StartTrash")){
+   GError *e=nullptr;
+   if(!validUri(dst,&e)){fail(i,"InvalidUri",e->message);g_clear_error(&e);return;}
+   GFile *destination=g_file_new_for_uri(dst);
+   if(!destinationIsDirectory(destination,&e)){fail(i,"InvalidDestination",e?e->message:"La destinazione non è una directory.");g_clear_error(&e);g_object_unref(destination);return;}
+   for(const auto &uri:uris){
+    GFile *source=g_file_new_for_uri(uri);
+    const bool nested=directoryTransferWouldNest(source,destination,nullptr,&e);
+    g_object_unref(source);
+    if(e||nested){fail(i,"InvalidDestination",e?e->message:"Operazione rifiutata: la destinazione è la cartella sorgente o una sua discendente.");g_clear_error(&e);g_object_unref(destination);return;}
+   }
+   g_object_unref(destination);
+  }
   auto j=std::make_shared<Job>();j->id=g_uuid_string_random();j->total=uris.size();{std::lock_guard<std::mutex> l(stateMutex);jobs[j->id]=j;}g_dbus_method_invocation_return_value(i,g_variant_new("(s)",j->id.c_str()));std::string op=g_str_equal(m,"StartCopy")?"copy":g_str_equal(m,"StartMove")?"move":"trash";std::thread(runTransfer,j,std::move(uris),dst,op).detach();return;
  }
  if(g_str_equal(m,"GetJobStatus")||g_str_equal(m,"CancelJob")){
