@@ -12,7 +12,34 @@ constexpr char BUS[]="org.paceos.Files1", PATH[]="/org/paceos/Files1", IFACE[]="
 GDBusConnection *bus=nullptr;
 GMainLoop *loop=nullptr;
 std::mutex stateMutex, monitorMutex;
-struct Job { std::string id,state="queued",message; guint done=0,total=0; GCancellable *cancel=g_cancellable_new(); ~Job(){g_object_unref(cancel);} };
+struct Job {
+ std::mutex mutex;
+ std::string id,state="queued",message;
+ guint done=0,total=0;
+ GCancellable *cancel=g_cancellable_new();
+ ~Job(){g_object_unref(cancel);}
+};
+struct JobSnapshot { std::string id,state,message; guint done=0,total=0; };
+JobSnapshot snapshotJob(const std::shared_ptr<Job>&j){
+ std::lock_guard<std::mutex> lock(j->mutex);
+ return {j->id,j->state,j->message,j->done,j->total};
+}
+void setJobState(const std::shared_ptr<Job>&j,const char *state,const std::string &message=""){
+ std::lock_guard<std::mutex> lock(j->mutex);
+ j->state=state;j->message=message;
+}
+guint completedItems(const std::shared_ptr<Job>&j){
+ std::lock_guard<std::mutex> lock(j->mutex);
+ return j->done;
+}
+bool jobIsRunning(const std::shared_ptr<Job>&j){
+ std::lock_guard<std::mutex> lock(j->mutex);
+ return j->state=="running";
+}
+void advanceJob(const std::shared_ptr<Job>&j){
+ std::lock_guard<std::mutex> lock(j->mutex);
+ ++j->done;
+}
 std::map<std::string,std::shared_ptr<Job>> jobs;
 std::map<std::string,GFileMonitor*> monitors;
 struct Call { GDBusMethodInvocation *inv; std::string method,a,b; std::vector<std::string> uris; };
@@ -40,7 +67,15 @@ void addInfo(GVariantBuilder *b,GFileInfo *i,GFile *f){
  g_variant_builder_add(b,"{sv}","item_type",g_variant_new_string(t));g_variant_builder_add(b,"{sv}","size",g_variant_new_uint64(g_file_info_get_size(i)));g_variant_builder_add(b,"{sv}","hidden",g_variant_new_boolean(g_file_info_get_is_hidden(i)));g_variant_builder_add(b,"{sv}","is_symlink",g_variant_new_boolean(g_file_info_get_is_symlink(i)));g_variant_builder_add(b,"{sv}","can_read",g_variant_new_boolean(g_file_info_get_attribute_boolean(i,G_FILE_ATTRIBUTE_ACCESS_CAN_READ)));g_variant_builder_add(b,"{sv}","can_write",g_variant_new_boolean(g_file_info_get_attribute_boolean(i,G_FILE_ATTRIBUTE_ACCESS_CAN_WRITE)));g_free(u);
 }
 void returnUri(GDBusMethodInvocation *i,GFile *f){gchar *u=g_file_get_uri(f);g_dbus_method_invocation_return_value(i,g_variant_new("(s)",u?u:""));g_free(u);}
-void finishJob(const std::shared_ptr<Job>&j,const char *state,const std::string &message=""){j->state=state;j->message=message;emit("JobFinished",g_variant_new("(ssss)",j->id.c_str(),j->state.c_str(),message.empty()?"":(state[0]=='p'?"org.paceos.Files1.Error.Io":"org.paceos.Files1.Error.Cancelled"),message.c_str()));}
+void finishJob(const std::shared_ptr<Job>&j,const char *state,const std::string &message="",const char *errorName=""){
+ JobSnapshot snapshot;
+ {
+  std::lock_guard<std::mutex> lock(j->mutex);
+  j->state=state;j->message=message;
+  snapshot={j->id,j->state,j->message,j->done,j->total};
+ }
+ emit("JobFinished",g_variant_new("(ssss)",snapshot.id.c_str(),snapshot.state.c_str(),errorName,message.c_str()));
+}
 bool copyRecursive(GFile *source,GFile *target,GCancellable *cancel,GError **error){
  GFileInfo *info=g_file_query_info(source,"standard::type",G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,cancel,error);
  if(!info)return false;
@@ -74,7 +109,7 @@ bool directoryTransferWouldNest(GFile *source,GFile *destination,GCancellable *c
  return isDirectory&&(g_file_equal(source,destination)||g_file_has_prefix(destination,source));
 }
 void runTransfer(std::shared_ptr<Job> j,std::vector<std::string> src,std::string dst,std::string op){
- j->state="running";GFile *dest=dst.empty()?nullptr:g_file_new_for_uri(dst.c_str());
+ setJobState(j,"running");GFile *dest=dst.empty()?nullptr:g_file_new_for_uri(dst.c_str());
  for(const auto &s:src){
   if(g_cancellable_is_cancelled(j->cancel)){finishJob(j,"cancelled","Operazione annullata; eventuali elementi già completati restano validi.");break;}
   GError *e=nullptr;GFile *f=g_file_new_for_uri(s.c_str());gboolean ok=FALSE;
@@ -87,11 +122,11 @@ void runTransfer(std::shared_ptr<Job> j,std::vector<std::string> src,std::string
    g_object_unref(target);
   }
   gchar *base=g_file_get_basename(f);g_object_unref(f);
-  if(!ok){std::string msg=e?e->message:"Operazione non riuscita";g_clear_error(&e);g_free(base);finishJob(j,j->done?"partial":"failed",msg);if(dest)g_object_unref(dest);return;}
-  ++j->done;emit("JobProgress",g_variant_new("(suus)",j->id.c_str(),j->done,j->total,base?base:""));g_free(base);
+  if(!ok){std::string msg=e?e->message:"Operazione non riuscita";g_clear_error(&e);g_free(base);finishJob(j,completedItems(j)?"partial":"failed",msg,"org.paceos.Files1.Error.Io");if(dest)g_object_unref(dest);return;}
+  advanceJob(j);const auto snapshot=snapshotJob(j);emit("JobProgress",g_variant_new("(suus)",snapshot.id.c_str(),snapshot.done,snapshot.total,base?base:""));g_free(base);
  }
  if(dest)g_object_unref(dest);
- if(j->state=="running")finishJob(j,"completed");
+ if(jobIsRunning(j))finishJob(j,"completed");
 }
 void method(GDBusConnection*,const gchar*,const gchar*,const gchar*,const gchar*m,GVariant *p,GDBusMethodInvocation*i,gpointer){
  if(g_str_equal(m,"ListDirectory")){
@@ -133,7 +168,7 @@ void method(GDBusConnection*,const gchar*,const gchar*,const gchar*,const gchar*
  }
  if(g_str_equal(m,"GetJobStatus")||g_str_equal(m,"CancelJob")){
   const gchar *id;g_variant_get(p,"(&s)",&id);std::shared_ptr<Job> j;{std::lock_guard<std::mutex> l(stateMutex);auto x=jobs.find(id);if(x!=jobs.end())j=x->second;}if(!j){fail(i,"NotFound","Job non trovato.");return;}
-  if(g_str_equal(m,"CancelJob")){g_cancellable_cancel(j->cancel);g_dbus_method_invocation_return_value(i,nullptr);}else{GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE_VARDICT);g_variant_builder_add(&b,"{sv}","state",g_variant_new_string(j->state.c_str()));g_variant_builder_add(&b,"{sv}","completed",g_variant_new_uint32(j->done));g_variant_builder_add(&b,"{sv}","total",g_variant_new_uint32(j->total));g_variant_builder_add(&b,"{sv}","message",g_variant_new_string(j->message.c_str()));g_dbus_method_invocation_return_value(i,g_variant_new("(a{sv})",&b));}return;
+  if(g_str_equal(m,"CancelJob")){g_cancellable_cancel(j->cancel);g_dbus_method_invocation_return_value(i,nullptr);}else{const auto snapshot=snapshotJob(j);GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE_VARDICT);g_variant_builder_add(&b,"{sv}","state",g_variant_new_string(snapshot.state.c_str()));g_variant_builder_add(&b,"{sv}","completed",g_variant_new_uint32(snapshot.done));g_variant_builder_add(&b,"{sv}","total",g_variant_new_uint32(snapshot.total));g_variant_builder_add(&b,"{sv}","message",g_variant_new_string(snapshot.message.c_str()));g_dbus_method_invocation_return_value(i,g_variant_new("(a{sv})",&b));}return;
  }
  if(g_str_equal(m,"ListMounts")){
   GVolumeMonitor *vm=g_volume_monitor_get();GList *mounts=g_volume_monitor_get_mounts(vm);GVariantBuilder arr;g_variant_builder_init(&arr,G_VARIANT_TYPE("aa{sv}"));
