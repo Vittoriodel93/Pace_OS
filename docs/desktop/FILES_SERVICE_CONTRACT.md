@@ -21,7 +21,7 @@ Il daemon GIO/D-Bus ora contiene implementazioni per creazione di file/cartelle,
 | RestoreTrashItem | Ripristino usando trash::orig-path, se disponibile |
 | ListMounts | Elenco dei mount attivi |
 
-I segnali DirectoryChanged, JobProgress e JobFinished aggiornano la UI. I trasferimenti sono per elemento: un errore può lasciare completati gli elementi precedenti e viene restituito come failed/partial. L'annullamento è best-effort e non annulla le operazioni già concluse. I conflitti di destinazione non vengono sovrascritti.
+I segnali DirectoryChanged, JobProgress e JobFinished aggiornano la UI. I trasferimenti sono per elemento: un errore può lasciare completati gli elementi precedenti e viene restituito come failed/partial. L'annullamento è best-effort e non annulla le operazioni già concluse. I conflitti di destinazione non vengono sovrascritti. Prima di avviare copia/spostamento, la destinazione deve essere una directory esistente; viene inoltre rifiutata una destinazione uguale alla directory sorgente o contenuta al suo interno, per evitare copie ricorsive dentro la stessa struttura.
 
 ## Validazione e sicurezza
 - Sono ammessi URI file, smb, nfs, dav, davs e trash; credenziali incorporate rifiutate.
@@ -35,6 +35,7 @@ I segnali DirectoryChanged, JobProgress e JobFinished aggiornano la UI. I trasfe
 - Montaggio/smontaggio interattivo di volumi USB e condivisioni tramite udisks2/GVfs con conferma/PolicyKit.
 - Monitoraggio robusto delle directory aperte e rilascio dei monitor quando non più necessari.
 - Avanzamento in byte per file grandi (il segnale attuale avanza per elemento).
+- Gestione transazionale/rollback delle directory parzialmente copiate in caso di errore o annullamento.
 - Test automatici su filesystem temporanei, volumi rimovibili, mount read-only, GVfs e conflitti.
 - Revisione thread-safety dello stato job e dei segnali.
 - Test di recupero cestino su backend che espongono trash::orig-path.
@@ -43,6 +44,7 @@ I segnali DirectoryChanged, JobProgress e JobFinished aggiornano la UI. I trasfe
 - [ ] Compilazione daemon e client Qt/QML.
 - [ ] Creazione/rinomina senza sovrascrittura.
 - [ ] Copia/spostamento con progresso, errori parziali e annullamento.
+- [ ] Verificare su filesystem temporanei che destinazioni non-directory e destinazioni annidate nella sorgente siano rifiutate.
 - [ ] Cestino e recupero verificati su backend supportati.
 - [ ] Modifiche esterne aggiornano la directory aperta.
 - [ ] USB, SMB, NFS, WebDAV verificati su mount reali.
