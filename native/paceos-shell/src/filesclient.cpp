@@ -9,11 +9,11 @@ namespace { constexpr auto S="org.paceos.Files1",P="/org/paceos/Files1",I="org.p
 FilesClient::FilesClient(QObject *parent):QObject(parent){
  auto b=QDBusConnection::sessionBus();
  b.connect(S,P,I,"DirectoryChanged",this,SLOT(onBusDirectoryChanged(QString)));
- b.connect(S,P,I,"JobProgress",this,SLOT(onBusJobProgress(QString,uint,uint,QString)));
+ b.connect(S,P,I,"JobProgress",this,SLOT(onBusJobProgress(QString,uint,uint,QString)));\n b.connect(S,P,I,"JobBytesProgress",this,SLOT(onBusJobBytesProgress(QString,qulonglong,qulonglong,QString)));
  b.connect(S,P,I,"JobFinished",this,SLOT(onBusJobFinished(QString,QString,QString,QString)));
 }
 void FilesClient::onBusDirectoryChanged(const QString&u){emit directoryChanged(u);}
-void FilesClient::onBusJobProgress(const QString&id,uint d,uint t,const QString&n){emit jobProgress(id,d,t,n);}
+void FilesClient::onBusJobProgress(const QString&id,uint d,uint t,const QString&n){emit jobProgress(id,d,t,n);}\nvoid FilesClient::onBusJobBytesProgress(const QString&id,qulonglong done,qulonglong total,const QString&name){emit jobBytesProgress(id,done,total,name);}
 void FilesClient::onBusJobFinished(const QString&id,const QString&s,const QString&e,const QString&m){emit jobFinished(id,s,m.isEmpty()?e:m);}
 QString FilesClient::homeUri()const{return QUrl::fromLocalFile(QDir::homePath()).toString(QUrl::FullyEncoded);}
 bool FilesClient::available(QString *why)const{if(!QDBusConnection::sessionBus().isConnected()){if(why)*why="Bus D-Bus non disponibile.";return false;}QDBusInterface x(S,P,I,QDBusConnection::sessionBus());if(!x.isValid()){if(why)*why="Pace Files1 non è disponibile.";return false;}return true;}
