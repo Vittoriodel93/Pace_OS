@@ -148,7 +148,7 @@ Il progetto Kimi presente in `App/` è il prototipo desktop React attualmente in
 
 ## Avanzamento sviluppo — servizio file nativo (contratto v1)
 
-È stato aggiunto il contratto D-Bus `org.paceos.Files1` e la relativa specifica in `docs/desktop/FILES_SERVICE_CONTRACT.md`. Definisce navigazione paginata, metadati, creazione, rinomina, copia/spostamento asincroni, cestino e stato dei job. Il servizio è progettato per operare con i privilegi dell'utente, tramite GIO, senza esecuzione di comandi shell e senza accesso root. **È un contratto documentale: il daemon, il collegamento QML e i test non sono ancora implementati.**
+È stato aggiunto il contratto D-Bus `org.paceos.Files1` e il daemon GIO/D-Bus con client Qt/QML. Nel sorgente sono presenti navigazione paginata, metadati, creazione, rinomina, job di copia/spostamento/cestino, annullamento, ripristino condizionato, monitoraggio delle directory visitate e rilevamento dei mount attivi. Il progresso viene segnalato per elemento e in byte per il file corrente; per le cartelle non è ancora aggregato. Il servizio opera con i privilegi dell’utente, senza shell arbitraria e senza root. **Codice non compilato né testato: le funzioni non sono ancora validate a runtime.**
 
 ## Riferimenti tecnici da studiare — FygoOS, Zorin OS, Winux e Wild OS
 
@@ -252,7 +252,7 @@ La base Kimi in `App/` non è stata modificata. Non sono stati avviati build, te
 
 Il servizio file nativo GIO/D-Bus e il client Qt/QML sono stati estesi nel sorgente con navigazione, metadati, creazione di file/cartelle, rinomina, copia/spostamento/cestino tramite job, annullamento best-effort, ripristino condizionato del cestino, monitoraggio delle directory visitate e rilevamento dei mount attivi. La UI nativa espone una prima serie di queste azioni.
 
-**Limiti ancora aperti:** il progresso è per elemento e non in byte; il montaggio/smontaggio interattivo USB/NAS, la gestione delle credenziali e l'integrazione autorizzata con udisks2/PolicyKit non sono implementati nel daemon. SMB/NFS/WebDAV richiedono backend GIO/GVfs installati e configurati. Il ripristino dipende dagli attributi esposti dal backend cestino.
+**Limiti ancora aperti:** il progresso in byte riguarda il file corrente e non è ancora aggregato per l’intera cartella; il montaggio/smontaggio interattivo USB/NAS, la gestione delle credenziali e l’integrazione autorizzata con udisks2/PolicyKit non sono implementati nel daemon. SMB/NFS/WebDAV richiedono backend GIO/GVfs installati e configurati. Il ripristino dipende dagli attributi esposti dal backend cestino.
 
 Il codice non è stato compilato né testato. Non dichiarare queste funzioni validate o pronte per dati importanti. La base Kimi in App/ resta invariata; il File Manager nativo è un livello separato.
 
