@@ -164,7 +164,7 @@ void method(GDBusConnection*,const gchar*,const gchar*,const gchar*,const gchar*
    }
    g_object_unref(destination);
   }
-  auto j=std::make_shared<Job>();j->id=g_uuid_string_random();j->total=uris.size();{std::lock_guard<std::mutex> l(stateMutex);jobs[j->id]=j;}g_dbus_method_invocation_return_value(i,g_variant_new("(s)",j->id.c_str()));std::string op=g_str_equal(m,"StartCopy")?"copy":g_str_equal(m,"StartMove")?"move":"trash";std::thread(runTransfer,j,std::move(uris),dst,op).detach();return;
+  auto j=std::make_shared<Job>();gchar *jobId=g_uuid_string_random();j->id=jobId?jobId:"";g_free(jobId);j->total=uris.size();{std::lock_guard<std::mutex> l(stateMutex);jobs[j->id]=j;}g_dbus_method_invocation_return_value(i,g_variant_new("(s)",j->id.c_str()));std::string op=g_str_equal(m,"StartCopy")?"copy":g_str_equal(m,"StartMove")?"move":"trash";std::thread(runTransfer,j,std::move(uris),dst,op).detach();return;
  }
  if(g_str_equal(m,"GetJobStatus")||g_str_equal(m,"CancelJob")){
   const gchar *id;g_variant_get(p,"(&s)",&id);std::shared_ptr<Job> j;{std::lock_guard<std::mutex> l(stateMutex);auto x=jobs.find(id);if(x!=jobs.end())j=x->second;}if(!j){fail(i,"NotFound","Job non trovato.");return;}
