@@ -19,7 +19,7 @@ struct Job {
  GCancellable *cancel=g_cancellable_new();
  ~Job(){g_object_unref(cancel);}
 };
-struct JobSnapshot { std::string id,state,message; guint done=0,total=0; };
+struct JobSnapshot { std::string id,state,message; guint done=0,total=0; };\nstruct ByteProgress { std::shared_ptr<Job> job; std::string name; };\nvoid reportBytes(goffset current,goffset total,gpointer data){auto *p=static_cast<ByteProgress*>(data);emit("JobBytesProgress",g_variant_new("(stts)",p->job->id.c_str(),static_cast<guint64>(MAX<goffset>(0,current)),static_cast<guint64>(MAX<goffset>(0,total)),p->name.c_str()));}
 JobSnapshot snapshotJob(const std::shared_ptr<Job>&j){
  std::lock_guard<std::mutex> lock(j->mutex);
  return {j->id,j->state,j->message,j->done,j->total};
@@ -76,18 +76,18 @@ void finishJob(const std::shared_ptr<Job>&j,const char *state,const std::string 
  }
  emit("JobFinished",g_variant_new("(ssss)",snapshot.id.c_str(),snapshot.state.c_str(),errorName,message.c_str()));
 }
-bool copyRecursive(GFile *source,GFile *target,GCancellable *cancel,GError **error){
+bool copyRecursive(GFile *source,GFile *target,GCancellable *cancel,GError **error,const std::shared_ptr<Job>&job){
  GFileInfo *info=g_file_query_info(source,"standard::type",G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,cancel,error);
  if(!info)return false;
  GFileType type=g_file_info_get_file_type(info);g_object_unref(info);
- if(type!=G_FILE_TYPE_DIRECTORY)return g_file_copy(source,target,G_FILE_COPY_NOFOLLOW_SYMLINKS,cancel,nullptr,nullptr,error);
+ if(type!=G_FILE_TYPE_DIRECTORY){gchar *base=g_file_get_basename(source);ByteProgress progress{job,base?base:""};gboolean ok=g_file_copy(source,target,G_FILE_COPY_NOFOLLOW_SYMLINKS,cancel,reportBytes,&progress,error);g_free(base);return ok;}
  if(!g_file_make_directory(target,cancel,error))return false;
  GFileEnumerator *en=g_file_enumerate_children(source,"standard::name,standard::type",G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,cancel,error);
  if(!en)return false;
  bool ok=true;
  while(GFileInfo *childInfo=g_file_enumerator_next_file(en,cancel,error)){
   const char *name=g_file_info_get_name(childInfo);GFile *from=g_file_get_child(source,name);GFile *to=g_file_get_child(target,name);
-  ok=copyRecursive(from,to,cancel,error);g_object_unref(from);g_object_unref(to);g_object_unref(childInfo);
+  ok=copyRecursive(from,to,cancel,error,job);g_object_unref(from);g_object_unref(to);g_object_unref(childInfo);
   if(!ok)break;
  }
  if(error&&*error)ok=false;
@@ -118,7 +118,7 @@ void runTransfer(std::shared_ptr<Job> j,std::vector<std::string> src,std::string
    if(directoryTransferWouldNest(f,dest,j->cancel,&e)){
     g_set_error_literal(&e,G_IO_ERROR,G_IO_ERROR_INVALID_ARGUMENT,"Operazione rifiutata: la destinazione è la cartella sorgente o una sua discendente.");
    }else if(!e&&g_file_query_exists(target,nullptr))g_set_error_literal(&e,G_IO_ERROR,G_IO_ERROR_EXISTS,"Destinazione già esistente: nessuna sovrascrittura eseguita.");
-   else if(!e)ok=op=="copy"?copyRecursive(f,target,j->cancel,&e):g_file_move(f,target,G_FILE_COPY_NOFOLLOW_SYMLINKS,j->cancel,nullptr,nullptr,&e);
+   else if(!e){gchar *name=g_file_get_basename(f);ByteProgress progress{j,name?name:""};ok=op=="copy"?copyRecursive(f,target,j->cancel,&e,j):g_file_move(f,target,G_FILE_COPY_NOFOLLOW_SYMLINKS,j->cancel,reportBytes,&progress,&e);g_free(name);}
    g_object_unref(target);
   }
   gchar *base=g_file_get_basename(f);g_object_unref(f);
@@ -188,6 +188,6 @@ const char xml[]=R"(<node><interface name="org.paceos.Files1"><property name="Ap
 <method name="GetItemInfo"><arg type="s" direction="in"/><arg type="a{sv}" direction="out"/></method>
 <method name="CreateDirectory"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="out"/></method><method name="CreateEmptyFile"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="out"/></method><method name="RenameItem"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="out"/></method>
 <method name="StartCopy"><arg type="as" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="out"/></method><method name="StartMove"><arg type="as" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="out"/></method><method name="StartTrash"><arg type="as" direction="in"/><arg type="s" direction="out"/></method><method name="GetJobStatus"><arg type="s" direction="in"/><arg type="a{sv}" direction="out"/></method><method name="CancelJob"><arg type="s" direction="in"/></method><method name="RestoreTrashItem"><arg type="s" direction="in"/><arg type="s" direction="out"/></method><method name="ListMounts"><arg type="aa{sv}" direction="out"/></method>
-<signal name="DirectoryChanged"><arg type="s"/></signal><signal name="JobProgress"><arg type="s"/><arg type="u"/><arg type="u"/><arg type="s"/></signal><signal name="JobFinished"><arg type="s"/><arg type="s"/><arg type="s"/><arg type="s"/></signal></interface></node>)";
+<signal name="DirectoryChanged"><arg type="s"/></signal><signal name="JobProgress"><arg type="s"/><arg type="u"/><arg type="u"/><arg type="s"/></signal><signal name="JobBytesProgress"><arg type="s"/><arg type="t"/><arg type="t"/><arg type="s"/></signal><signal name="JobFinished"><arg type="s"/><arg type="s"/><arg type="s"/><arg type="s"/></signal></interface></node>)";
 }
 int main(){GError *e=nullptr;auto *node=g_dbus_node_info_new_for_xml(xml,&e);if(!node){g_printerr("%s\n",e->message);g_clear_error(&e);return 1;}bus=g_bus_get_sync(G_BUS_TYPE_SESSION,nullptr,&e);if(!bus){g_printerr("%s\n",e->message);g_clear_error(&e);g_dbus_node_info_unref(node);return 1;}guint reg=g_dbus_connection_register_object(bus,PATH,node->interfaces[0],&vt,nullptr,nullptr,&e);if(!reg){g_printerr("%s\n",e->message);g_clear_error(&e);g_object_unref(bus);g_dbus_node_info_unref(node);return 1;}guint owner=g_bus_own_name_on_connection(bus,BUS,G_BUS_NAME_OWNER_FLAGS_NONE,nullptr,nullptr,nullptr,nullptr);loop=g_main_loop_new(nullptr,FALSE);g_print("Pace Files1 service ready\n");g_main_loop_run(loop);g_bus_unown_name(owner);g_dbus_connection_unregister_object(bus,reg);g_object_unref(bus);g_dbus_node_info_unref(node);g_main_loop_unref(loop);return 0;}
