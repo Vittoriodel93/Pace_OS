@@ -34,7 +34,7 @@ Rectangle {
   function onItemInfoReady(info){status.text=(info.display_name||info.name||"Elemento")+" · "+(info.size||0)+" byte"}
   function onDirectoryChanged(uri){if(uri===root.currentUri)root.refresh()}
   function onJobStarted(op,id){root.activeJob=id;status.text=op+" avviato"}
-  function onJobProgress(id,done,total,name){if(id===root.activeJob){progress.value=total?done/total:0;status.text="Operazione: "+done+" / "+total+" · "+name}}
+  function onJobProgress(id,done,total,name){if(id===root.activeJob){status.text="Elementi: "+done+" / "+total+" · "+name}}\n  function onJobBytesProgress(id,done,total,name){if(id===root.activeJob){progress.value=total?done/total:0;status.text="Byte: "+done.toLocaleString()+" / "+total.toLocaleString()+" · "+name}}
   function onJobFinished(id,state,message){if(id===root.activeJob){status.text=state+(message.length?" · "+message:"");root.activeJob="";progress.value=0;root.refresh()}}
   function onOperationFinished(op,value){status.text=op+" completato";root.refresh()}
   function onMountsListed(mounts){mountList.model=mounts}
