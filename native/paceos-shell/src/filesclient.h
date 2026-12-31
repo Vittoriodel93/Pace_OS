@@ -27,13 +27,13 @@ signals:
  void mountsListed(const QVariantList&);
  void operationFinished(const QString&,const QString&);
  void jobStarted(const QString&,const QString&);
- void jobProgress(const QString&,uint,uint,const QString&);
+ void jobProgress(const QString&,uint,uint,const QString&);\n void jobBytesProgress(const QString&,qulonglong,qulonglong,const QString&);
  void jobFinished(const QString&,const QString&,const QString&);
  void directoryChanged(const QString&);
  void requestFailed(const QString&,const QString&);
 private slots:
  void onBusDirectoryChanged(const QString&);
- void onBusJobProgress(const QString&,uint,uint,const QString&);
+ void onBusJobProgress(const QString&,uint,uint,const QString&);\n void onBusJobBytesProgress(const QString&,qulonglong,qulonglong,const QString&);
  void onBusJobFinished(const QString&,const QString&,const QString&,const QString&);
 private:
  bool available(QString *reason=nullptr) const;
