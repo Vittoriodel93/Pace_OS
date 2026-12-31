@@ -21,7 +21,7 @@ Il daemon GIO/D-Bus ora contiene implementazioni per creazione di file/cartelle,
 | RestoreTrashItem | Ripristino usando trash::orig-path, se disponibile |
 | ListMounts | Elenco dei mount attivi |
 
-I segnali DirectoryChanged, JobProgress e JobFinished aggiornano la UI. I campi mutabili dei job (stato, messaggio, completati e totale) sono protetti da mutex per job; le risposte GetJobStatus e i segnali di avanzamento usano snapshot copiati sotto lock. GCancellable resta il meccanismo di annullamento concorrente. I trasferimenti sono per elemento: un errore può lasciare completati gli elementi precedenti e viene restituito come failed/partial. L'annullamento è best-effort e non annulla le operazioni già concluse. I conflitti di destinazione non vengono sovrascritti. Prima di avviare copia/spostamento, la destinazione deve essere una directory esistente; viene inoltre rifiutata una destinazione uguale alla directory sorgente o contenuta al suo interno, per evitare copie ricorsive dentro la stessa struttura.
+I segnali DirectoryChanged, JobProgress, JobBytesProgress e JobFinished aggiornano la UI. JobBytesProgress riporta i byte trasferiti e la dimensione del file corrente; per le cartelle non è ancora una percentuale aggregata dell’intera struttura. I campi mutabili dei job (stato, messaggio, completati e totale) sono protetti da mutex per job; le risposte GetJobStatus e i segnali di avanzamento usano snapshot copiati sotto lock. GCancellable resta il meccanismo di annullamento concorrente. I trasferimenti sono per elemento: un errore può lasciare completati gli elementi precedenti e viene restituito come failed/partial. L'annullamento è best-effort e non annulla le operazioni già concluse. I conflitti di destinazione non vengono sovrascritti. Prima di avviare copia/spostamento, la destinazione deve essere una directory esistente; viene inoltre rifiutata una destinazione uguale alla directory sorgente o contenuta al suo interno, per evitare copie ricorsive dentro la stessa struttura.
 
 ## Validazione e sicurezza
 - Sono ammessi URI file, smb, nfs, dav, davs e trash; credenziali incorporate rifiutate.
@@ -34,7 +34,7 @@ I segnali DirectoryChanged, JobProgress e JobFinished aggiornano la UI. I campi 
 ## Da completare prima di dichiarare la funzione stabile
 - Montaggio/smontaggio interattivo di volumi USB e condivisioni tramite udisks2/GVfs con conferma/PolicyKit.
 - Monitoraggio robusto delle directory aperte e rilascio dei monitor quando non più necessari.
-- Avanzamento in byte per file grandi (il segnale attuale avanza per elemento).
+- Avanzamento aggregato in byte per l’intera struttura delle cartelle (il segnale attuale riporta il file corrente).
 - Gestione transazionale/rollback delle directory parzialmente copiate in caso di errore o annullamento.
 - Test automatici su filesystem temporanei, volumi rimovibili, mount read-only, GVfs e conflitti.
 - Test di stress concorrente su creazione, polling, avanzamento, completamento e annullamento dei job; lo stato interno dei job è ora protetto da mutex per job, ma i segnali e il ciclo completo non sono ancora validati.
@@ -43,7 +43,7 @@ I segnali DirectoryChanged, JobProgress e JobFinished aggiornano la UI. I campi 
 ## Criteri di accettazione
 - [ ] Compilazione daemon e client Qt/QML.
 - [ ] Creazione/rinomina senza sovrascrittura.
-- [ ] Copia/spostamento con progresso, errori parziali e annullamento.
+- [ ] Copia/spostamento con progresso per elemento e in byte, errori parziali e annullamento.
 - [ ] Verificare su filesystem temporanei che destinazioni non-directory e destinazioni annidate nella sorgente siano rifiutate.
 - [ ] Cestino e recupero verificati su backend supportati.
 - [ ] Modifiche esterne aggiornano la directory aperta.
