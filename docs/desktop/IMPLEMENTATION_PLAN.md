@@ -13,7 +13,7 @@ Il servizio Files1 è stato esteso nel sorgente con:
 - elenco dei mount attivi tramite GVolumeMonitor;
 - navigazione di mount locali e URI SMB/NFS/WebDAV quando GIO/GVfs e i relativi backend sono presenti.
 
-Il client Qt/QML espone i metodi e una prima UI con selezione, azioni, avanzamento per elemento e mount già attivi. Non è compilato né testato. Il progresso non è ancora in byte; il mount/unmount interattivo, la gestione credenziali e l'integrazione PolicyKit/udisks2 restano da completare.
+Il client Qt/QML espone i metodi e una prima UI con selezione, azioni, avanzamento per elemento e in byte per il file corrente, e mount già attivi. Non è compilato né testato. Il progresso aggregato in byte per le cartelle non è ancora disponibile; il mount/unmount interattivo, la gestione credenziali e l'integrazione PolicyKit/udisks2 restano da completare.
 
 ## Sicurezza
 - Servizio utente senza root.
@@ -28,5 +28,7 @@ Il client Qt/QML espone i metodi e una prima UI con selezione, azioni, avanzamen
 - [ ] Test cestino/ripristino su backend supportati.
 - [ ] Test monitoraggio e rimozione mount.
 - [ ] Test USB, SMB, NFS e WebDAV su sistemi con backend installati.
-- [ ] Revisione thread-safety e progresso in byte.
+- [x] Protezione mutex dello stato dei job nel sorgente.
+- [x] Segnale di avanzamento in byte per il file corrente nel sorgente.
+- [ ] Test di stress thread-safety e progresso aggregato in byte per le cartelle.
 - [ ] Mount/unmount interattivo con autorizzazione.
