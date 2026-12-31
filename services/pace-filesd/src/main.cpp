@@ -19,7 +19,7 @@ struct Job {
  GCancellable *cancel=g_cancellable_new();
  ~Job(){g_object_unref(cancel);}
 };
-struct JobSnapshot { std::string id,state,message; guint done=0,total=0; };\nstruct ByteProgress { std::shared_ptr<Job> job; std::string name; };\nvoid reportBytes(goffset current,goffset total,gpointer data){auto *p=static_cast<ByteProgress*>(data);emit("JobBytesProgress",g_variant_new("(stts)",p->job->id.c_str(),static_cast<guint64>(MAX<goffset>(0,current)),static_cast<guint64>(MAX<goffset>(0,total)),p->name.c_str()));}
+struct JobSnapshot { std::string id,state,message; guint done=0,total=0; };\nvoid emit(const char *sig,GVariant *v);\nstruct ByteProgress { std::shared_ptr<Job> job; std::string name; };\nvoid reportBytes(goffset current,goffset total,gpointer data){auto *p=static_cast<ByteProgress*>(data);emit("JobBytesProgress",g_variant_new("(stts)",p->job->id.c_str(),static_cast<guint64>(current>0?current:0),static_cast<guint64>(total>0?total:0),p->name.c_str()));}
 JobSnapshot snapshotJob(const std::shared_ptr<Job>&j){
  std::lock_guard<std::mutex> lock(j->mutex);
  return {j->id,j->state,j->message,j->done,j->total};
