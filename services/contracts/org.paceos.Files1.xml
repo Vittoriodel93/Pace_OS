@@ -16,7 +16,7 @@
   <method name="RestoreTrashItem"><arg name="trash_uri" type="s" direction="in"/><arg name="restored_uri" type="s" direction="out"/></method>
   <method name="ListMounts"><arg name="mounts" type="aa{sv}" direction="out"/></method>
   <signal name="DirectoryChanged"><arg name="uri" type="s"/></signal>
-  <signal name="JobProgress"><arg name="job_id" type="s"/><arg name="completed_items" type="u"/><arg name="total_items" type="u"/><arg name="current_name" type="s"/></signal>
+  <signal name="JobProgress"><arg name="job_id" type="s"/><arg name="completed_items" type="u"/><arg name="total_items" type="u"/><arg name="current_name" type="s"/></signal>\n  <signal name="JobBytesProgress"><arg name="job_id" type="s"/><arg name="transferred_bytes" type="t"/><arg name="current_file_total_bytes" type="t"/><arg name="current_name" type="s"/></signal>
   <signal name="JobFinished"><arg name="job_id" type="s"/><arg name="state" type="s"/><arg name="error_name" type="s"/><arg name="message" type="s"/></signal>
  </interface>
 </node>
