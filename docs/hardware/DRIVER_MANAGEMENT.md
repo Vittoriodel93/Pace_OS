@@ -68,9 +68,13 @@ Il servizio esporrà operazioni limitate:
 
 Ogni modifica registra utente, dispositivo, pacchetto, versione, origine, esito e necessità di riavvio. Non registrare credenziali.
 
+## Stato implementazione inventario
+
+È stato aggiunto `services/pace-hardwared`, daemon D-Bus con `ListDevices` e `GetDeviceDetails` read-only. Il sorgente legge CPU e memoria da procfs e classi hardware esposte in sysfs (GPU/DRM, rete, audio, Bluetooth, storage, USB, stampanti, video, input e retroilluminazione). Le operazioni di catalogo/installazione driver restano non implementate e rispondono `NotImplemented`. Il daemon non installa driver e non modifica il sistema. Il sorgente non è stato compilato né testato; non è ancora collegato alla UI Pace Settings e non monitora hotplug.
+
 ## Fasi
 
-1. Dopo la scelta della base Linux: implementare inventario hardware read-only.
+1. [x] Aggiunto il primo inventario hardware read-only nel sorgente; restano da compilare, testare e collegare alla UI.
 2. Definire il catalogo driver/firmware per la release e le fonti firmate.
 3. Integrare adapter package manager e resolver compatibilità.
 4. Implementare servizio privilegiato e UI Pace Settings.
