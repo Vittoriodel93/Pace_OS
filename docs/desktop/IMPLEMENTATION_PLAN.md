@@ -38,7 +38,7 @@ Il client Qt/QML espone i metodi e una prima UI con selezione, azioni, avanzamen
 
 Riferimento funzionale: Zorin OS Additional Drivers e opzione installer per driver/firmware di terze parti. È stata aggiunta la specifica [Pace Hardware](../hardware/DRIVER_MANAGEMENT.md).
 
-- [ ] Inventario hardware read-only via udev/sysfs e ID PCI/USB.
+- [x] Primo daemon D-Bus read-only con inventario procfs/sysfs e dettagli dispositivo aggiunto nel sorgente (non compilato/testato).\n- [ ] Rilevamento hotplug, identificativi PCI/USB completi, VRAM e integrazione UI Pace Settings.
 - [ ] Catalogo driver/firmware firmato e legato alla release Linux scelta.
 - [ ] Resolver per kernel, architettura, Secure Boot, GPU, Vulkan, DKMS e dipendenze.
 - [ ] Servizio privilegiato con PolicyKit, piano visibile, consenso e audit.
