@@ -66,3 +66,20 @@ Non trasformare un singolo avvio riuscito in una garanzia generale.
 - KVM: https://www.linux-kvm.org/
 
 Le versioni e i requisiti andranno verificati quando sarà scelta e congelata la base Linux della release.
+
+
+## Integrazione stile Zorin: apertura guidata EXE/MSI
+
+PaceWin dovrà offrire l'apertura dal File Manager con doppio clic e un'azione contestuale esplicita, senza fingere che Windows sia nativo:
+- Riconoscere EXE/MSI, architettura e tipo di installer; mostrare provenienza e firma Authenticode quando verificabile.
+- Prima esecuzione: schermata di fiducia con origine, editore, hash, avvisi e ambiente di destinazione. Non eseguire file sconosciuti automaticamente.
+- Verificare prima se esiste un'app nativa o un pacchetto ufficiale; poi suggerire Wine/Bottles o Proton/UMU per giochi.
+- Creare un prefix/Bottle isolato per applicazione, con dipendenze installate localmente e snapshot prima di modifiche importanti.
+- Non concedere accesso automatico a home completa, dispositivi, rete o cartelle NAS; chiedere permessi granulari.
+- Collegare i collegamenti .desktop generati al menu Start, ricerca e disinstallazione PaceOS.
+- Database di rilevamento installer mantenuto e firmato, con suggerimenti basati su versione e architettura; non eseguire script ricevuti dal database.
+- Registrare esito e compatibilità per versione, ambiente Wine/Proton, GPU e driver; supportare rollback e rimozione pulita.
+
+### Limiti inderogabili
+
+Gli EXE che richiedono driver kernel Windows, servizi kernel, anti-cheat incompatibili, componenti UWP/Store o DRM non supportati non diventano compatibili tramite il doppio clic. Per i casi non gestibili, PaceWin può proporre una VM Windows con licenza valida, se hardware e risorse lo consentono.
