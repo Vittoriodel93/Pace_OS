@@ -262,3 +262,9 @@ Il codice non è stato compilato né testato. Non dichiarare queste funzioni val
 
 Dettagli: [contratto Files1](docs/desktop/FILES_SERVICE_CONTRACT.md) · [daemon](services/pace-filesd/README.md) · [piano desktop](docs/desktop/IMPLEMENTATION_PLAN.md).
 
+
+## Avanzamento sviluppo — Pace Hardware1
+
+Aggiunto il primo daemon D-Bus read-only `services/pace-hardwared`: inventario iniziale di CPU, memoria e classi hardware esposte da sysfs, con dettagli del driver associato quando disponibili. Non installa driver e non modifica il sistema. Le funzioni di catalogo, pianificazione e applicazione driver restano non implementate. Il sorgente non è stato compilato o testato e non è ancora collegato alla UI nativa. Kimi in `App/` resta intatto.
+
+Dettagli: [daemon Pace Hardware](services/pace-hardwared/README.md) · [specifica driver](docs/hardware/DRIVER_MANAGEMENT.md) · [piano desktop](docs/desktop/IMPLEMENTATION_PLAN.md).
