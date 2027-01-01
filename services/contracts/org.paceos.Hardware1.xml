@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<node name="/org/paceos/Hardware1">
+  <interface name="org.paceos.Hardware1">
+    <annotation name="org.freedesktop.DBus.Deprecated" value="false"/>
+
+    <!-- Read-only inventory. Device identifiers are descriptive, never shell arguments. -->
+    <method name="ListDevices">
+      <arg name="devices" type="aa{sv}" direction="out"/>
+      <arg name="error_code" type="s" direction="out"/>
+    </method>
+    <method name="GetDeviceDetails">
+      <arg name="device_id" type="s" direction="in"/>
+      <arg name="details" type="a{sv}" direction="out"/>
+      <arg name="error_code" type="s" direction="out"/>
+    </method>
+    <method name="ListDriverCandidates">
+      <arg name="device_id" type="s" direction="in"/>
+      <arg name="candidates" type="aa{sv}" direction="out"/>
+      <arg name="error_code" type="s" direction="out"/>
+    </method>
+
+    <!-- Planning is non-mutating; UI must show the complete plan before approval. -->
+    <method name="GetDriverPlan">
+      <arg name="device_id" type="s" direction="in"/>
+      <arg name="candidate_id" type="s" direction="in"/>
+      <arg name="plan" type="a{sv}" direction="out"/>
+      <arg name="error_code" type="s" direction="out"/>
+    </method>
+
+    <!-- ApplyDriverPlan is privileged and must be guarded by PolicyKit and confirmation. -->
+    <method name="ApplyDriverPlan">
+      <arg name="plan_id" type="s" direction="in"/>
+      <arg name="operation_id" type="s" direction="out"/>
+      <arg name="error_code" type="s" direction="out"/>
+    </method>
+    <method name="GetOperationStatus">
+      <arg name="operation_id" type="s" direction="in"/>
+      <arg name="status" type="a{sv}" direction="out"/>
+      <arg name="error_code" type="s" direction="out"/>
+    </method>
+    <method name="CancelOperation">
+      <arg name="operation_id" type="s" direction="in"/>
+      <arg name="accepted" type="b" direction="out"/>
+      <arg name="error_code" type="s" direction="out"/>
+    </method>
+    <method name="GetRecoveryOptions">
+      <arg name="device_id" type="s" direction="in"/>
+      <arg name="options" type="aa{sv}" direction="out"/>
+      <arg name="error_code" type="s" direction="out"/>
+    </method>
+
+    <signal name="DeviceInventoryChanged"/>
+    <signal name="DriverOperationProgress">
+      <arg name="operation_id" type="s"/>
+      <arg name="phase" type="s"/>
+      <arg name="percent" type="u"/>
+      <arg name="message" type="s"/>
+    </signal>
+    <signal name="DriverOperationFinished">
+      <arg name="operation_id" type="s"/>
+      <arg name="result" type="s"/>
+      <arg name="reboot_required" type="b"/>
+      <arg name="message" type="s"/>
+    </signal>
+  </interface>
+</node>
