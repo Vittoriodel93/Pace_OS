@@ -21,3 +21,10 @@ USB e condivisioni SMB/NFS/WebDAV sono accessibili attraverso mount già attivi 
 - paceos-ai-gateway e paceos-ai-tools: assistente nativo separato con strumenti tipizzati e conferme.
 
 Nessun servizio deve accettare comandi shell arbitrari dal browser o dal modello AI. Le operazioni privilegiate passano da PolicyKit, allowlist, conferma e audit. PaceAI non riceve privilegi root.
+
+
+## Pace Hardware1
+- Contratto D-Bus: contracts/org.paceos.Hardware1.xml
+- Specifica: ../docs/hardware/DRIVER_MANAGEMENT.md
+
+Hardware1 definisce inventario dispositivi e candidati driver, pianificazione non mutante e applicazione autorizzata tramite PolicyKit. È un contratto e una specifica, non un daemon operativo: non installa ancora driver e non modifica il sistema.
