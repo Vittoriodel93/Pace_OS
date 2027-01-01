@@ -57,7 +57,9 @@ Obiettivo: familiarità e semplicità di Windows 10, con implementazione Linux o
 - monitoraggio CPU, RAM, dischi, temperature e rete;
 - accesso remoto solo tramite configurazione esplicita, TLS e autenticazione forte.
 
-## App Center e compatibilità\n\nPaceWin dovrà rendere semplice l'apertura guidata di EXE/MSI tramite Wine/Bottles e Proton/UMU, con ambienti isolati, controllo della provenienza e matrice di compatibilità. Pace Hardware dovrà rilevare automaticamente dispositivi e driver e proporre installazioni verificate con conferma, PolicyKit e possibilità di ripristino. Sono specifiche in progettazione, non funzioni già operative: [gestione hardware e driver](docs/hardware/DRIVER_MANAGEMENT.md) · [compatibilità Windows](docs/compatibility/WINDOWS_APPS.md).
+## App Center e compatibilità
+
+PaceWin dovrà rendere semplice l'apertura guidata di EXE/MSI tramite Wine/Bottles e Proton/UMU, con ambienti isolati, controllo della provenienza e matrice di compatibilità. Pace Hardware dovrà rilevare automaticamente dispositivi e driver e proporre installazioni verificate con conferma, PolicyKit e possibilità di ripristino. Sono specifiche in progettazione, non funzioni già operative: [gestione hardware e driver](docs/hardware/DRIVER_MANAGEMENT.md) · [compatibilità Windows](docs/compatibility/WINDOWS_APPS.md).
 
 Il catalogo PaceOS dovrà privilegiare Flatpak per le app desktop, pacchetti nativi firmati per i componenti di sistema e container OCI per i servizi NAS. Le app web potranno essere installate come collegamenti/app isolate. Per le applicazioni Windows è previsto PaceWin con Wine/Bottles/Proton e una matrice di compatibilità verificata per singolo programma.
 
@@ -195,7 +197,9 @@ Compatibilità Fygo: SMB/NFS/WebDAV e container OCI/Docker standard sono i primi
 - WinRust è una shell e un insieme di strumenti per Windows: codice e funzionalità legati a Win32, NTFS, Registro, servizi e task scheduler non sono direttamente trasferibili a Linux. Per PaceOS valutare equivalenti nativi Linux (D-Bus, GIO, systemd, Wayland/Qt, filesystem e servizi standard), mantenendo API e permessi coerenti.
 - Non sostituire la base Kimi in `App/` né la futura shell nativa PaceOS con WinRust. È un riferimento tecnico e funzionale, non una nuova base del progetto.
 
-### Zorin OS — riferimento per esperienza desktop e applicazioni Windows\n\nRiferimenti ufficiali aggiuntivi: [driver NVIDIA e Additional Drivers](https://help.zorin.com/docs/hardware/activate-nvidia-drivers/) e [supporto app Windows EXE/MSI](https://help.zorin.com/docs/apps-games/windows-app-support/). PaceOS adotterà il flusso funzionale, non il codice proprietario o pacchetti non verificati.
+### Zorin OS — riferimento per esperienza desktop e applicazioni Windows
+
+Riferimenti ufficiali aggiuntivi: [driver NVIDIA e Additional Drivers](https://help.zorin.com/docs/hardware/activate-nvidia-drivers/) e [supporto app Windows EXE/MSI](https://help.zorin.com/docs/apps-games/windows-app-support/). PaceOS adotterà il flusso funzionale, non il codice proprietario o pacchetti non verificati.
 
 - Sito: https://zorin.com/os/
 - Dettagli tecnici: https://zorin.com/os/details/
