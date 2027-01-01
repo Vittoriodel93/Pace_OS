@@ -32,3 +32,17 @@ Il client Qt/QML espone i metodi e una prima UI con selezione, azioni, avanzamen
 - [x] Segnale di avanzamento in byte per il file corrente nel sorgente.
 - [ ] Test di stress thread-safety e progresso aggregato in byte per le cartelle.
 - [ ] Mount/unmount interattivo con autorizzazione.
+
+
+## Nuovo blocco — Pace Hardware e driver
+
+Riferimento funzionale: Zorin OS Additional Drivers e opzione installer per driver/firmware di terze parti. È stata aggiunta la specifica [Pace Hardware](../hardware/DRIVER_MANAGEMENT.md).
+
+- [ ] Inventario hardware read-only via udev/sysfs e ID PCI/USB.
+- [ ] Catalogo driver/firmware firmato e legato alla release Linux scelta.
+- [ ] Resolver per kernel, architettura, Secure Boot, GPU, Vulkan, DKMS e dipendenze.
+- [ ] Servizio privilegiato con PolicyKit, piano visibile, consenso e audit.
+- [ ] Ripristino driver/kernel precedente dove supportato.
+- [ ] Test su AMD, Intel, NVIDIA, Wi-Fi, Bluetooth, audio, periferiche e Secure Boot.
+
+Non installare driver automaticamente prima della scelta della base Linux e della disponibilità di repository firmati.
