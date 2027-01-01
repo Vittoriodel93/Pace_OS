@@ -16,7 +16,8 @@ PaceOS è un progetto autonomo e distinto dal prodotto Pace AI, che rimane in sv
 
 1. **Base OS:** kernel Linux, systemd, udev, logind, NetworkManager, PipeWire, Mesa e stack grafico supportato dalla base.
 2. **Sessione desktop:** Wayland compositor (KWin è la prima opzione da valutare), Pace Shell Qt 6/QML, gestione finestre, input, notifiche e power management.
-3. **Servizi Pace:** demone privilegiato con API DBus/Unix socket; gestione configurazioni, aggiornamenti, dispositivi, alimentazione e audit.\n4. **Pace Hardware:** inventario read-only via udev/sysfs, catalogo driver/firmware firmato, resolver di compatibilità e servizio privilegiato PolicyKit per piani espliciti e rollback. Specifica: [DRIVER_MANAGEMENT.md](../hardware/DRIVER_MANAGEMENT.md).
+3. **Servizi Pace:** demone privilegiato con API DBus/Unix socket; gestione configurazioni, aggiornamenti, dispositivi, alimentazione e audit.
+4. **Pace Hardware:** inventario read-only via udev/sysfs, catalogo driver/firmware firmato, resolver di compatibilità e servizio privilegiato PolicyKit per piani espliciti e rollback. Specifica: [DRIVER_MANAGEMENT.md](../hardware/DRIVER_MANAGEMENT.md).
 5. **NAS Core:** API HTTPS, utenti/gruppi, storage, condivisioni, backup, snapshot, monitoraggio e catalogo app.
 6. **PaceAI di PaceOS:** assistente nativo con pannello laterale, Gateway conversazionale, provider locali/remoti opzionali e broker di strumenti tipizzati con permessi.
 7. **Applicazioni:** app desktop Flatpak/native, servizi container OCI, web app e strumenti amministrativi.
@@ -99,7 +100,8 @@ I nomi seguenti descrivono responsabilità future, non directory che devono esse
 3. **Implementare Pace Monitor**: processi e risorse reali con collector nativo e UI integrata.
 4. **Collegare PaceAI**: Gateway, tool broker, plugin, autorizzazioni, conferme e audit.
 5. **Implementare App Center**: catalogo, firme, dipendenze, package adapter, installazione, aggiornamento e rollback supportato.
-6. **Integrare PaceWin**: apertura EXE/MSI, isolamento per applicazione, rilevamento installer e matrice compatibilità.\n7. **Preparare la base Linux**: scegliere distribuzione e stack in base a driver, sicurezza, manutenzione, supporto hardware e compatibilità Wine/Proton; definire kernel, initramfs, sessione e servizi.
+6. **Integrare PaceWin**: apertura EXE/MSI, isolamento per applicazione, rilevamento installer e matrice compatibilità.
+7. **Preparare la base Linux**: scegliere distribuzione e stack in base a driver, sicurezza, manutenzione, supporto hardware e compatibilità Wine/Proton; definire kernel, initramfs, sessione e servizi.
 8. **Preparare ISO e installer**: soltanto dopo test in VM e hardware non critico, verifica di aggiornamento, backup, ripristino, rete, grafica, audio, sospensione e sicurezza.
 
 ### Riferimenti esterni studiati
