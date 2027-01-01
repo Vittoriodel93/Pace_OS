@@ -142,7 +142,7 @@ void handleMethod(GDBusConnection *, const gchar *, const gchar *, const gchar *
         const auto devices = inventory();
         const auto found = std::find_if(devices.begin(), devices.end(), [id](const Device &d) { return d.id == id; });
         if (found == devices.end()) { returnError(invocation, "NotFound", "Dispositivo non presente nell'inventario corrente."); return; }
-        g_dbus_method_invocation_return_value(invocation, g_variant_new("(a{sv}s)", detailsVariant(*found), "")); return;
+        g_dbus_method_invocation_return_value(invocation, g_variant_new("(@a{sv}s)", detailsVariant(*found), "")); return;
     }
     returnError(invocation, "NotImplemented", "Operazione non implementata: il servizio resta in sola lettura.");
 }
